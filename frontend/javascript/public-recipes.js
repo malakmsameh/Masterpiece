@@ -1,0 +1,90 @@
+(function () {
+    'use strict';
+
+    const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    const siteBase = apiBase.replace(/\/api\/?$/, '');
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const imageUrl = value => /^https?:\/\//i.test(value || '') ? value : `${siteBase}${value?.startsWith('/') ? value : `/${value || ''}`}`;
+    const grid = document.getElementById('publicRecipeGrid');
+    if (!grid) return;
+
+    const state = { page: 1, lastPage: 1 };
+    const search = document.getElementById('recipeSearch');
+    const category = document.getElementById('recipeCategoryFilter');
+    const dietary = document.getElementById('recipeDietFilter');
+    const meal = document.getElementById('recipeMealFilter');
+    const minCalories = document.getElementById('recipeMinCalories');
+    const maxCalories = document.getElementById('recipeMaxCalories');
+    const meta = document.getElementById('recipesMeta');
+
+    function renderPager(page) {
+        const host = document.getElementById('recipePagination');
+        if (!host) return;
+        state.lastPage = Math.max(1, Number(page.last_page || 1));
+        host.innerHTML = `<button class="page-num" data-page="${Math.max(1, page.current_page - 1)}" ${page.current_page <= 1 ? 'disabled' : ''} aria-label="Previous page"><i class="fa-solid fa-arrow-left"></i></button><span>Page ${page.current_page} of ${state.lastPage}</span><button class="page-num" data-page="${Math.min(state.lastPage, page.current_page + 1)}" ${page.current_page >= state.last_page ? 'disabled' : ''} aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></button>`;
+    }
+
+    function renderRecipes(page) {
+        const recipes = page.data || [];
+        grid.innerHTML = recipes.map(recipe => {
+            const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy" onerror="this.closest('.card-img-wrap').classList.add('image-missing');this.remove()">` : '';
+            const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
+                ? 'Nutrition unverified'
+                : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
+            const protein = recipe.protein_per_serving == null ? '' : `<span class="card-badge"><i class="fa-solid fa-dumbbell"></i> ${Math.round(recipe.protein_per_serving)}g protein</span>`;
+            const categoryName = recipe.category?.name || 'Sahtein recipe';
+            const description = recipe.description || recipe.description_ar || '';
+            const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
+            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>Go to recipe</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag">${esc(categoryName)}</span><h3 class="card-title">${esc(recipe.title)}</h3>${recipe.title_ar ? `<p class="recipe-card-ar" dir="rtl">${esc(recipe.title_ar)}</p>` : ''}<p class="card-desc">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${totalTime} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a>`;
+        }).join('') || '<p class="recipe-empty">No published recipes match these filters yet. Imported drafts appear here after an admin reviews and publishes them.</p>';
+        const from = page.from || 0;
+        const to = page.to || 0;
+        if (meta) meta.innerHTML = `<span>${page.total || 0} published recipes</span><span>Showing ${from}–${to} of ${page.total || 0}</span>`;
+        renderPager(page);
+    }
+
+    async function loadLookups() {
+        try {
+            const response = await fetch(`${apiBase}/lookups`, { headers: { Accept: 'application/json' } });
+            if (!response.ok) return;
+            const lookups = await response.json();
+            [[category, lookups.categories, 'All cuisines'], [dietary, lookups.dietary_preferences, 'Any dietary preference'], [meal, lookups.meal_types, 'Any meal type']].forEach(([select, values, label]) => {
+                if (!select) return;
+                select.innerHTML = `<option value="">${esc(label)}</option>` + (values || []).map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join('');
+            });
+            const requestedCategory = new URLSearchParams(window.location.search).get('category_id');
+            if (requestedCategory && category && (lookups.categories || []).some(item => String(item.id) === requestedCategory)) {
+                category.value = requestedCategory;
+            }
+        } catch (_) { /* The recipe request below shows the connection error. */ }
+    }
+
+    async function loadRecipes() {
+        grid.innerHTML = '<p class="recipe-loading">Loading published recipes…</p>';
+        const params = new URLSearchParams({ page: String(state.page) });
+        if (search?.value.trim()) params.set('search', search.value.trim());
+        if (category?.value) params.set('category_id', category.value);
+        if (dietary?.value) params.set('dietary_preference_id', dietary.value);
+        if (meal?.value) params.set('meal_type_id', meal.value);
+        if (minCalories?.value) params.set('min_calories', minCalories.value);
+        if (maxCalories?.value) params.set('max_calories', maxCalories.value);
+        try {
+            const response = await fetch(`${apiBase}/recipes?${params}`, { headers: { Accept: 'application/json' } });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || 'Could not load recipes.');
+            renderRecipes(payload);
+        } catch (error) {
+            grid.innerHTML = `<p class="recipe-empty">Recipes could not be loaded from the server. Check that Laravel is running, then refresh. <small>${esc(error.message)}</small></p>`;
+            if (meta) meta.textContent = '';
+            document.getElementById('recipePagination')?.replaceChildren();
+        }
+    }
+
+    document.getElementById('recipeSearchBtn')?.addEventListener('click', () => { state.page = 1; loadRecipes(); });
+    search?.addEventListener('keydown', event => { if (event.key === 'Enter') { state.page = 1; loadRecipes(); } });
+    document.getElementById('applyRecipeFilters')?.addEventListener('click', () => { state.page = 1; loadRecipes(); });
+    document.getElementById('clearRecipeFilters')?.addEventListener('click', () => { [category, dietary, meal, minCalories, maxCalories, search].forEach(input => { if (input) input.value = ''; }); state.page = 1; loadRecipes(); });
+    document.getElementById('recipePagination')?.addEventListener('click', event => { const button = event.target.closest('[data-page]'); if (button && !button.disabled) { state.page = Number(button.dataset.page); loadRecipes(); window.scrollTo({ top: grid.offsetTop - 120, behavior: 'smooth' }); } });
+
+    loadLookups().finally(loadRecipes);
+})();

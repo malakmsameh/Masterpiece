@@ -17,7 +17,10 @@ class ReferenceDataController extends Controller
     {
         return response()->json([
             'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'name_ar']),
-            'ingredients' => Ingredient::query()->orderBy('name')->get(['id', 'name', 'name_ar', 'default_unit']),
+            'ingredients' => Ingredient::query()->orderBy('name')->get([
+                'id', 'name', 'name_ar', 'default_unit', 'calories_per_100g',
+                'protein_per_100g', 'carbohydrates_per_100g', 'fat_per_100g', 'fiber_per_100g',
+            ]),
             'tags' => Tag::query()->where('is_active', true)->orderBy('name')
                 ->get(['id', 'name', 'name_ar', 'slug', 'color']),
             'allergies' => Allergy::query()->where('is_active', true)->orderBy('name')

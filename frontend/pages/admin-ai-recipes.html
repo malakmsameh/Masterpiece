@@ -14,13 +14,14 @@
     <link rel="stylesheet" href="../css/admin-ai-recipes.css">
     <link rel="stylesheet" href="../css/admin-api.css">
 </head>
-<body>
+<body class="admin-api-pending">
     <div class="dashboard-layout">
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <a href="../index.html">sahtein<span>.</span> <span class="admin-badge">Admin</span></a>
             </div>
-            <nav class="sidebar-menu">
+            <button type="button" class="sidebar-toggle" aria-controls="adminSidebarMenu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+            <nav class="sidebar-menu" id="adminSidebarMenu">
                 <a href="admin-dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
                 <a href="admin-recipes.html"><i class="fa-solid fa-utensils"></i> Recipe Management</a>
                 <a href="admin-ingredients.html"><i class="fa-solid fa-carrot"></i> Ingredient Management</a>
@@ -47,50 +48,20 @@
             </div>
             <div class="table-container">
                 <div class="table-header">
-                    <h3 style="font-size: 1.1rem;">Recent AI Generations (<span id="aiRecipeCount">3</span>)</h3>
+                    <h3 style="font-size: 1.1rem;">Recent AI Generations (<span id="aiRecipeCount">0</span>)</h3>
                     <div class="flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline" data-action="filter-ai-status" data-filter="all">Filter by Status</button>
-                        <button type="button" class="btn btn-sm btn-outline" data-action="bulk-ai-actions">Bulk Actions</button>
+                        <select id="aiStatusFilter" class="input-field" aria-label="Filter AI recipes by status">
+                            <option value="">All statuses</option>
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                        </select>
                     </div>
                 </div>
                 <table id="aiRecipeTable">
                     <thead>
                         <tr><th>Generated Recipe</th><th>User</th><th>Generation Date</th><th>Status</th><th>Actions</th></tr>
                     </thead>
-                    <tbody>
-                        <tr data-ai-recipe="One-pan Tomato Chicken Rice" data-ai-status="pending" data-ai-reason="">
-                            <td><strong>One-pan Tomato Chicken Rice</strong><br><span class="text-muted text-sm">460 kcal · 2 servings</span></td>
-                            <td>Leen Saleh</td>
-                            <td>Oct 12, 2026</td>
-                            <td><span class="status-badge status-pending">Pending Review</span></td>
-                            <td class="action-links">
-                                <button type="button" data-action="review-ai">Review</button>
-                                <button type="button" data-action="publish-ai">Publish</button>
-                                <button type="button" class="delete" data-action="reject-ai">Reject</button>
-                            </td>
-                        </tr>
-                        <tr data-ai-recipe="Spicy Chickpea Stew" data-ai-status="published" data-ai-reason="">
-                            <td><strong>Spicy Chickpea Stew</strong><br><span class="text-muted text-sm">320 kcal · 4 servings</span></td>
-                            <td>Omar Nasser</td>
-                            <td>Oct 11, 2026</td>
-                            <td><span class="status-badge status-published">Published</span></td>
-                            <td class="action-links">
-                                <button type="button" data-action="view-ai">View</button>
-                                <button type="button" data-action="unpublish-ai">Unpublish</button>
-                                <button type="button" class="delete" data-action="delete-ai">Delete</button>
-                            </td>
-                        </tr>
-                        <tr data-ai-recipe="Quick Lentil Soup" data-ai-status="rejected" data-ai-reason="Missing allergen information (sesame).">
-                            <td><strong>Quick Lentil Soup</strong><br><span class="text-muted text-sm">280 kcal · 3 servings</span></td>
-                            <td>Maya Haddad</td>
-                            <td>Oct 10, 2026</td>
-                            <td><span class="status-badge status-rejected">Rejected</span></td>
-                            <td class="action-links">
-                                <button type="button" data-action="view-ai-reason">View Reason</button>
-                                <button type="button" class="delete" data-action="delete-ai">Delete</button>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
         </main>
@@ -99,184 +70,6 @@
     <script src="../javascript/shared.js"></script>
     <script src="../javascript/admin-api.js"></script>
     <script src="../javascript/auth-guard.js"></script>
-    <script>
-    (function () {
-        'use strict';
-
-        const $ = function (id) { return document.getElementById(id); };
-
-        function toast(msg, isError) {
-            if (window.showToast) window.showToast(msg, isError);
-            else alert(msg);
-        }
-
-        function setStatus(row, status) {
-            row.setAttribute('data-ai-status', status);
-            const cell = row.children[3];
-            if (!cell) return;
-            const map = {
-                pending:   { cls: 'status-pending',   label: 'Pending Review' },
-                published: { cls: 'status-published', label: 'Published' },
-                rejected:  { cls: 'status-rejected',  label: 'Rejected' }
-            };
-            const info = map[status];
-            if (!info) return;
-            cell.innerHTML = '<span class="status-badge ' + info.cls + '">' + info.label + '</span>';
-        }
-
-        function setActions(row, status) {
-            const cell = row.querySelector('.action-links');
-            if (!cell) return;
-
-            const name = row.getAttribute('data-ai-recipe') || '';
-
-            if (status === 'pending') {
-                cell.innerHTML =
-                    '<button type="button" data-action="review-ai">Review</button>' +
-                    '<button type="button" data-action="publish-ai">Publish</button>' +
-                    '<button type="button" class="delete" data-action="reject-ai">Reject</button>';
-            } else if (status === 'published') {
-                cell.innerHTML =
-                    '<button type="button" data-action="view-ai">View</button>' +
-                    '<button type="button" data-action="unpublish-ai">Unpublish</button>' +
-                    '<button type="button" class="delete" data-action="delete-ai">Delete</button>';
-            } else if (status === 'rejected') {
-                cell.innerHTML =
-                    '<button type="button" data-action="view-ai-reason">View Reason</button>' +
-                    '<button type="button" class="delete" data-action="delete-ai">Delete</button>';
-            }
-        }
-
-        function refreshCount() {
-            const n = document.querySelectorAll('#aiRecipeTable tbody tr').length;
-            if ($('aiRecipeCount')) $('aiRecipeCount').textContent = String(n);
-        }
-
-        /* ---------- Row actions ---------- */
-        function publishAi(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            setStatus(row, 'published');
-            setActions(row, 'published');
-            toast('Published "' + name + '".');
-        }
-
-        function unpublishAi(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            setStatus(row, 'pending');
-            setActions(row, 'pending');
-            toast('Unpublished "' + name + '" — back to pending review.');
-        }
-
-        function rejectAi(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            const reason = window.prompt('Reason for rejecting "' + name + '":', '');
-            if (reason === null) return; // user cancelled
-            row.setAttribute('data-ai-reason', reason || 'No reason provided.');
-            setStatus(row, 'rejected');
-            setActions(row, 'rejected');
-            toast('Rejected "' + name + '".', true);
-        }
-
-        function deleteAi(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            if (!window.confirm('Delete "' + name + '"? This cannot be undone.')) return;
-            row.parentNode.removeChild(row);
-            refreshCount();
-            toast('Deleted "' + name + '".', true);
-        }
-
-        function viewAi(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            const summary = Array.prototype.map.call(row.querySelectorAll('td'), function (td) {
-                return (td.innerText || '').replace(/\s+/g, ' ').trim();
-            }).join('\n');
-            alert(name + '\n\n' + summary);
-        }
-
-        function viewAiReason(row) {
-            if (!row) return;
-            const name = row.getAttribute('data-ai-recipe') || 'Recipe';
-            const reason = row.getAttribute('data-ai-reason') || 'No reason provided.';
-            alert('Rejection reason for "' + name + '"\n\n' + reason);
-        }
-
-        /* ---------- Filter by status ---------- */
-        const FILTER_CYCLE = ['all', 'pending', 'published', 'rejected'];
-
-        function cycleFilter(btn) {
-            const current = btn.getAttribute('data-filter') || 'all';
-            const next = FILTER_CYCLE[(FILTER_CYCLE.indexOf(current) + 1) % FILTER_CYCLE.length];
-            btn.setAttribute('data-filter', next);
-
-            document.querySelectorAll('#aiRecipeTable tbody tr').forEach(function (row) {
-                const status = row.getAttribute('data-ai-status') || 'pending';
-                row.style.display = (next === 'all' || status === next) ? '' : 'none';
-            });
-
-            const label = next === 'all' ? 'Filter by Status' :
-                          'Showing: ' + next.charAt(0).toUpperCase() + next.slice(1);
-            btn.textContent = label;
-        }
-
-        /* ---------- Export report ---------- */
-        function exportAiReport() {
-            const lines = [];
-            document.querySelectorAll('#aiRecipeTable tr').forEach(function (row) {
-                const cells = Array.prototype.map.call(row.querySelectorAll('th, td'), function (cell) {
-                    const text = (cell.innerText || '').replace(/\s+/g, ' ').trim();
-                    return '"' + text.replace(/"/g, '""') + '"';
-                });
-                if (cells.length) lines.push(cells.join(','));
-            });
-            lines.push('"Exported at","' + new Date().toISOString() + '"');
-
-            const csv = lines.join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url  = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'sahtein-ai-recipes.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            toast('AI recipes report downloaded.');
-        }
-
-        function bulkAiActions() {
-            toast('Bulk actions are not available in the demo.');
-        }
-
-        /* ---------- Global handler ---------- */
-        document.addEventListener('click', function (e) {
-            const btn = e.target.closest('[data-action]');
-            if (!btn) return;
-
-            const action = btn.dataset.action;
-            const row    = btn.closest('tr');
-
-            switch (action) {
-                case 'publish-ai':       e.preventDefault(); publishAi(row); break;
-                case 'unpublish-ai':     e.preventDefault(); unpublishAi(row); break;
-                case 'reject-ai':        e.preventDefault(); rejectAi(row); break;
-                case 'delete-ai':        e.preventDefault(); deleteAi(row); break;
-                case 'review-ai':        e.preventDefault(); viewAi(row); break;
-                case 'view-ai':          e.preventDefault(); viewAi(row); break;
-                case 'view-ai-reason':   e.preventDefault(); viewAiReason(row); break;
-                case 'filter-ai-status': e.preventDefault(); cycleFilter(btn); break;
-                case 'bulk-ai-actions':  e.preventDefault(); bulkAiActions(); break;
-                case 'export-ai-report': e.preventDefault(); exportAiReport(); break;
-            }
-        });
-
-        refreshCount();
-    })();
-    </script>
 <script src="../javascript/admin-connect.js"></script>
 </body>
 </html>

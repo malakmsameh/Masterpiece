@@ -25,7 +25,7 @@ class AllergyController extends Controller
             $query->where('is_active', $filters['is_active']);
         }
 
-        return response()->json($query->orderBy('name')->paginate(10)->withQueryString());
+        return response()->json($query->orderByDesc('id')->paginate(10)->withQueryString());
     }
 
     public function store(StoreAllergyRequest $request): JsonResponse

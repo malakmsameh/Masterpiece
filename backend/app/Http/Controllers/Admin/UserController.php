@@ -40,7 +40,39 @@ class UserController extends Controller
 
     public function show(User $user): JsonResponse
     {
-        return response()->json(['user' => $this->userPayload($user)]);
+        $user->load([
+            'profile',
+            'allergies:id,name,name_ar',
+            'dietaryPreferences:id,name,name_ar',
+            'ratings' => fn ($query) => $query->with('recipe:id,title,title_ar')->latest()->limit(5),
+        ]);
+        $user->loadCount('ratings');
+
+        return response()->json([
+            'user' => [
+                ...$this->userPayload($user),
+                'date_of_birth' => $user->date_of_birth,
+                'profile' => $user->profile,
+                'allergies' => $user->allergies->map(fn ($allergy) => [
+                    'name' => $allergy->name,
+                    'name_ar' => $allergy->name_ar,
+                    'severity' => $allergy->pivot->severity,
+                ]),
+                'dietary_preferences' => $user->dietaryPreferences->map(fn ($preference) => [
+                    'name' => $preference->name,
+                    'name_ar' => $preference->name_ar,
+                ]),
+                'saved_recipes_count' => $user->savedRecipes()->count(),
+                'ratings_count' => $user->ratings_count,
+                'ratings' => $user->ratings->map(fn ($rating) => [
+                    'recipe' => $rating->recipe?->title,
+                    'recipe_ar' => $rating->recipe?->title_ar,
+                    'rating' => $rating->rating,
+                    'review' => $rating->review,
+                    'created_at' => $rating->created_at,
+                ]),
+            ],
+        ]);
     }
 
     public function updateStatus(UpdateUserStatusRequest $request, User $user): JsonResponse

@@ -1,0 +1,479 @@
+{
+  "source": "archive (4).zip / recipes_extended.csv; selected Middle Eastern recipes",
+  "recipes": [
+    {
+      "title": "Baba Ganoush",
+      "description": "This baba ganoush recipe makes a creamy and delicious Middle Eastern eggplant dip by blending roasted eggplant flesh with lemon juice, tahini, garlic, and smoky paprika. It tastes great spread on pita bread or served with crackers and veggies for dipping.",
+      "ingredients": [
+        "1 pound eggplant",
+        "2 tablespoons lemon juice",
+        "2 tablespoons tahini",
+        "2 cloves garlic",
+        "⅛ teaspoon ground cumin",
+        "⅛ teaspoon red chile powder",
+        "1 tablespoon extra-virgin olive oil",
+        "½ tablespoon plain yogurt, or more to taste",
+        "salt to taste",
+        "1 pinch paprika"
+      ],
+      "ingredient_names": [
+        "pound eggplant",
+        "lemon juice",
+        "tahini",
+        "cloves garlic",
+        "⅛ ground cumin",
+        "⅛ red chile powder",
+        "extra-virgin olive oil",
+        "½ plain yogurt more taste",
+        "salt taste",
+        "pinch paprika"
+      ],
+      "instructions": [
+        "Preheat the oven to 450 degrees F (230 degrees C). Lightly oil a baking sheet.",
+        "Halve eggplants and brush cut sides with olive oil. Place face-down onto the prepared baking sheet.",
+        "Roast in the preheated oven until softened, 20 to 25 minutes. Remove from oven and let cool, about 30 minutes.",
+        "Scoop flesh out of skins and place in a mesh strainer. Discard skins. Press down on flesh to remove liquid or drippings. Transfer eggplant flesh to a food processor. Add lemon juice, tahini, garlic, cumin, and chile powder. Drizzle olive oil on top of everything. Blend well, 45 seconds to 1 minute.",
+        "Mix in plain yogurt and season with salt. Serve with a sprinkle of paprika over top for garnish."
+      ],
+      "preparation_time": 24,
+      "cooking_time": 42,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Real Hummus",
+      "description": "This classic hummus recipe combines chickpeas, garlic, tahini, and lemon juice in a blender to make a delicious smooth and creamy dip, perfect for serving with warm pita bread or veggies for dipping. This recipe has been passed down for many generations.",
+      "ingredients": [
+        "2 cloves garlic",
+        "1 (19 ounce) can chickpeas, half the liquid reserved",
+        "4 tablespoons lemon juice",
+        "2 tablespoons tahini",
+        "1 teaspoon salt, or to taste",
+        "2 tablespoons olive oil",
+        "black pepper to taste"
+      ],
+      "ingredient_names": [
+        "cloves garlic",
+        "ounce can chickpeas half the liquid reserved",
+        "lemon juice",
+        "tahini",
+        "salt taste",
+        "olive oil",
+        "black pepper taste"
+      ],
+      "instructions": [
+        "Chop garlic in a blender.",
+        "Pour chickpeas into the blender, reserving about 1 tablespoon for garnish. Add reserved liquid, lemon juice, tahini, and salt to taste; blend until creamy and well mixed.",
+        "Transfer mixture to a medium serving bowl. Drizzle olive oil and sprinkle pepper over the top. Garnish with reserved chickpeas."
+      ],
+      "preparation_time": 18,
+      "cooking_time": 9,
+      "difficulty": "easy"
+    },
+    {
+      "title": "Lebanese Zaatar (Za'atar) Bread",
+      "description": "Traditional Lebanese bread. Crispy, flaky cracker like bread infused with fresh za'atar (similar to oregano). You can substitute oregano for za'atar, but use less. May place under broiler to brown tops.",
+      "ingredients": [
+        "3 cups warm water",
+        "1 (.25 ounce) package yeast",
+        "1 teaspoon salt",
+        "1 teaspoon white sugar",
+        "8 cups all-purpose flour",
+        "2 cups whole wheat flour, or more if needed",
+        "2 cups olive oil",
+        "1 cup corn oil",
+        "2 cups fresh za'atar"
+      ],
+      "ingredient_names": [
+        "warm water",
+        "ounce package yeast",
+        "salt",
+        "white sugar",
+        "all-purpose flour",
+        "whole wheat flour more if needed",
+        "olive oil",
+        "corn oil",
+        "fresh za atar"
+      ],
+      "instructions": [
+        "Preheat oven to 350 degrees F (175 degrees C).",
+        "Mix water, yeast, salt, and sugar together in a large bowl. Add all-purpose flour, whole wheat flour, olive oil, and corn oil; mix using your hands, adding more whole wheat flour if needed, until dough holds together. Mix za'atar into dough until evenly incorporated (see notes).",
+        "Shape dough, about 1/4 cup per piece, into rounds on a floured work surface. Arrange rounds on baking sheets.",
+        "Bake in the preheated oven until lightly browned, about 25 minutes."
+      ],
+      "preparation_time": 14,
+      "cooking_time": 29,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Labneh (Lebanese Cream Cheese)",
+      "description": "Labneh, the Lebanese version of cream cheese, is a lot tastier and lower in calories. Make this labneh recipe and serve it on a plate, sprinkled with olive oil, olives, tomatoes, cucumbers, and mint. Or simply spread it like cream cheese on pita bread.",
+      "ingredients": [
+        "16 cups plain yogurt",
+        "1 teaspoon salt, or to taste",
+        "¼ cup olive oil"
+      ],
+      "ingredient_names": [
+        "plain yogurt",
+        "salt taste",
+        "¼ olive oil"
+      ],
+      "instructions": [
+        "Line a large colander with cheesecloth. Combine yogurt and salt in a bowl; pour into cheesecloth. Set colander over a bowl to catch liquid that drains off; drain in the refrigerator for 24 hours.",
+        "Transfer drained mixture to a bowl; stir in olive oil. Store labneh in a covered container in the refrigerator."
+      ],
+      "preparation_time": 7,
+      "cooking_time": 18,
+      "difficulty": "easy"
+    },
+    {
+      "title": "Tabbouleh",
+      "description": "Tabbouleh is a wonderfully fresh Middle Eastern salad made with bulgur, lots of fresh parsley, and lemon juice. It tastes great, and is easy (and best) to make ahead for a crowd-pleasing salad. This recipe is the real deal!",
+      "ingredients": [
+        "¼ cup bulgur",
+        "½ cup boiling water",
+        "5 ripe tomatoes, finely diced",
+        "1 small onion, finely diced",
+        "1 cup freshly chopped parsley",
+        "¼ cup freshly chopped mint leaves",
+        "1 lemon, juiced",
+        "2 teaspoons olive oil",
+        "salt to taste"
+      ],
+      "ingredient_names": [
+        "¼ bulgur",
+        "½ boiling water",
+        "ripe tomatoes finely diced",
+        "small onion finely diced",
+        "freshly chopped parsley",
+        "¼ freshly chopped mint leaves",
+        "lemon juiced",
+        "olive oil",
+        "salt taste"
+      ],
+      "instructions": [
+        "Gather all ingredients.",
+        "Place bulgur in a small mixing bowl. Add boiling water, mix, and cover with a clean towel. Let stand for 1 hour. Drain any excess water.",
+        "Combine tomatoes, onion, parsley, mint, lemon juice, olive oil, and salt. Add bulgur; mix well and serve."
+      ],
+      "preparation_time": 17,
+      "cooking_time": 19,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Chef John's Falafel",
+      "description": "Falafel are deliciously crispy deep-fried fritters made with chickpeas that are rarely attempted at home but are actually very simple to make. Even a relative novice like me can get some very decent results. You do need to know you're going to have a craving for falafel a full day before you actually want to eat it so you can soak the chickpeas. Serve with my tahini or tzatziki sauce and pita bread.",
+      "ingredients": [
+        "1 cup dry garbanzo beans",
+        "½ yellow onion, diced",
+        "½ cup chopped fresh flat-leaf parsley",
+        "4 cloves minced garlic",
+        "1 tablespoon all-purpose flour, or more as needed",
+        "2 teaspoons lemon juice",
+        "1 ½ teaspoons salt, or to taste",
+        "1 teaspoon ground cumin",
+        "½ teaspoon ground coriander",
+        "¼ teaspoon baking soda",
+        "⅛ teaspoon cayenne pepper",
+        "oil for frying"
+      ],
+      "ingredient_names": [
+        "dry garbanzo beans",
+        "½ yellow onion diced",
+        "½ chopped fresh flat-leaf parsley",
+        "cloves minced garlic",
+        "all-purpose flour more as needed",
+        "lemon juice",
+        "½ salt taste",
+        "ground cumin",
+        "½ ground coriander",
+        "¼ baking soda",
+        "⅛ cayenne pepper",
+        "oil for frying"
+      ],
+      "instructions": [
+        "Gather all ingredients.",
+        "Place dried chickpeas into a large container and cover with several inches of cool water; let stand 12 to 24 hours. Drain.",
+        "Blend chickpeas, onion, parsley, garlic, flour, lemon juice, salt, cumin, coriander, baking soda, and cayenne pepper together in a food processor, scraping down the sides of the bowl as necessary, until mixture is finely ground and holds together when pressed.",
+        "Transfer falafel mixture to a bowl, cover with plastic wrap, and refrigerate until flavors blend, 1 to 2 hours. Heat oil in a deep-fryer or large saucepan to 350 degrees F (175 degrees C).",
+        "Divide falafel mixture into 12 portions and roll each with moistened hands to form a ball.",
+        "Working in batches, cook falafel balls in hot oil until browned and crispy, about 5 minutes. Transfer to a wire rack to drain."
+      ],
+      "preparation_time": 24,
+      "cooking_time": 74,
+      "difficulty": "hard"
+    },
+    {
+      "title": "Maqluba (Arabic Rice Dish)",
+      "description": "This is an Arabic dish called \"Maqluba,\" which translates to \"upside down.\" It's made with delicious layers of spiced meat, vegetables, and rice in a pot, which is flipped over onto a large serving platter and everybody helps themselves.",
+      "ingredients": [
+        "7 cups water or as needed",
+        "2 onions, chopped",
+        "1 tablespoon chopped garlic",
+        "1 teaspoon ground cinnamon",
+        "1 teaspoon ground turmeric",
+        "2 teaspoons garam masala",
+        "1 pinch salt and ground black pepper to taste",
+        "cooking oil, as needed",
+        "1 pound lamb meat, cut into small pieces",
+        "1 large eggplant, cut into 3/4-inch slices",
+        "2 zucchini, cut into 1/4-inch slices",
+        "1 cup broccoli florets",
+        "1 cup cauliflower florets",
+        "1 ½ cups jasmine rice",
+        "1 (16 ounce) container plain yogurt"
+      ],
+      "ingredient_names": [
+        "water as needed",
+        "onions chopped",
+        "chopped garlic",
+        "ground cinnamon",
+        "ground turmeric",
+        "garam masala",
+        "pinch salt ground black pepper taste",
+        "cooking oil as needed",
+        "pound lamb meat cut into small pieces",
+        "large eggplant cut into -inch slices",
+        "zucchini cut into -inch slices",
+        "broccoli florets",
+        "cauliflower florets",
+        "½ jasmine rice",
+        "ounce container plain yogurt"
+      ],
+      "instructions": [
+        "Place water, onion, garlic, cinnamon, turmeric, garam masala, salt, and pepper in a large pot; bring to the boil. Add lamb; reduce heat to low and simmer for 15 to 20 minutes. Separate lamb from liquid and set aside. Transfer the liquid to a bowl.",
+        "Heat cooking oil in a large, deep skillet over medium heat. Add eggplant slices in a single layer and cook in the hot oil until brown on both sides; remove to a plate lined with paper towels to drain. Use the same procedure to fry zucchini slices, cauliflower, and broccoli.",
+        "Layer lamb in the bottom of the large pot. Arrange eggplant, zucchini, broccoli, and cauliflower on top of the lamb in layers. Pour rice over meat and vegetables, shaking the pot gently to allow rice to settle into the dish. Pour reserved cooking liquid from lamb over the mixture until it is completely covered. Add water if needed.",
+        "Cover the pot and simmer over low heat until rice is tender and liquid is absorbed, 30 to 45 minutes. Remove the lid from the pot. Place a large platter over the pot and flip the pot so the dish is \"upside down\" on the platter. Serve with yogurt on the side."
+      ],
+      "preparation_time": 35,
+      "cooking_time": 103,
+      "difficulty": "hard"
+    },
+    {
+      "title": "Authentic Lebanese Fattoush",
+      "description": "This Lebanese fattoush recipe is good for hot weather. The salad uses two unusual ingredients: sumac and purslane. Sumac, usually sold ground, is made from ground red berries and used in Middle Eastern, mainly Lebanese, cooking. Purslane is a succulent with a lemony flavor and makes a nice salad green. I find them at farmers' markets.",
+      "ingredients": [
+        "½ cup water",
+        "1 teaspoon cornstarch",
+        "⅓ cup lemon juice",
+        "2 cloves garlic, minced",
+        "2 teaspoons sumac powder",
+        "salt and ground black pepper to taste"
+      ],
+      "ingredient_names": [
+        "½ water",
+        "cornstarch",
+        "⅓ lemon juice",
+        "cloves garlic minced",
+        "sumac powder",
+        "salt ground black pepper taste"
+      ],
+      "instructions": [
+        "Make dressing: Stir together water and cornstarch in a small saucepan over medium-high heat until thickened. Remove from heat and mix in lemon juice, garlic, sumac, salt, and pepper. Refrigerate until ready to use.",
+        "Assemble salad: Combine lettuce, tomatoes, bell pepper, cucumber, purslane, green onions, arugula, parsley, and mint in a large serving bowl. Toss with dressing and serve with toasted pita."
+      ],
+      "preparation_time": 14,
+      "cooking_time": 28,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Middle Eastern Kibbeh",
+      "description": "This Middle Eastern Kibbeh recipe is inspired by a dish traditionally made with lamb, but beef is acceptable, too. I prefer it shaped into patties and fried, but it's often baked in restaurants. Serve kibbeh with tahini, a sesame seed paste.",
+      "ingredients": [
+        "⅔ cup medium coarse bulgur",
+        "1 cup fresh mint leaves",
+        "1 large onion, chopped",
+        "1 teaspoon ground cumin",
+        "1 teaspoon ground allspice",
+        "1 teaspoon salt",
+        "½ teaspoon ground black pepper",
+        "1 ½ pounds lean ground lamb",
+        "3 tablespoons olive oil"
+      ],
+      "ingredient_names": [
+        "⅔ medium coarse bulgur",
+        "fresh mint leaves",
+        "large onion chopped",
+        "ground cumin",
+        "ground allspice",
+        "salt",
+        "½ ground black pepper",
+        "½ pounds lean ground lamb",
+        "olive oil"
+      ],
+      "instructions": [
+        "Place bulgur in a microwave-safe bowl. Add enough water to cover. Microwave on high until bulgar absorbs water, 1 to 2 minutes. Stir, then set aside to cool.",
+        "Place mint leaves in the bowl of a food processor. Process, gradually adding onion through the feed tube until mixture is finely chopped. Stir mint-onion mixture into bulgur. Stir in cumin, allspice, salt, and pepper.",
+        "Stir bulgur mixture into ground lamb until well combined. Using damp hands, shape lamb mixture into small, palm-sized patties.",
+        "Add oil to a large skillet over medium heat. Cook kibbeh patties until golden brown and cooked through, turning once, about 6 minutes on each side."
+      ],
+      "preparation_time": 20,
+      "cooking_time": 32,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Lebanese Chicken Shawarma",
+      "description": "This is a flavorful chicken dish, which I first tasted at a little Lebanese restaurant. While normally shawarma is sliced off a rotisserie, it can be made at home with just a few changes. Be warned, it takes a day of prep time. For lunch, serve as a sandwich in warmed flatbread with cucumber sauce, sliced onion, and seeded tomato. For dinner, serve with rice and lentils (for a treat, look up mujadarrah on this site).",
+      "ingredients": [
+        "1 cup plain yogurt",
+        "¼ cup lemon juice",
+        "2 tablespoons olive oil",
+        "1 tablespoon tomato paste",
+        "3 cloves garlic, minced",
+        "1 teaspoon ground cumin",
+        "1 teaspoon ground coriander",
+        "½ teaspoon salt",
+        "½ teaspoon ground black pepper",
+        "¼ teaspoon red pepper flakes",
+        "2 pounds skinless, boneless chicken breasts, cut into 1/2-inch strips"
+      ],
+      "ingredient_names": [
+        "plain yogurt",
+        "¼ lemon juice",
+        "olive oil",
+        "tomato paste",
+        "cloves garlic minced",
+        "ground cumin",
+        "ground coriander",
+        "½ salt",
+        "½ ground black pepper",
+        "¼ red pepper flakes",
+        "pounds skinless boneless chicken breasts cut into -inch strips"
+      ],
+      "instructions": [
+        "Whisk yogurt, lemon juice, olive oil, tomato paste, garlic, cumin, coriander, salt, pepper, and red pepper flakes together in a bowl. Mix in chicken strips. Cover bowl with plastic wrap and place in the refrigerator to marinate, 8 hours to overnight.",
+        "Set oven rack about 6 inches from the heat source and preheat the oven's broiler.",
+        "Remove chicken from the bowl and arrange in a single layer on a broiling pan. Discard excess marinade.",
+        "Broil chicken, turning once, until juices run clear, about 10 minutes. An instant-read thermometer inserted into the center should read at least 165 degrees F (74 degrees C)."
+      ],
+      "preparation_time": 22,
+      "cooking_time": 49,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Finest Arabic Chicken Shawarma Sandwich",
+      "description": "Shawarma is a Levantine Arab meat preparation, where meat is placed on a spit and may be grilled for as long as a day. Shawarma can be served with various toppings and vegetables such as tahini, hummus, amba, or pickled cucumbers. It is mostly wrapped in pita bread. As most of us don't have a rotating spit at homes, this recipe is cooked on the stovetop. After all, in this fast life who is gonna wait for a whole day?",
+      "ingredients": [
+        "3 tablespoons Greek yogurt",
+        "3 tablespoons chile sauce",
+        "2 tablespoons white vinegar",
+        "2 tablespoons barbeque sauce (such as HP®)",
+        "1 tablespoon dark soy sauce",
+        "4 cloves garlic, minced",
+        "½ teaspoon ground white pepper",
+        "½ teaspoon ground black pepper",
+        "1 pinch ground cinnamon",
+        "1 pound boneless chicken breast, cut into cubes"
+      ],
+      "ingredient_names": [
+        "greek yogurt",
+        "chile sauce",
+        "white vinegar",
+        "barbeque sauce such as hp",
+        "dark soy sauce",
+        "cloves garlic minced",
+        "½ ground white pepper",
+        "½ ground black pepper",
+        "pinch ground cinnamon",
+        "pound boneless chicken breast cut into cubes"
+      ],
+      "instructions": [
+        "Combine 3 tablespoons Greek yogurt, chile sauce, vinegar, barbeque sauce, soy sauce, minced garlic, 1/2 teaspoon white pepper, black pepper, and cinnamon in a bowl; add chicken. Marinate chicken in the refrigerator for at least 30 minutes.",
+        "Mix 1/2 cup Greek yogurt, tahini, lemon juice, chopped garlic, 1/2 teaspoon white pepper, and salt in a bowl until sauce is smooth.",
+        "Heat cooking oil in a skillet or wok over high heat; add chicken. Cook and stir until chicken is no longer pink in the center and juices run clear, 12 to 15 minutes.",
+        "Toast pita bread on a flat pan or skillet over medium heat until golden, 1 to 2 minutes per side.",
+        "Spread sauce on pita bread (or make pocket in the pita and spread sauce inside). Layer chicken, cabbage, onion, and pickles over sauce. Fold or wrap sandwiches with aluminum foil or parchment paper."
+      ],
+      "preparation_time": 25,
+      "cooking_time": 40,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Ta'ameya (Egyptian Falafel)",
+      "description": "Ta'ameya (Egyptian falafel) is an all-time favorite street food in Egypt. In most parts of the Middle East, falafel is made with ground chickpeas. In Egypt however, we make it with dried fava beans. These are best served with pita bread, tomato, onions, and tahini sauce.",
+      "ingredients": [
+        "2 cups dried split fava beans",
+        "1 red onion, quartered",
+        "½ cup fresh parsley",
+        "½ cup fresh cilantro",
+        "½ cup fresh dill",
+        "3 cloves garlic",
+        "1 ½ teaspoons ground coriander",
+        "1 ½ teaspoons salt",
+        "1 teaspoon ground cumin",
+        "1 cup sesame seeds (Optional)",
+        "1 quart vegetable oil for frying, or as needed"
+      ],
+      "ingredient_names": [
+        "dried split fava beans",
+        "red onion quartered",
+        "½ fresh parsley",
+        "½ fresh cilantro",
+        "½ fresh dill",
+        "cloves garlic",
+        "½ ground coriander",
+        "½ salt",
+        "ground cumin",
+        "sesame seeds optional",
+        "quart vegetable oil for frying as needed"
+      ],
+      "instructions": [
+        "Place fava beans into large bowl and cover with several inches of water. Let soak, 8 hours to overnight. Drain.",
+        "Combine soaked fava beans, red onion, parsley, cilantro, dill, garlic, coriander, salt, and cumin in a food processor; process to a dough-like consistency.",
+        "Heat a skillet over medium heat. Add sesame seeds; cook, stirring occasionally, until toasted, about 5 minutes. Transfer to a large plate.",
+        "Shape fava bean mixture into about 50 balls. Roll balls in sesame seeds to coat.",
+        "Fill a large saucepan 1/4 full with oil; heat over medium heat. Fry fava bean balls in batches until golden brown, 3 to 5 minutes per batch. Drain on paper towels."
+      ],
+      "preparation_time": 24,
+      "cooking_time": 62,
+      "difficulty": "medium"
+    },
+    {
+      "title": "Shish Tawook Grilled Chicken",
+      "description": "Shish tawook are tasty grilled chicken skewers that are served in every restaurant in the Middle East. You can easily make them at home and they'll taste just as good, if not better! Don't be tempted to substitute sour cream for the yogurt, as the yogurt works as a meat tenderizer.",
+      "ingredients": [
+        "¾ cup plain yogurt",
+        "¼ cup lemon juice",
+        "¼ cup vegetable oil",
+        "4 cloves garlic, minced",
+        "2 teaspoons tomato paste",
+        "1 ½ teaspoons salt",
+        "1 teaspoon dried oregano",
+        "¼ teaspoon ground black pepper",
+        "¼ teaspoon ground allspice",
+        "¼ teaspoon ground cinnamon",
+        "⅛ teaspoon ground cardamom",
+        "2 pounds skinless, boneless chicken breast halves - cut into 2 inch pieces",
+        "2 onions, cut into large chunks",
+        "1 large green bell pepper, cut into large chunks",
+        "1 cup chopped fresh flat-leaf parsley"
+      ],
+      "ingredient_names": [
+        "¾ plain yogurt",
+        "¼ lemon juice",
+        "¼ vegetable oil",
+        "cloves garlic minced",
+        "tomato paste",
+        "½ salt",
+        "dried oregano",
+        "¼ ground black pepper",
+        "¼ ground allspice",
+        "¼ ground cinnamon",
+        "⅛ ground cardamom",
+        "pounds skinless boneless chicken breast halves - cut into inch pieces",
+        "onions cut into large chunks",
+        "large green bell pepper cut into large chunks",
+        "chopped fresh flat-leaf parsley"
+      ],
+      "instructions": [
+        "Mix yogurt, lemon juice, oil, garlic, tomato paste, salt, oregano, pepper, allspice, cinnamon, and cardamom in a large bowl. Add chicken and toss to coat; transfer into a resealable plastic bag, squeeze out excess air, and seal the bag. Marinate in the refrigerator for 4 hours.",
+        "Preheat an outdoor grill for medium-high heat and lightly oil the grate.",
+        "Thread chicken, onions, and bell pepper onto metal skewers.",
+        "Cook on preheated grill until chicken is golden and no longer pink in the center, about 5 minutes on each side. Sprinkle parsley over the skewers."
+      ],
+      "preparation_time": 26,
+      "cooking_time": 58,
+      "difficulty": "hard"
+    }
+  ]
+}

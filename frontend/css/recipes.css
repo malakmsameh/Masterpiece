@@ -85,6 +85,14 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
+.recipe-card-ar { margin:-8px 0 8px; color:var(--text-muted); text-align:right; }
+.recipe-empty,.recipe-loading { grid-column:1/-1; margin:20px 0; padding:22px; border:1px solid var(--border-color); border-radius:var(--radius-md); background:var(--bg-white); color:var(--text-muted); line-height:1.6; }
+.recipe-empty small { display:block; margin-top:6px; }
+.recipe-card .card-img-wrap.image-missing { display:grid; place-items:center; background:linear-gradient(135deg,#eee9df,#dfe7df); }
+.recipe-card .card-img-wrap.image-missing::after { content:'Sahtein'; color:#436852; font-family:var(--font-serif); font-size:1.4rem; }
+.pagination { align-items:center; gap:12px; }
+.pagination .page-num { display:inline-flex; align-items:center; justify-content:center; min-width:38px; min-height:38px; border:1px solid var(--border-color); border-radius:50%; background:var(--bg-white); color:var(--text-main); font:inherit; cursor:pointer; }
+.pagination .page-num:disabled { opacity:.45; cursor:not-allowed; }
 
 /* ---------- Pagination ---------- */
 .pagination {

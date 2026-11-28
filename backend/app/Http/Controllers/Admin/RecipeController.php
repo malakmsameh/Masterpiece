@@ -97,7 +97,8 @@ class RecipeController extends Controller
     public function show(Recipe $recipe): JsonResponse
     {
         return response()->json([
-            'recipe' => $recipe->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']),
+            'recipe' => $recipe->load(['category', 'admin:id,name', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences'])
+                ->loadCount('ratings'),
         ]);
     }
 

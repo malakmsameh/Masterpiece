@@ -48,112 +48,11 @@
     <section class="container page-header">
         <span class="section-label">The ones you love</span>
         <h1>Your favorites.</h1>
-        <p class="text-muted"><span id="favoritesCount">3</span> saved recipes</p>
+        <p class="text-muted"><span id="favoritesCount">0</span> saved recipes</p>
     </section>
 
     <section class="container">
-        <div class="filter-tabs" id="favoritesFilterTabs">
-            <button type="button" class="filter-tab active" data-filter="all">All</button>
-            <button type="button" class="filter-tab" data-filter="middle-eastern">Middle Eastern</button>
-            <button type="button" class="filter-tab" data-filter="healthy">Healthy</button>
-            <button type="button" class="filter-tab" data-filter="ai">AI Recipes</button>
-        </div>
-    </section>
-
-    <section class="container">
-        <div class="recipe-grid" id="favoritesGrid">
-
-            <!-- Card 1 -->
-            <a href="recipe-detail.html" class="recipe-card"
-               data-tags="middle-eastern healthy">
-                <div class="card-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Classic Shakshuka" class="card-img">
-                    <button type="button" class="card-fav" title="Remove from favorites"
-                            data-requires-login="true" data-action="toggle-favorite">
-                        <i class="fa-solid fa-heart"></i>
-                    </button>
-                    <div class="card-cta">
-                        <span>Go to recipe</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                    <div class="card-badges">
-                        <span class="card-badge"><i class="fa-solid fa-fire"></i> 350 kcal</span>
-                        <span class="card-badge"><i class="fa-solid fa-dumbbell"></i> 16g protein</span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <span class="card-tag">North African · Breakfast</span>
-                    <h3 class="card-title">Classic Shakshuka</h3>
-                    <p class="card-desc">Soft eggs nestled in a warmly spiced tomato and pepper sauce.</p>
-                    <div class="card-meta">
-                        <span><i class="fa-solid fa-star" style="color:#F5A623;"></i> 4.8</span>
-                        <span><i class="fa-regular fa-clock"></i> 30 min</span>
-                        <span>Easy</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card 2 -->
-            <a href="recipe-detail.html" class="recipe-card"
-               data-tags="middle-eastern healthy">
-                <div class="card-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Chicken Shawarma Bowl" class="card-img">
-                    <button type="button" class="card-fav" title="Remove from favorites"
-                            data-requires-login="true" data-action="toggle-favorite">
-                        <i class="fa-solid fa-heart"></i>
-                    </button>
-                    <div class="card-cta">
-                        <span>Go to recipe</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                    <div class="card-badges">
-                        <span class="card-badge"><i class="fa-solid fa-fire"></i> 450 kcal</span>
-                        <span class="card-badge"><i class="fa-solid fa-dumbbell"></i> 42g protein</span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <span class="card-tag">High Protein · Middle Eastern</span>
-                    <h3 class="card-title">Chicken Shawarma Bowl</h3>
-                    <p class="card-desc">Tender, spiced chicken, fluffy rice and a generous helping of fresh vegetables.</p>
-                    <div class="card-meta">
-                        <span><i class="fa-solid fa-star" style="color:#F5A623;"></i> 4.9</span>
-                        <span><i class="fa-regular fa-clock"></i> 40 min</span>
-                        <span>Easy</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card 3 -->
-            <a href="recipe-detail.html" class="recipe-card"
-               data-tags="middle-eastern healthy">
-                <div class="card-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1626200419199-391ae4be7a41?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Fresh Tabbouleh" class="card-img">
-                    <button type="button" class="card-fav" title="Remove from favorites"
-                            data-requires-login="true" data-action="toggle-favorite">
-                        <i class="fa-solid fa-heart"></i>
-                    </button>
-                    <div class="card-cta">
-                        <span>Go to recipe</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                    <div class="card-badges">
-                        <span class="card-badge"><i class="fa-solid fa-fire"></i> 250 kcal</span>
-                        <span class="card-badge"><i class="fa-solid fa-dumbbell"></i> 6g protein</span>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <span class="card-tag">Light &amp; Fresh · Vegetarian</span>
-                    <h3 class="card-title">Fresh Tabbouleh</h3>
-                    <p class="card-desc">A refreshing parsley, tomato and bulgur salad, bright with lemon.</p>
-                    <div class="card-meta">
-                        <span><i class="fa-solid fa-star" style="color:#F5A623;"></i> 4.8</span>
-                        <span><i class="fa-regular fa-clock"></i> 20 min</span>
-                        <span>Easy</span>
-                    </div>
-                </div>
-            </a>
-
-        </div>
+        <div class="recipe-grid" id="favoritesGrid"></div>
 
         <!-- Empty state -->
         <div id="favoritesEmpty" style="display: none; text-align: center; padding: 60px 24px; background: var(--bg-white); border: 1px dashed var(--border-color); border-radius: 12px;">
@@ -292,5 +191,6 @@
         updateCount();
     })();
     </script>
+    <script src="../javascript/public-favorites.js"></script>
 </body>
 </html>

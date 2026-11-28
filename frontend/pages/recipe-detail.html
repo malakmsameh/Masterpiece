@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - Chicken Shawarma Bowl</title>
+    <title>Sahtein - Recipe</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -46,156 +46,13 @@
         </div>
     </header>
 
-    <!-- HERO -->
-    <section class="container recipe-hero">
-        <div class="recipe-hero-img">
-            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Chicken Shawarma Bowl">
-        </div>
-        <div class="recipe-hero-text">
-            <span class="section-label">A little taste of home</span>
-            <h1>Chicken Shawarma Bowl</h1>
-            <p>Tender, spiced chicken, fluffy rice and a generous helping of fresh vegetables. All the joy of shawarma, in a beautifully balanced bowl.</p>
-            <div class="recipe-tags">
-                <span class="recipe-tag">High protein</span>
-                <span class="recipe-tag">Middle Eastern</span>
-                <span class="recipe-tag">Contains dairy &amp; sesame</span>
-            </div>
-            <div class="recipe-meta-bar">
-                <div><strong>15 min</strong><span>Prep time</span></div>
-                <div><strong>25 min</strong><span>Cook time</span></div>
-                <div><strong>40 min</strong><span>Total time</span></div>
-                <div><strong>2</strong><span>Servings</span></div>
-            </div>
-            <div class="recipe-actions">
-                <button type="button" class="btn btn-primary" id="saveFavoriteBtn"
-                        data-requires-login="true" data-action="save-favorite">
-                    <i class="fa-regular fa-heart"></i> Save to favorites
-                </button>
-                <button type="button" class="btn btn-outline"
-                        data-requires-login="true" data-action="add-to-plan">
-                    <i class="fa-regular fa-calendar"></i> Add to plan
-                </button>
-                <button type="button" class="btn btn-outline" id="printRecipeBtn">
-                    <i class="fa-solid fa-print"></i> Print recipe
-                </button>
-            </div>
-        </div>
-    </section>
+    <div id="publicRecipeDetail"><section class="container recipe-hero"><div class="recipe-hero-img"><img id="recipeImage" alt="" hidden></div><div class="recipe-hero-text"><span class="section-label" id="recipeCategory">Loading recipe…</span><h1 id="recipeTitle">Loading…</h1><p id="recipeTitleAr" class="detail-ar" dir="rtl"></p><p id="recipeDescription"></p><div class="recipe-tags" id="recipeTags"></div><div class="recipe-meta-bar" id="recipeMeta"></div><div class="recipe-actions"><button type="button" class="btn btn-primary" id="saveFavoriteBtn" data-requires-login="true" data-action="save-favorite"><i class="fa-regular fa-heart"></i> Save to favorites</button><button type="button" class="btn btn-outline" data-requires-login="true" data-action="add-to-plan"><i class="fa-regular fa-calendar"></i> Add to plan</button><button type="button" class="btn btn-outline" id="printRecipeBtn"><i class="fa-solid fa-print"></i> Print recipe</button><span id="recipeLinks" class="recipe-source-links"></span></div></div></section>
 
-    <!-- NUTRITION GRID -->
-    <section class="container">
-        <div class="nutrition-grid">
-            <div class="nutrition-card"><strong>450</strong><span>kcal / serving</span></div>
-            <div class="nutrition-card"><strong>35g</strong><span>Protein / serving</span></div>
-            <div class="nutrition-card"><strong>48g</strong><span>Carbs / serving</span></div>
-            <div class="nutrition-card"><strong>13g</strong><span>Fat / serving</span></div>
-            <div class="nutrition-card"><strong>6g</strong><span>Fiber / serving</span></div>
-        </div>
-    </section>
+<section class="container"><div class="nutrition-grid" id="recipeNutrition" aria-label="Nutrition per serving"></div></section>
 
-    <!-- INGREDIENTS + METHOD -->
-    <section class="container recipe-content">
-        <aside class="ingredients-list">
-            <span class="section-label">Everything you need</span>
-            <h3>Ingredients</h3>
-            <p class="text-muted text-sm mb-4">Servings: 2</p>
-            <div class="ingredient-item"><input type="checkbox" id="ing1"><label for="ing1">300 g boneless chicken breast</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing2"><label for="ing2">100 g dry basmati rice</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing3"><label for="ing3">2 tbsp plain yogurt</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing4"><label for="ing4">1 tbsp olive oil</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing5"><label for="ing5">1 tsp ground cumin</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing6"><label for="ing6">1 tsp paprika</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing7"><label for="ing7">1 cucumber, diced</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing8"><label for="ing8">2 tomatoes, diced</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing9"><label for="ing9">2 tbsp hummus</label></div>
-            <div class="ingredient-item"><input type="checkbox" id="ing10"><label for="ing10">1 lemon &amp; fresh parsley</label></div>
+<section class="container recipe-content"><aside class="ingredients-list"><span class="section-label">Everything you need</span><h3>Ingredients</h3><p id="recipeServings" class="text-muted text-sm mb-4"></p><p class="text-muted text-sm">Choose what you will use. Enter grams where a weight is missing to update the estimate.</p><div id="recipeIngredients"></div><section class="add-ingredient-panel" aria-labelledby="addIngredientTitle"><h4 id="addIngredientTitle">Customize your plate</h4><label for="extraIngredient">Add an ingredient</label><select id="extraIngredient"><option value="">Choose from ingredients</option></select><div class="customizer-fields"><label>Amount (g)<input id="extraIngredientGrams" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g. 5"></label><label>How to use it<input id="extraIngredientInstruction" type="text" maxlength="160" placeholder="e.g. drizzle over the eggs"></label></div><button type="button" class="btn btn-primary" id="addExtraIngredient">Add to recipe</button></section><p id="customizerMessage" class="text-muted text-sm" aria-live="polite"></p></aside><div class="method-steps"><span class="section-label">Make something wonderful</span><h2 class="mb-6" style="font-size:1.8rem">How to make it</h2><div id="recipeMethod"></div><div id="customCookingSteps" class="custom-cooking-steps" hidden><h3>Your added steps</h3><ol id="customStepList"></ol></div><div class="kitchen-wisdom"><h4>A little kitchen wisdom</h4><p class="text-muted text-sm" id="recipeWisdom"></p></div></div></section></div>
 
-            <p class="text-muted text-sm mt-2">Allergies: dairy (yogurt), sesame (hummus), check labels when using store-bought ingredients.</p>
-        </aside>
-
-        <div class="method-steps">
-            <span class="section-label">Make something wonderful</span>
-            <h2 class="mb-6" style="font-size: 1.8rem;">How to make it</h2>
-
-            <div class="step-card">
-                <div class="step-number">1</div>
-                <div class="step-content">
-                    <h4>Marinate the chicken</h4>
-                    <p class="text-muted">Mix yogurt, half the olive oil, cumin, paprika, coriander and minced garlic. Coat the chicken well and leave to marinate while you prepare the rice.</p>
-                </div>
-            </div>
-            <div class="step-card">
-                <div class="step-number">2</div>
-                <div class="step-content">
-                    <h4>Cook the rice</h4>
-                    <p class="text-muted">Rinse rice until the water runs clear. Add to a pan with 200 ml water and a pinch of salt. Bring to a boil, cover and simmer gently for 12–15 minutes. Rest for 5 minutes.</p>
-                </div>
-            </div>
-            <div class="step-card">
-                <div class="step-number">3</div>
-                <div class="step-content">
-                    <h4>Prepare the fresh vegetables</h4>
-                    <p class="text-muted">Dice cucumber and tomatoes. Toss with lemon juice, chopped parsley and the remaining olive oil. Set aside until ready to serve.</p>
-                </div>
-            </div>
-            <div class="step-card">
-                <div class="step-number">4</div>
-                <div class="step-content">
-                    <h4>Sear the chicken</h4>
-                    <p class="text-muted">Heat a skillet over medium-high heat. Cook chicken for 6–8 minutes per side, depending on thickness. Check the thickest part reaches 74°C / 165°F. Rest, then slice.</p>
-                </div>
-            </div>
-            <div class="step-card">
-                <div class="step-number">5</div>
-                <div class="step-content">
-                    <h4>Build your bowl</h4>
-                    <p class="text-muted">Divide rice between two bowls. Add the vegetables, sliced chicken and a spoonful of hummus. Finish with lemon and parsley, and serve warm.</p>
-                </div>
-            </div>
-
-            <div class="kitchen-wisdom">
-                <h4>A little kitchen wisdom</h4>
-                <p class="text-muted text-sm">For a lighter portion, use a little less rice and extra vegetables. A smaller serving can be logged separately in Healthy Day—your meal plan remains unchanged.</p>
-                <p class="text-muted text-sm mt-2">Keep cooked chicken and rice refrigerated promptly in separate airtight containers. Use within 3 days and reheat thoroughly. Nutrition values are estimates per standard serving.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- REVIEWS -->
-    <section class="container reviews-section">
-        <div class="flex-between mb-6">
-            <h2 style="font-size: 1.6rem;">From the Sahtein table</h2>
-            <button type="button" class="btn btn-outline btn-sm"
-                    data-requires-login="true" data-action="write-review">
-                Write a review <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
-        <div id="reviewsList">
-            <div class="review-card">
-                <div class="review-header">
-                    <div><strong>Maya Haddad</strong> <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span></div>
-                    <span class="text-muted text-sm">October 8 · Cooked this recipe</span>
-                </div>
-                <p class="text-muted">The spices are so warm and comforting. We doubled the vegetables and it made a lovely family dinner.</p>
-            </div>
-            <div class="review-card">
-                <div class="review-header">
-                    <div><strong>Omar Nasser</strong> <span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span></div>
-                    <span class="text-muted text-sm">October 6 · Cooked this recipe</span>
-                </div>
-                <p class="text-muted">Great for meal prep. Keeping the salad separate until serving made all the difference.</p>
-            </div>
-        </div>
-        <div style="margin-top: 16px;">
-            <textarea class="review-textarea" id="reviewTextarea" rows="3" placeholder="Share how it turned out in your kitchen..."></textarea>
-            <button type="button" class="btn btn-primary btn-sm"
-                    data-requires-login="true" data-action="submit-review">
-                Submit review
-            </button>
-        </div>
-    </section>
-
-    <footer class="site-footer">
+<footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
@@ -236,6 +93,7 @@
 
     <script src="../javascript/shared.js"></script>
     <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/public-recipe-detail.js"></script>
     <script>
     (function () {
         'use strict';
@@ -274,14 +132,30 @@
 
         /* ---------- Save favorite (toggle) ---------- */
         let saved = false;
+        const recipeId = new URLSearchParams(window.location.search).get('id');
         const favBtn = $('saveFavoriteBtn');
+        function paintFavorite() {
+            if (!favBtn) return;
+            favBtn.innerHTML = saved
+                ? '<i class="fa-solid fa-heart"></i> Saved to favorites'
+                : '<i class="fa-regular fa-heart"></i> Save to favorites';
+        }
+        if (favBtn && recipeId && window.SahteinApi?.token()) {
+            window.SahteinApi.request('/user/favorites/' + encodeURIComponent(recipeId))
+                .then(function (result) { saved = Boolean(result.saved); paintFavorite(); })
+                .catch(function () {});
+        }
         if (favBtn) {
-            favBtn.addEventListener('click', function () {
-                saved = !saved;
-                favBtn.innerHTML = saved
-                    ? '<i class="fa-solid fa-heart"></i> Saved'
-                    : '<i class="fa-regular fa-heart"></i> Save to favorites';
-                toast(saved ? 'Saved to favorites.' : 'Removed from favorites.');
+            favBtn.addEventListener('click', async function () {
+                if (!window.SahteinApi?.token()) return;
+                favBtn.disabled = true;
+                try {
+                    const result = await window.SahteinApi.request('/user/favorites/' + encodeURIComponent(recipeId), { method: saved ? 'DELETE' : 'POST' });
+                    saved = Boolean(result.saved);
+                    paintFavorite();
+                    toast(result.message || (saved ? 'Saved to favorites.' : 'Removed from favorites.'));
+                } catch (error) { toast(error.message, true); }
+                finally { favBtn.disabled = false; }
             });
         }
 
@@ -291,25 +165,7 @@
             if (!ta) return;
             const text = ta.value.trim();
             if (!text) { toast('Please write a review first.', true); ta.focus(); return; }
-
-            const list = $('reviewsList');
-            if (!list) return;
-
-            const name = getUserName();
-            const card = document.createElement('div');
-            card.className = 'review-card';
-            card.innerHTML =
-                '<div class="review-header">' +
-                    '<div><strong>' + escapeHtml(name) + '</strong> ' +
-                        '<span class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span>' +
-                    '</div>' +
-                    '<span class="text-muted text-sm">Just now · Cooked this recipe</span>' +
-                '</div>' +
-                '<p class="text-muted">' + escapeHtml(text) + '</p>';
-
-            list.insertBefore(card, list.firstChild);
-            ta.value = '';
-            toast('Review posted. Thank you!');
+            toast('Recipe reviews are not connected yet.', true);
         }
 
         /* ---------- Write review → focus the textarea ---------- */
@@ -328,7 +184,7 @@
             switch (btn.dataset.action) {
                 case 'write-review':   e.preventDefault(); focusReviewBox(); break;
                 case 'submit-review':  e.preventDefault(); submitReview(); break;
-                case 'add-to-plan':    e.preventDefault(); toast('Added to your meal plan.'); break;
+                case 'add-to-plan':    e.preventDefault(); toast('Meal planning is not connected to a database yet.', true); break;
                 // 'save-favorite' is handled by #saveFavoriteBtn directly above
             }
         });

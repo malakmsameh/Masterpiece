@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateAdminPasswordRequest;
 use App\Http\Requests\Admin\UpdateAdminProfileRequest;
 use App\Models\Admin;
+use App\Models\AdminActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -30,6 +31,14 @@ class AdminAuthController extends Controller
             ['admin'],
             now()->addHours(12),
         );
+
+        AdminActivityLog::create([
+            'admin_id' => $admin->id,
+            'action' => 'signed in',
+            'subject_type' => 'admin session',
+            'description' => 'Signed in to the admin dashboard',
+            'ip_address' => $request->ip(),
+        ]);
 
         return response()->json([
             'token_type' => 'Bearer',
@@ -70,7 +79,7 @@ class AdminAuthController extends Controller
         return response()->json(['message' => 'Logged out successfully.']);
     }
 
-    /** @return array{id: int, name: string, email: string, is_active: bool} */
+    /** @return array{id: int, name: string, email: string, is_active: bool, created_at: mixed} */
     private function adminPayload(Admin $admin): array
     {
         return [
@@ -78,6 +87,7 @@ class AdminAuthController extends Controller
             'name' => $admin->name,
             'email' => $admin->email,
             'is_active' => $admin->is_active,
+            'created_at' => $admin->created_at,
         ];
     }
 }

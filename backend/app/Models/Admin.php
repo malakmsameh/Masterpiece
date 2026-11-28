@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
+
 class Admin extends Authenticatable
 {
     //
@@ -40,5 +41,10 @@ class Admin extends Authenticatable
     public function recipes(): HasMany
     {
         return $this->hasMany(Recipe::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(AdminActivityLog::class);
     }
 }

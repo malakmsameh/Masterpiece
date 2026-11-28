@@ -46,187 +46,18 @@
         </div>
     </header>
 
-    <section class="container page-header">
-        <div class="flex-between" style="flex-wrap: wrap; gap: 16px;">
-            <div>
-                <span class="section-label">Your wellness companion</span>
-                <h1>Your healthy day.</h1>
-                <p class="text-muted">Little choices add up. Here's how your day is looking.</p>
-                <p class="text-muted text-sm mt-2">Monday, October 12, 2026 · Today</p>
-            </div>
-            <div class="page-header-actions">
-                <button type="button" class="btn btn-outline btn-sm"
-                        data-requires-login="true" data-action="meal-planner">
-                    <i class="fa-regular fa-calendar"></i> Meal planner
-                </button>
-                <button type="button" class="btn btn-outline btn-sm"
-                        data-requires-login="true" data-action="edit-goals">
-                    Edit daily goals
-                </button>
-            </div>
-        </div>
+        <section class="container page-header">
+        <span class="section-label">Your account and recipe collection</span>
+        <h1>Your healthy day.</h1>
+        <p class="text-muted">See the nutrition targets saved to your profile and explore published recipes. Meal logging is not stored yet.</p>
     </section>
-
-    <!-- SUMMARY -->
-    <section class="container">
+    <section class="container mb-6">
         <div class="summary-grid">
-            <div class="calorie-card">
-                <div>
-                    <span class="section-label" style="color: rgba(255,255,255,0.7);">Today's nourishment</span>
-                    <h3>Make room for what nourishes you.</h3>
-                </div>
-                <div class="calorie-stats">
-                    <div><strong>1,800</strong><span>Target · kcal</span></div>
-                    <div><strong>1,000</strong><span>Consumed · kcal</span></div>
-                    <div><strong>800</strong><span>Remaining · kcal</span></div>
-                </div>
-            </div>
-            <div class="macro-card">
-                <span class="section-label">Nutrition summary</span>
-                <h3>The little details</h3>
-                <div class="macro-bar">
-                    <div class="flex-between"><span>Protein</span> <span>75g / 90g</span></div>
-                    <div class="bar-bg"><div class="bar-fill fill-protein" style="width: 83%;"></div></div>
-                </div>
-                <div class="macro-bar">
-                    <div class="flex-between"><span>Carbs</span> <span>130g / 200g</span></div>
-                    <div class="bar-bg"><div class="bar-fill fill-carbs" style="width: 65%;"></div></div>
-                </div>
-                <div class="macro-bar">
-                    <div class="flex-between"><span>Fat</span> <span>45g / 65g</span></div>
-                    <div class="bar-bg"><div class="bar-fill fill-fat" style="width: 69%;"></div></div>
-                </div>
-                <div class="macro-bar">
-                    <div class="flex-between"><span>Fiber</span> <span>18g / 25g</span></div>
-                    <div class="bar-bg"><div class="bar-fill fill-fiber" style="width: 72%;"></div></div>
-                </div>
-            </div>
+            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><a class="btn btn-outline" href="profile.html">Edit profile targets</a></div>
+            <div class="macro-card"><span class="section-label">For today</span><h3>Choose a recipe</h3><p class="text-muted">Your meal history is not stored in the database yet, so this page does not show sample meals or invented totals.</p><a class="btn btn-primary" href="recipes.html">Browse all recipes</a></div>
         </div>
     </section>
-
-    <!-- QUICK HABITS (Water + Fasting) -->
-    <section class="container">
-        <div class="quick-habits">
-            <a href="water.html" class="habit-card">
-                <div class="habit-icon water"><i class="fa-solid fa-droplet"></i></div>
-                <div class="habit-body">
-                    <strong>Water tracker</strong>
-                    <span>Log your glasses and see the day fill up.</span>
-                </div>
-                <span class="habit-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-            </a>
-            <a href="fasting.html" class="habit-card">
-                <div class="habit-icon fast"><i class="fa-solid fa-hourglass-half"></i></div>
-                <div class="habit-body">
-                    <strong>Intermittent fasting</strong>
-                    <span>Pick a plan, start the timer, keep the record.</span>
-                </div>
-                <span class="habit-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-            </a>
-        </div>
-    </section>
-
-    <!-- MEALS -->
-    <section class="container">
-        <div class="meal-log-grid">
-            <div class="meal-card">
-                <span class="section-label">A bit of your table</span>
-                <h3>Today's meals</h3>
-                <p class="text-muted text-sm mb-4">Consumed meals only · 1,000 kcal logged</p>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Shakshuka">
-                    <div>
-                        <strong>Classic Shakshuka</strong><br>
-                        <span class="text-muted text-sm">Breakfast · 8:30 am</span>
-                    </div>
-                    <span class="kcal">350 kcal</span>
-                </div>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1626200419199-391ae4be7a41?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Tabbouleh">
-                    <div>
-                        <strong>Fresh Tabbouleh</strong><br>
-                        <span class="text-muted text-sm">Lunch · 1:00 pm</span>
-                    </div>
-                    <span class="kcal">250 kcal</span>
-                </div>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Shawarma Bowl">
-                    <div>
-                        <strong>Chicken Shawarma Bowl</strong><br>
-                        <span class="text-muted text-sm">Dinner · smaller portion · 7:00 pm</span>
-                    </div>
-                    <span class="kcal">400 kcal</span>
-                </div>
-                <p class="text-muted text-sm mt-4">Snack · Nothing planned yet</p>
-                <button type="button" class="btn btn-outline btn-sm mt-2"
-                        data-requires-login="true" data-action="log-meal">
-                    + Log a meal
-                </button>
-            </div>
-            <div class="meal-card">
-                <span class="section-label">Thoughtfully picked for you</span>
-                <h3>What fits your day</h3>
-                <p class="text-muted text-sm mb-4">These are suggestions, not meals you've eaten.</p>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Shawarma">
-                    <div>
-                        <strong>Chicken Shawarma Bowl</strong><br>
-                        <span class="text-muted text-sm">450 kcal · 40 min</span>
-                    </div>
-                    <button type="button" class="btn btn-outline btn-sm"
-                            data-requires-login="true" data-action="add-to-plan">+ Plan</button>
-                </div>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Shakshuka">
-                    <div>
-                        <strong>Classic Shakshuka</strong><br>
-                        <span class="text-muted text-sm">350 kcal · 25 min</span>
-                    </div>
-                    <button type="button" class="btn btn-outline btn-sm"
-                            data-requires-login="true" data-action="add-to-plan">+ Plan</button>
-                </div>
-                <div class="meal-item">
-                    <img src="https://images.unsplash.com/photo-1626200419199-391ae4be7a41?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Tabbouleh">
-                    <div>
-                        <strong>Fresh Tabbouleh</strong><br>
-                        <span class="text-muted text-sm">250 kcal · 20 min</span>
-                    </div>
-                    <button type="button" class="btn btn-outline btn-sm"
-                            data-requires-login="true" data-action="add-to-plan">+ Plan</button>
-                </div>
-                <a href="recipes.html" class="btn btn-outline mt-4" style="width: 100%;">
-                    Find more recipes <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- NUTRITIONIST RECOMMENDATIONS -->
-    <section class="container">
-        <span class="section-label">A little expert inspiration</span>
-        <h2 class="mb-4" style="font-size: 1.7rem;">Nutritionist Recommendations</h2>
-        <p class="text-muted text-sm mb-6">Illustrative expert profiles and sample recommendations, not medical endorsements or personalized medical advice.</p>
-        <div class="nutritionist-grid">
-            <div class="nutritionist-card">
-                <h4>Nour Haddad</h4>
-                <p class="text-muted text-sm mb-2">Illustrative nutritionist · Balanced eating</p>
-                <h3>Build a more balanced bowl.</h3>
-                <p>Pair shawarma with colorful vegetables and a measured portion of rice. Protein and fiber help make a satisfying meal.</p>
-                <a href="recipe-detail.html" class="btn btn-outline btn-sm">Try Chicken Shawarma Bowl <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-            <div class="nutritionist-card">
-                <h4>Lina Mansour</h4>
-                <p class="text-muted text-sm mb-2">Illustrative nutritionist · Plant-forward meals</p>
-                <h3>Give plants a place at every meal.</h3>
-                <p>Try parsley-rich tabbouleh alongside chickpeas or hummus. A variety of plant foods brings fiber and flavor to your day.</p>
-                <button type="button" class="btn btn-outline btn-sm"
-                        data-requires-login="true" data-action="add-to-plan">
-                    Add Fresh Tabbouleh to your plan <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-    </section>
-
+    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Sahtein</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div></section>
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
@@ -268,5 +99,6 @@
 
     <script src="../javascript/shared.js"></script>
     <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/healthy-day-api.js"></script>
 </body>
 </html>

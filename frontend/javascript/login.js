@@ -4,7 +4,7 @@
    - Tab switching between Sign in / Sign up.
    - Preference chip toggle.
    - Live password validation (8+ chars, 1 number, 1 special, match).
-   - On submit: set a demo "logged in" flag and redirect to ?return=.
+   - On submit: authenticate against Laravel with a Sanctum bearer token.
    - Works whether pages live at the site root or inside /pages/.
    ========================================================================= */
 
@@ -155,38 +155,33 @@
 
     /* ---------- Sign in submit ---------- */
     if (signinForm) {
-        signinForm.addEventListener('submit', function (e) {
+        signinForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-
-            if (!loadUserProfile()) {
-                const emailField = $('signin-email');
-                saveUserProfile({
-                    firstName: 'Demo',
-                    lastName:  'User',
-                    username:  'demo_user',
-                    email:     (emailField && emailField.value.trim()) || 'demo@example.com',
-                    phone:     '',
-                    avatar:    '',
-                    role:      'member'
-                });
+            const button = signinForm.querySelector('[type="submit"]');
+            if (button) button.disabled = true;
+            try {
+                const result = await window.SahteinApi.request('/login', { method: 'POST', body: {
+                    email: $('signin-email').value.trim(), password: $('signin-password').value
+                }});
+                window.SahteinApi.saveSession(result);
+                window.location.href = getReturnTarget();
+            } catch (error) {
+                toast(error.message, true);
+                if (button) button.disabled = false;
             }
-
-            try { localStorage.setItem('sahtein_logged_in', 'true'); } catch (err) {}
-            window.location.href = getReturnTarget();
         });
     }
 
     /* ---------- Sign up submit ---------- */
     if (signupForm) {
-        signupForm.addEventListener('submit', function (e) {
+        signupForm.addEventListener('submit', async function (e) {
             e.preventDefault();
 
             const firstName = ($('signup-firstname') && $('signup-firstname').value.trim()) || '';
             const lastName  = ($('signup-lastname')  && $('signup-lastname').value.trim())  || '';
-            const username  = ($('signup-username')  && $('signup-username').value.trim())  || '';
             const email     = ($('signup-email')     && $('signup-email').value.trim())     || '';
 
-            if (!firstName || !lastName || !username || !email) {
+            if (!firstName || !lastName || !email) {
                 toast('Please fill in all fields.', true);
                 return;
             }
@@ -202,18 +197,21 @@
                 return;
             }
 
-            saveUserProfile({
-                firstName: firstName,
-                lastName:  lastName,
-                username:  username,
-                email:     email,
-                phone:     '',
-                avatar:    '',
-                role:      'member'
-            });
-
-            try { localStorage.setItem('sahtein_logged_in', 'true'); } catch (err) {}
-            window.location.href = getReturnTarget();
+            const button = signupForm.querySelector('[type="submit"]');
+            if (button) button.disabled = true;
+            try {
+                const result = await window.SahteinApi.request('/register', { method: 'POST', body: {
+                    name: `${firstName} ${lastName}`.trim(),
+                    email,
+                    password: pwInput.value,
+                    password_confirmation: pwConfirm.value
+                }});
+                window.SahteinApi.saveSession(result);
+                window.location.href = getReturnTarget();
+            } catch (error) {
+                toast(error.message, true);
+                if (button) button.disabled = false;
+            }
         });
     }
 })();

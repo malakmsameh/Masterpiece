@@ -1,0 +1,130 @@
+(function () {
+    'use strict';
+    window.SAHTEIN_PROFILE_API = true;
+    const api = window.SahteinApi;
+    const $ = id => document.getElementById(id);
+    const say = (message, error) => window.showToast?.(message, error);
+    const profileView = ['prefCaloriesView','prefCuisineView','prefDietView','prefMeasurementView','prefServingsView','prefFastingView','prefWaterView'];
+
+    function setIdentity(user) {
+        const parts = String(user.name || '').trim().split(/\s+/);
+        const first = parts.shift() || '';
+        const last = parts.join(' ');
+        if ($('profFirstName')) $('profFirstName').value = first;
+        if ($('profLastName')) $('profLastName').value = last;
+        if ($('profEmail')) $('profEmail').value = user.email || '';
+        if ($('profPhone')) $('profPhone').value = user.phone || '';
+        if ($('profileName')) $('profileName').textContent = user.name || 'Your profile';
+        const initials = [first, last].filter(Boolean).map(name => name[0]).join('').toUpperCase() || '?';
+        ['avatarPreview','profileAvatar'].forEach(id => { if ($(id)) $(id).textContent = initials; });
+        try { localStorage.setItem('sahtein_user', JSON.stringify(user)); } catch (_) {}
+    }
+
+    function setProfile(profile) {
+        profile = profile || {};
+        if ($('prefCaloriesView')) $('prefCaloriesView').textContent = profile.daily_calorie_target ? `${profile.daily_calorie_target} kcal` : 'Not set';
+        if ($('prefCuisineView')) $('prefCuisineView').textContent = profile.activity_level || 'Not set';
+        if ($('prefDietView')) $('prefDietView').textContent = profile.fitness_goal || 'Not set';
+        if ($('prefMeasurementView')) $('prefMeasurementView').textContent = profile.height_cm ? `${profile.height_cm} cm` : 'Not set';
+        if ($('prefServingsView')) $('prefServingsView').textContent = profile.current_weight ? `${profile.current_weight} kg` : 'Not set';
+        if ($('prefFastingView')) $('prefFastingView').textContent = profile.target_weight ? `${profile.target_weight} kg` : 'Not set';
+        if ($('prefWaterView')) $('prefWaterView').textContent = profile.daily_water_target ? `${profile.daily_water_target} ml` : 'Not set';
+        if ($('prefCalories')) $('prefCalories').value = profile.daily_calorie_target || '';
+        if ($('prefCuisine')) $('prefCuisine').value = profile.activity_level || 'light';
+        if ($('prefDiet')) $('prefDiet').value = profile.fitness_goal || 'maintain';
+        if ($('prefMeasurement')) $('prefMeasurement').value = profile.height_cm || '';
+        if ($('prefServings')) $('prefServings').value = profile.current_weight || '';
+        if ($('prefFasting')) $('prefFasting').value = profile.target_weight || '';
+        if ($('prefWaterTarget')) $('prefWaterTarget').value = profile.daily_water_target || '';
+    }
+
+    function renderSavedCount(payload) {
+        const count = document.querySelector('.profile-stats');
+        if (!count) return;
+        const saved = payload.total || 0;
+        count.innerHTML = `<div><strong>${saved}</strong><span>saved recipes</span></div><div><strong>—</strong><span>meal plans not available yet</span></div>`;
+    }
+
+    async function load() {
+        try {
+            const [result, favorites] = await Promise.all([
+                api.request('/user'),
+                api.request('/user/favorites?page=1')
+            ]);
+            setIdentity(result.user);
+            setProfile(result.user.profile);
+            renderSavedCount(favorites);
+        } catch (error) {
+            say(`Your account data could not be loaded. Please sign in again. ${error.message}`, true);
+        }
+    }
+
+    $('saveProfileBtn')?.addEventListener('click', async () => {
+        const first = $('profFirstName').value.trim();
+        const last = $('profLastName').value.trim();
+        const button = $('saveProfileBtn');
+        if (!first || !$('profEmail').value.trim()) { say('First name and email are required.', true); return; }
+        button.disabled = true;
+        try {
+            const result = await api.request('/user', { method: 'PATCH', body: {
+                name: [first, last].filter(Boolean).join(' '),
+                email: $('profEmail').value.trim(),
+                phone: $('profPhone').value.trim() || null
+            }});
+            setIdentity(result.user);
+            say('Profile saved to your account.');
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    const preferencesModal = $('preferencesModal');
+    document.querySelectorAll('[data-action="edit-preferences"]').forEach(button => button.addEventListener('click', event => {
+        event.preventDefault();
+        preferencesModal?.classList.add('active');
+    }));
+    $('cancelPrefsBtn')?.addEventListener('click', () => preferencesModal?.classList.remove('active'));
+    $('savePrefsBtn')?.addEventListener('click', async () => {
+        const button = $('savePrefsBtn');
+        button.disabled = true;
+        try {
+            const result = await api.request('/user', { method: 'PATCH', body: {
+                height_cm: Number($('prefMeasurement').value),
+                current_weight: Number($('prefServings').value),
+                target_weight: Number($('prefFasting').value),
+                activity_level: $('prefCuisine').value,
+                fitness_goal: $('prefDiet').value,
+                daily_calorie_target: Number($('prefCalories').value),
+                daily_water_target: Number($('prefWaterTarget').value)
+            }});
+            setProfile(result.user.profile);
+            preferencesModal?.classList.remove('active');
+            say('Your profile goals were saved.');
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    const passwordModal = $('changePasswordModal');
+    $('changePasswordBtn')?.addEventListener('click', () => passwordModal?.classList.add('active'));
+    $('cancelPassBtn')?.addEventListener('click', () => passwordModal?.classList.remove('active'));
+    $('savePassBtn')?.addEventListener('click', async () => {
+        const current = $('currentPass').value;
+        const password = $('newPass').value;
+        const confirmation = $('confirmPass').value;
+        if (!current || password.length < 8 || password !== confirmation) { say('Enter your current password and a matching new password of at least 8 characters.', true); return; }
+        const button = $('savePassBtn');
+        button.disabled = true;
+        try {
+            const result = await api.request('/user/password', { method: 'PUT', body: {
+                current_password: current, password, password_confirmation: confirmation
+            }});
+            $('currentPass').value = $('newPass').value = $('confirmPass').value = '';
+            passwordModal?.classList.remove('active');
+            say(result.message);
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    // Hide controls whose data is not stored in the current schema.
+    $('avatarInput')?.closest('.avatar-column')?.querySelector('label[for="avatarInput"]')?.remove();
+    load();
+})();

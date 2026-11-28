@@ -30,7 +30,7 @@ class CategoryController extends Controller
             });
         }
 
-        $categories = $query->latest()->paginate(10);
+        $categories = $query->orderByDesc('id')->paginate(10);
 
         return response()->json($categories);
     }

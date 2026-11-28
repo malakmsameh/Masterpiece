@@ -11,10 +11,44 @@
 (function () {
     'use strict';
 
+    const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    window.SahteinApi = window.SahteinApi || {
+        base: apiBase,
+        token: function () { try { return localStorage.getItem('sahtein_user_token') || ''; } catch (_) { return ''; } },
+        user: function () { try { return JSON.parse(localStorage.getItem('sahtein_user') || 'null'); } catch (_) { return null; } },
+        saveSession: function (payload) {
+            localStorage.setItem('sahtein_user_token', payload.token);
+            localStorage.setItem('sahtein_user', JSON.stringify(payload.user));
+            localStorage.setItem('sahtein_logged_in', 'true');
+        },
+        clearSession: function () {
+            localStorage.removeItem('sahtein_user_token');
+            localStorage.removeItem('sahtein_user');
+            localStorage.removeItem('sahtein_logged_in');
+        },
+        request: async function (path, options) {
+            const config = options || {};
+            const headers = Object.assign({ Accept: 'application/json' }, config.headers || {});
+            const token = this.token();
+            if (token) headers.Authorization = `Bearer ${token}`;
+            if (config.body && typeof config.body !== 'string') {
+                headers['Content-Type'] = 'application/json';
+                config.body = JSON.stringify(config.body);
+            }
+            const response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers }));
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                throw new Error(validation || payload.message || 'The request could not be completed.');
+            }
+            return payload;
+        }
+    };
+
     /* ---------- Login flag (shared) ---------- */
     function isLoggedIn() {
         try {
-            return localStorage.getItem('sahtein_logged_in') === 'true';
+            return Boolean(localStorage.getItem('sahtein_user_token'));
         } catch (err) {
             return false;
         }

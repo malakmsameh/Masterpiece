@@ -26,7 +26,7 @@
     /* ---------- Login flag ---------- */
     function isLoggedIn() {
         try {
-            return localStorage.getItem('sahtein_logged_in') === 'true';
+            return Boolean(localStorage.getItem('sahtein_user_token'));
         } catch (err) {
             return false;
         }
@@ -40,6 +40,10 @@
     }
 
     const pageName = currentPage();
+    if (pageName === 'profile.html' && !isLoggedIn()) {
+        window.location.replace('login.html?return=' + encodeURIComponent(pageName));
+        return;
+    }
     if (pageName.startsWith('admin-') && pageName !== 'admin-login.html') {
         if (!sessionStorage.getItem('sahtein_admin_token')) {
             window.location.replace('admin-login.html?return=' + encodeURIComponent(pageName));
@@ -79,8 +83,12 @@
         /* --- Sign out --- */
         if (action === 'sign-out') {
             event.preventDefault();
-            try { localStorage.removeItem('sahtein_logged_in'); } catch (err) {}
-            window.location.href = rootPrefix() + 'index.html';
+            const finish = function () {
+                try { window.SahteinApi?.clearSession(); } catch (err) {}
+                window.location.href = rootPrefix() + 'index.html';
+            };
+            if (window.SahteinApi?.token()) window.SahteinApi.request('/logout', { method: 'POST' }).finally(finish);
+            else finish();
             return;
         }
 

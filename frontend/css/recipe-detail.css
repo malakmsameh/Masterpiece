@@ -23,6 +23,10 @@
     object-fit: cover;
     display: block;
 }
+.recipe-hero-img img[hidden] { display:none; }
+.recipe-source-links { display:flex; gap:8px; flex-wrap:wrap; }
+.recipe-hero-img.image-missing { display:grid; place-items:center; background:linear-gradient(135deg,#eee9df,#dfe7df); }
+.recipe-hero-img.image-missing::after { content:'Sahtein'; color:#436852; font:2rem var(--font-serif); }
 .recipe-hero-text {
     display: flex;
     flex-direction: column;
@@ -174,6 +178,44 @@
     color: var(--accent-green);
     margin-bottom: 6px;
     font-size: 1rem;
+}
+
+.ingredient-calculator-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    align-items: center;
+    gap: 12px;
+}
+.ingredient-check { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.ingredient-check label { line-height: 1.5; }
+.ingredient-grams-label, .add-ingredient-panel label {
+    display: grid;
+    gap: 5px;
+    color: var(--text-muted, #737373);
+    font-size: .78rem;
+}
+.ingredient-grams-label input, .add-ingredient-panel input, .add-ingredient-panel select {
+    width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm); background: var(--bg-white); color: var(--text-main);
+    font: inherit; font-size: .88rem;
+}
+.add-ingredient-panel {
+    display: grid; gap: 12px; margin-top: 22px; padding: 16px;
+    border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-white);
+}
+.add-ingredient-panel h4 { margin: 0; font-family: var(--font-serif); font-size: 1.1rem; }
+.customizer-fields { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
+.custom-cooking-steps { margin: 18px 0; padding: 18px 22px; border-radius: var(--radius-md); background: var(--accent-green-light); }
+.custom-cooking-steps h3 { margin: 0 0 8px; font: 600 1rem var(--font-sans); }
+.custom-cooking-steps li { margin: 7px 0; }
+.added-ingredient-item { border-left: 3px solid var(--accent-green); }
+.added-ingredient-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.remove-extra-ingredient { border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 9px; background: var(--bg-white); color: var(--text-muted); font: 500 .78rem var(--font-sans); cursor: pointer; }
+.remove-extra-ingredient:hover { color: #9a4031; border-color: #d7a49b; }
+@media (max-width: 480px) {
+    .ingredient-calculator-item { grid-template-columns: 1fr; }
+    .ingredient-grams-label { grid-template-columns: auto minmax(80px, 120px); align-items: center; }
+    .customizer-fields { grid-template-columns: 1fr; }
 }
 
 /* ---------- Reviews ---------- */

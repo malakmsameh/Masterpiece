@@ -154,7 +154,7 @@
             <a href="pages/recipes.html" class="explore-link">Explore all recipes <i class="fa-solid fa-arrow-right"></i></a>
         </div>
 
-        <div class="grid-4">
+        <div class="grid-4" id="homeRecipeGrid">
             <!-- 4 Recipe Cards (Paths updated) -->
             <a href="pages/recipe-detail.html" class="recipe-card">
                 <div class="card-img-wrap">
@@ -336,7 +336,7 @@
             </div>
             <a href="pages/recipes.html" class="explore-link">Browse all <i class="fa-solid fa-arrow-right"></i></a>
         </div>
-        <div class="cuisine-grid">
+        <div class="cuisine-grid" id="homeCuisineGrid">
             <a href="pages/recipes.html" class="cuisine-item"><span class="num">01</span> Jordanian <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
             <a href="pages/recipes.html" class="cuisine-item"><span class="num">02</span> Palestinian <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
             <a href="pages/recipes.html" class="cuisine-item"><span class="num">03</span> Lebanese <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
@@ -356,14 +356,14 @@
         <div class="healthy-banner">
             <div class="section-heading" style="margin-bottom: 0;">
                 <div>
-                    <span class="section-label" style="color: var(--accent-green);">Feel-good food</span>
-                    <h2>Healthy looks <em>delicious.</em></h2>
-                    <p>Full of flavor, with the numbers that help you feel your best.</p>
+                    <span class="section-label" style="color: var(--accent-green);">From the recipe collection</span>
+                    <h2>More to <em>discover.</em></h2>
+                    <p>Browse the published recipes in the Sahtein database.</p>
                 </div>
                 <a href="pages/healthy-day.html" class="explore-link">Your healthy day <i class="fa-solid fa-arrow-right"></i></a>
             </div>
 
-            <div class="healthy-recipe-grid">
+            <div class="healthy-recipe-grid" id="homeMoreRecipes">
                 <a href="pages/recipe-detail.html" class="recipe-card">
                     <div class="card-img-wrap">
                         <img src="https://images.unsplash.com/photo-1541518763669-27fef04b14ea?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Chicken Maqluba" class="card-img">
@@ -495,5 +495,6 @@
     <!-- Fixed JS Paths -->
     <script src="javascript/shared.js"></script>
     <script src="javascript/auth-guard.js"></script>
+    <script src="javascript/home-api.js"></script>
 </body>
 </html>
