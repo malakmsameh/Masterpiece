@@ -24,7 +24,6 @@
     display: block;
 }
 .recipe-hero-img img[hidden] { display:none; }
-.recipe-source-links { display:flex; gap:8px; flex-wrap:wrap; }
 .recipe-hero-img.image-missing { display:grid; place-items:center; background:linear-gradient(135deg,#eee9df,#dfe7df); }
 .recipe-hero-img.image-missing::after { content:'Sahtein'; color:#436852; font:2rem var(--font-serif); }
 .recipe-hero-text {

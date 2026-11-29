@@ -6,13 +6,6 @@
 .admin-chart-card h3 { margin:0 0 16px; }
 .admin-chart-wrap { position:relative; height:280px; }
 .admin-chart-wide { grid-column:1/-1; }
-.admin-activity-panel { margin:24px 0; padding:20px; }
-.admin-activity-panel .table-header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-.admin-activity-panel .table-header h3,.admin-activity-panel .table-header p { margin:0 0 6px; }
-.admin-activity-list { list-style:none; padding:0; margin:16px 0 0; }
-.admin-activity-list li { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:12px 4px; border-bottom:1px solid var(--border-color); }
-.admin-activity-list li:nth-child(odd) { background:#eee9df; }
-.admin-activity-list time { color:var(--text-muted); white-space:nowrap; font-size:.85rem; }
 .admin-entity-form { display:grid; gap:16px; max-height:none; overflow:visible; }
 .modal-overlay { position:fixed; inset:0; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; overscroll-behavior:contain; padding:clamp(12px,3vh,28px) 16px; background:rgba(25,34,29,.62); backdrop-filter:blur(5px); z-index:1500; scrollbar-width:none; }
 .modal-overlay::-webkit-scrollbar,.tax-modal::-webkit-scrollbar { display:none; width:0; }
@@ -94,7 +87,6 @@
 @media(max-width:768px){
   .admin-chart-grid { grid-template-columns:1fr; }
   .admin-chart-wide { grid-column:auto; }
-  .admin-activity-list li { flex-direction:column; gap:4px; }
   .dashboard-layout > .sidebar,.tax-layout > .sidebar { position:relative; top:auto; width:100%; height:auto; min-height:0; padding:12px 0; border-right:0; border-bottom:1px solid var(--border-color); }
   .sidebar-logo { padding:4px 20px 12px; margin:0 0 4px; }
   .sidebar-toggle { display:flex; width:calc(100% - 32px); }

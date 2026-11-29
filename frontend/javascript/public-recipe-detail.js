@@ -3,6 +3,8 @@
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const siteBase = apiBase.replace(/\/api\/?$/, '');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const tr = value => window.SahteinLang?.t(value) || value;
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
     const display = value => value == null || value === '' ? '—' : esc(value);
     const host = document.getElementById('publicRecipeDetail');
     if (!host) return;
@@ -10,6 +12,7 @@
     let recipe;
     let extras = [];
     let ingredientCatalog = [];
+    let methodHost;
 
     if (!id) { host.innerHTML = '<p class="recipe-empty">Choose a recipe from the recipe list to view its details.</p>'; return; }
 
@@ -51,14 +54,14 @@
         // partial sum (never substitute an unsupported recipe-level figure).
         if (nutrition) {
             const hasIncluded = included.some(item => item.checked) || extras.length > 0;
-            const unit = 'kcal / serving';
+            const unit = tr('kcal / serving');
             nutrition.innerHTML = [
                 ['calories', unit, ''], ['protein', 'protein / serving', 'g'], ['carbs', 'carbs / serving', 'g'],
                 ['fat', 'fat / serving', 'g'], ['fiber', 'fiber / serving', 'g'],
             ].map(([key, label, suffix]) => {
                 const value = hasIncluded ? batchTotals[key] / servings + plateTotals[key] : 0;
                 const shown = incomplete && value === 0 ? '—' : `${Math.round(value)}${suffix}`;
-                return `<div class="nutrition-card"><strong>${shown}</strong><span>${incomplete ? 'partial · ' : ''}${label}</span></div>`;
+                return `<div class="nutrition-card"><strong>${shown}</strong><span>${incomplete ? `${tr('partial')} · ` : ''}${esc(tr(label))}</span></div>`;
             }).join('');
             nutrition.dataset.incomplete = String(incomplete);
         }
@@ -77,10 +80,54 @@
         ingredients.innerHTML = (recipe.ingredients || []).map((row, index) => {
             const item = row.ingredient || {};
             const amount = row.quantity_grams == null ? '' : row.quantity_grams;
-            return `<div class="ingredient-item ingredient-calculator-item"><div class="ingredient-check"><input type="checkbox" id="recipeIng${index}" checked><label for="recipeIng${index}">${esc(item.name || 'Ingredient')}${item.name_ar ? ` <span dir="rtl">(${esc(item.name_ar)})</span>` : ''} — ${display(row.quantity)} ${esc(row.unit || '')}</label></div><label class="ingredient-grams-label" for="recipeGrams${index}">grams<input type="number" min="0" step="0.1" inputmode="decimal" id="recipeGrams${index}" value="${esc(amount)}" placeholder="enter g"></label></div>`;
+            return `<div class="ingredient-item ingredient-calculator-item"><div class="ingredient-check"><input type="checkbox" id="recipeIng${index}" checked><label for="recipeIng${index}">${esc(localeValue(item) || 'Ingredient')} — ${display(row.quantity)} ${esc(row.unit || '')}</label></div><label class="ingredient-grams-label" for="recipeGrams${index}">${esc(tr('grams'))}<input type="number" min="0" step="0.1" inputmode="decimal" id="recipeGrams${index}" value="${esc(amount)}" placeholder="enter g"></label></div>`;
         }).join('') || '<p class="text-muted">No ingredient amounts recorded.</p>';
-        ingredients.querySelectorAll('input').forEach(input => input.addEventListener('input', renderNutrition));
+        ingredients.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => { renderNutrition(); renderMethod(); });
+            input.addEventListener('change', () => {
+                renderNutrition();
+                renderMethod();
+                if (input.type === 'checkbox') {
+                    const note = document.getElementById('customizerMessage');
+                    if (note) note.textContent = window.SahteinLang?.isArabic()
+                        ? 'تم تحديث خطوات التحضير لتطابق المكونات المحددة.'
+                        : 'Cooking steps were updated to match the ingredients you selected.';
+                }
+            });
+        });
         renderNutrition();
+    }
+
+    function renderMethod() {
+        if (!recipe || !methodHost) return;
+        const steps = String(recipe.instructions || '').split(/\r?\n+/).map(step => step.trim()).filter(Boolean);
+        const unchecked = (recipe.ingredients || []).flatMap((row, index) => {
+            if (document.getElementById(`recipeIng${index}`)?.checked !== false) return [];
+            const ingredient = row.ingredient || {};
+            return [ingredient.name, ingredient.name_ar].filter(value => value && String(value).trim().length > 1);
+        });
+        const removeMention = (step, name) => {
+            const escaped = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const containsArabic = /[\u0600-\u06FF]/.test(name);
+            const phrase = containsArabic ? escaped : `\\b${escaped}\\b`;
+            let text = step;
+            if (containsArabic) {
+                text = text.replace(new RegExp(`مع\\s+${phrase}`, 'g'), '')
+                    .replace(new RegExp(`و\\s*${phrase}`, 'g'), '')
+                    .replace(new RegExp(phrase, 'g'), '');
+            } else {
+                text = text.replace(new RegExp(`\\b(?:add|mix in|stir in|fold in|sprinkle|season with)\\s+(?:the\\s+)?${phrase}\\s+and\\s+`, 'ig'), '')
+                    .replace(new RegExp(`\\bwith\\s+(?:the\\s+)?${phrase}`, 'ig'), '')
+                    .replace(new RegExp(`,?\\s+and\\s+(?:the\\s+)?${phrase}`, 'ig'), '')
+                    .replace(new RegExp(`,\\s*(?:the\\s+)?${phrase}`, 'ig'), '')
+                    .replace(new RegExp(`${phrase}\\s*,\\s*`, 'ig'), '')
+                    .replace(new RegExp(`\\b(?:the|a|an)\\s+${phrase}`, 'ig'), '')
+                    .replace(new RegExp(phrase, 'ig'), '');
+            }
+            return text.replace(/\s+,/g, ',').replace(/,\s*(then|and|or)\b/gi, ' $1').replace(/,\s*,+/g, ',').replace(/\s{2,}/g, ' ').replace(/^[\s,،.;:]+|[\s,،.;:]+$/g, '').trim();
+        };
+        const visibleSteps = steps.map(step => unchecked.reduce(removeMention, step)).filter(Boolean);
+        methodHost.innerHTML = visibleSteps.map((step, index) => `<article class="step-card"><div class="step-number">${index + 1}</div><div class="step-content"><p class="text-muted">${esc(step)}</p></div></article>`).join('') || `<p class="text-muted">${esc(tr('No cooking steps remain for the selected ingredients.'))}</p>`;
     }
 
     function render(recipeData) {
@@ -89,21 +136,26 @@
         const photo = recipe.image ? `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}` : '';
         const image = document.getElementById('recipeImage');
         if (image) { image.src = photo; image.alt = recipe.title; image.hidden = !photo; image.onerror = () => { image.hidden = true; image.closest('.recipe-hero-img')?.classList.add('image-missing'); }; image.closest('.recipe-hero-img')?.classList.toggle('image-missing', !photo); }
-        const category = document.getElementById('recipeCategory'); if (category) category.textContent = recipe.category?.name || 'Sahtein recipe';
-        const title = document.getElementById('recipeTitle'); if (title) title.textContent = recipe.title;
-        const titleAr = document.getElementById('recipeTitleAr'); if (titleAr) titleAr.textContent = recipe.title_ar || '';
-        const description = document.getElementById('recipeDescription'); if (description) description.textContent = recipe.description || '';
+        const lang = window.SahteinLang;
+        const category = document.getElementById('recipeCategory'); if (category) category.textContent = localeValue(recipe.category) || recipe.category?.name || 'Sahtein recipe';
+        const title = document.getElementById('recipeTitle'); if (title) title.textContent = localeValue(recipe, 'title');
+        const titleAr = document.getElementById('recipeTitleAr'); if (titleAr) titleAr.textContent = lang?.isArabic() ? '' : (recipe.title_ar || '');
+        const description = document.getElementById('recipeDescription'); if (description) description.textContent = localeValue(recipe, 'description');
         const tags = document.getElementById('recipeTags');
-        if (tags) tags.innerHTML = [...(recipe.meal_types || []).map(item => item.name), ...(recipe.dietary_preferences || []).map(item => item.name), ...(recipe.tags || []).map(item => item.name)].map(item => `<span class="recipe-tag">${esc(item)}</span>`).join('');
+        if (tags) tags.innerHTML = [...(recipe.meal_types || []), ...(recipe.dietary_preferences || []), ...(recipe.tags || [])].map(item => `<span class="recipe-tag">${esc(lang?.value(item) || item.name)}</span>`).join('');
         const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
         const facts = document.getElementById('recipeMeta');
         if (facts) facts.innerHTML = `<div><strong>${display(recipe.preparation_time)} min</strong><span>Prep time</span></div><div><strong>${display(recipe.cooking_time)} min</strong><span>Cook time</span></div><div><strong>${totalTime} min</strong><span>Total time</span></div><div><strong>${display(recipe.servings)}</strong><span>Servings</span></div>`;
         const servings = document.getElementById('recipeServings'); if (servings) servings.textContent = `Servings: ${display(recipe.servings)}`;
         renderIngredients();
         const method = document.getElementById('recipeMethod');
-        if (method) method.innerHTML = (recipe.instructions || '').split(/\r?\n+/).filter(Boolean).map((step,index) => `<article class="step-card"><div class="step-number">${index+1}</div><div class="step-content"><p class="text-muted">${esc(step)}</p></div></article>`).join('') || '<p class="text-muted">Cooking instructions have not been added yet.</p>';
+        methodHost = method;
+        if (method) {
+            recipe.instructions = lang?.isArabic() && recipe.instructions_ar ? recipe.instructions_ar : (recipe.instructions || recipe.instructions_ar || '');
+            renderMethod();
+        }
         const links = document.getElementById('recipeLinks');
-        if (links) links.innerHTML = `${/^https?:\/\//i.test(recipe.source_url||'')?`<a class="btn btn-outline" href="${esc(recipe.source_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Recipe source</a>`:''}${/^https?:\/\//i.test(recipe.video_url||'')?`<a class="btn btn-outline" href="${esc(recipe.video_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Watch recipe video</a>`:''}`;
+        if (links) links.innerHTML = /^https?:\/\//i.test(recipe.video_url||'') ? `<a class="btn btn-outline" href="${esc(recipe.video_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Watch recipe video</a>` : '';
         populateIngredientChoices();
     }
 
@@ -114,7 +166,7 @@
             .then(response => response.ok ? response.json() : Promise.reject())
             .then(data => {
                 ingredientCatalog = data.ingredients || [];
-                select.innerHTML = '<option value="">Choose from ingredients</option>' + ingredientCatalog.map(item => `<option value="${esc(item.id)}">${esc(item.name)}${item.name_ar ? ` — ${esc(item.name_ar)}` : ''}</option>`).join('');
+                select.innerHTML = `<option value="">${esc(tr('Choose from ingredients'))}</option>` + ingredientCatalog.map(item => `<option value="${esc(item.id)}">${esc(localeValue(item))}</option>`).join('');
             }).catch(() => { document.getElementById('customizerMessage').textContent = 'Ingredient options could not be loaded right now.'; });
     }
 
@@ -130,26 +182,30 @@
         row.className = 'ingredient-item added-ingredient-item';
         row.dataset.extraIndex = String(extras.length - 1);
         const name = document.createElement('span');
-        name.textContent = `${ingredient.name}${ingredient.name_ar ? ` (${ingredient.name_ar})` : ''} — ${grams} g (added for this plate)`;
+        name.textContent = `${localeValue(ingredient)} — ${grams} g (${window.SahteinLang?.isArabic() ? 'أضيف لهذا الطبق' : 'added for this plate'})`;
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'remove-extra-ingredient';
         remove.dataset.removeExtra = String(extras.length - 1);
-        remove.textContent = 'Remove';
+        remove.textContent = tr('Remove');
         row.append(name, remove);
         ingredients.appendChild(row);
         if (instruction) {
             const steps = document.getElementById('customStepList');
             const li = document.createElement('li');
             li.dataset.extraIndex = String(extras.length - 1);
-            li.textContent = `Add ${ingredient.name} (${grams} g): ${instruction}`;
+            li.textContent = window.SahteinLang?.isArabic()
+                ? `أضف ${localeValue(ingredient)} (${grams} غ): ${instruction}`
+                : `Add ${localeValue(ingredient)} (${grams} g): ${instruction}`;
             steps.appendChild(li);
             document.getElementById('customCookingSteps').hidden = false;
         }
         document.getElementById('extraIngredient').value = '';
         document.getElementById('extraIngredientGrams').value = '';
         document.getElementById('extraIngredientInstruction').value = '';
-        message.textContent = `${ingredient.name} added to your ingredient list and calorie estimate.`;
+        message.textContent = window.SahteinLang?.isArabic()
+            ? `تمت إضافة ${localeValue(ingredient)} إلى قائمة المكونات وتقدير السعرات.`
+            : `${localeValue(ingredient)} added to your ingredient list and calorie estimate.`;
         renderNutrition();
     });
 
@@ -175,7 +231,7 @@
         });
         const wrapper = document.getElementById('customCookingSteps');
         if (wrapper && !steps?.children.length) wrapper.hidden = true;
-        document.getElementById('customizerMessage').textContent = 'Ingredient removed from your plate.';
+        document.getElementById('customizerMessage').textContent = window.SahteinLang?.isArabic() ? 'تمت إزالة المكون من طبقك.' : 'Ingredient removed from your plate.';
         renderNutrition();
     });
 

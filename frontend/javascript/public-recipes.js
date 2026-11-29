@@ -4,6 +4,8 @@
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const siteBase = apiBase.replace(/\/api\/?$/, '');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const tr = value => window.SahteinLang?.t(value) || value;
     const imageUrl = value => /^https?:\/\//i.test(value || '') ? value : `${siteBase}${value?.startsWith('/') ? value : `/${value || ''}`}`;
     const grid = document.getElementById('publicRecipeGrid');
     if (!grid) return;
@@ -29,13 +31,14 @@
         grid.innerHTML = recipes.map(recipe => {
             const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy" onerror="this.closest('.card-img-wrap').classList.add('image-missing');this.remove()">` : '';
             const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
-                ? 'Nutrition unverified'
+                ? tr('Nutrition unverified')
                 : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
             const protein = recipe.protein_per_serving == null ? '' : `<span class="card-badge"><i class="fa-solid fa-dumbbell"></i> ${Math.round(recipe.protein_per_serving)}g protein</span>`;
-            const categoryName = recipe.category?.name || 'Sahtein recipe';
-            const description = recipe.description || recipe.description_ar || '';
+            const categoryName = localeValue(recipe.category) || 'Sahtein recipe';
+            const title = localeValue(recipe, 'title');
+            const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>Go to recipe</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag">${esc(categoryName)}</span><h3 class="card-title">${esc(recipe.title)}</h3>${recipe.title_ar ? `<p class="recipe-card-ar" dir="rtl">${esc(recipe.title_ar)}</p>` : ''}<p class="card-desc">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${totalTime} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a>`;
+            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag">${esc(categoryName)}</span><h3 class="card-title">${esc(title)}</h3><p class="card-desc">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${totalTime} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a>`;
         }).join('') || '<p class="recipe-empty">No published recipes match these filters yet. Imported drafts appear here after an admin reviews and publishes them.</p>';
         const from = page.from || 0;
         const to = page.to || 0;
@@ -50,7 +53,7 @@
             const lookups = await response.json();
             [[category, lookups.categories, 'All cuisines'], [dietary, lookups.dietary_preferences, 'Any dietary preference'], [meal, lookups.meal_types, 'Any meal type']].forEach(([select, values, label]) => {
                 if (!select) return;
-                select.innerHTML = `<option value="">${esc(label)}</option>` + (values || []).map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join('');
+                select.innerHTML = `<option value="">${esc(tr(label))}</option>` + (values || []).map(item => `<option value="${item.id}">${esc(localeValue(item))}</option>`).join('');
             });
             const requestedCategory = new URLSearchParams(window.location.search).get('category_id');
             if (requestedCategory && category && (lookups.categories || []).some(item => String(item.id) === requestedCategory)) {

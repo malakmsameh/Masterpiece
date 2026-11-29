@@ -46,7 +46,7 @@
         </div>
     </header>
 
-    <div id="publicRecipeDetail"><section class="container recipe-hero"><div class="recipe-hero-img"><img id="recipeImage" alt="" hidden></div><div class="recipe-hero-text"><span class="section-label" id="recipeCategory">Loading recipe…</span><h1 id="recipeTitle">Loading…</h1><p id="recipeTitleAr" class="detail-ar" dir="rtl"></p><p id="recipeDescription"></p><div class="recipe-tags" id="recipeTags"></div><div class="recipe-meta-bar" id="recipeMeta"></div><div class="recipe-actions"><button type="button" class="btn btn-primary" id="saveFavoriteBtn" data-requires-login="true" data-action="save-favorite"><i class="fa-regular fa-heart"></i> Save to favorites</button><button type="button" class="btn btn-outline" data-requires-login="true" data-action="add-to-plan"><i class="fa-regular fa-calendar"></i> Add to plan</button><button type="button" class="btn btn-outline" id="printRecipeBtn"><i class="fa-solid fa-print"></i> Print recipe</button><span id="recipeLinks" class="recipe-source-links"></span></div></div></section>
+    <div id="publicRecipeDetail"><section class="container recipe-hero"><div class="recipe-hero-img"><img id="recipeImage" alt="" hidden></div><div class="recipe-hero-text"><span class="section-label" id="recipeCategory">Loading recipe…</span><h1 id="recipeTitle">Loading…</h1><p id="recipeTitleAr" class="detail-ar" dir="rtl"></p><p id="recipeDescription"></p><div class="recipe-tags" id="recipeTags"></div><div class="recipe-meta-bar" id="recipeMeta"></div><div class="recipe-actions"><button type="button" class="btn btn-primary" id="saveFavoriteBtn" data-requires-login="true" data-action="save-favorite"><i class="fa-regular fa-heart"></i> Save to favorites</button><button type="button" class="btn btn-outline" data-requires-login="true" data-action="add-to-plan"><i class="fa-regular fa-calendar"></i> Add to plan</button><button type="button" class="btn btn-outline" id="printRecipeBtn"><i class="fa-solid fa-print"></i> Print recipe</button><span id="recipeLinks"></span></div></div></section>
 
 <section class="container"><div class="nutrition-grid" id="recipeNutrition" aria-label="Nutrition per serving"></div></section>
 
@@ -79,9 +79,6 @@
                 </div>
                 <div>
                     <h4 style="font-family: var(--font-serif); font-size: 1.2rem; text-transform: none; letter-spacing: 0;">Made with care, served with joy. <i class="fa-solid fa-star" style="color: var(--accent-orange);"></i></h4>
-                    <div class="footer-links" style="flex-direction: row; gap: 16px;">
-                        <span><i class="fa-brands fa-instagram"></i> Instagram</span> · <span><i class="fa-brands fa-facebook"></i> Facebook</span> · <span><i class="fa-brands fa-pinterest"></i> Pinterest</span>
-                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
@@ -91,6 +88,7 @@
         </div>
     </footer>
 
+    <script src="../javascript/lang.js"></script>
     <script src="../javascript/shared.js"></script>
     <script src="../javascript/auth-guard.js"></script>
     <script src="../javascript/public-recipe-detail.js"></script>

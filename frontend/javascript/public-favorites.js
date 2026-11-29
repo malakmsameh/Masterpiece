@@ -3,6 +3,7 @@
     const grid = document.getElementById('favoritesGrid');
     if (!grid) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
     const api = window.SahteinApi;
     const empty = document.getElementById('favoritesEmpty');
     const count = document.getElementById('favoritesCount');
@@ -19,12 +20,13 @@
         const recipes = payload.data || [];
         grid.innerHTML = recipes.map(recipe => {
             const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy">` : '';
-            const category = recipe.category?.name || 'Sahtein recipe';
+            const category = localeValue(recipe.category) || 'Sahtein recipe';
             const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                 ? 'Nutrition unverified'
                 : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
             const time = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-            return `<article class="recipe-card saved-recipe-card"><a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${photo ? '' : 'image-missing'}">${photo}<div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calories)}</span></div></div><div class="card-body"><span class="card-tag">${esc(category)}</span><h3 class="card-title">${esc(recipe.title)}</h3>${recipe.title_ar ? `<p class="recipe-card-ar" dir="rtl">${esc(recipe.title_ar)}</p>` : ''}<p class="card-desc">${esc(recipe.description || '')}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${time} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a><button type="button" class="btn btn-outline remove-favorite" data-recipe-id="${recipe.id}">Remove from favorites</button></article>`;
+            const title = localeValue(recipe, 'title');
+            return `<article class="recipe-card saved-recipe-card"><a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${photo ? '' : 'image-missing'}">${photo}<div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calories)}</span></div></div><div class="card-body"><span class="card-tag">${esc(category)}</span><h3 class="card-title">${esc(title)}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${time} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a><button type="button" class="btn btn-outline remove-favorite" data-recipe-id="${recipe.id}">${esc(window.SahteinLang?.t('Remove') || 'Remove')} ${window.SahteinLang?.isArabic() ? 'من المفضلة' : 'from favorites'}</button></article>`;
         }).join('');
         if (count) count.textContent = String(payload.total || 0);
         if (empty) { empty.hidden = (payload.total || 0) > 0; empty.style.display = (payload.total || 0) > 0 ? 'none' : ''; }

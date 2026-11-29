@@ -1,5 +1,11 @@
 (function () {
     'use strict';
+    if (!window.SahteinLang && !document.querySelector('script[data-sahtein-lang]')) {
+        const languageScript = document.createElement('script');
+        languageScript.src = '../javascript/lang.js';
+        languageScript.dataset.sahteinLang = 'true';
+        document.head.appendChild(languageScript);
+    }
     const base = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const tokenKey = 'sahtein_admin_token';
     function token() { return sessionStorage.getItem(tokenKey); }

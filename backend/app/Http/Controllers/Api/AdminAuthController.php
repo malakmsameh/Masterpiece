@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateAdminPasswordRequest;
 use App\Http\Requests\Admin\UpdateAdminProfileRequest;
 use App\Models\Admin;
-use App\Models\AdminActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -31,14 +30,6 @@ class AdminAuthController extends Controller
             ['admin'],
             now()->addHours(12),
         );
-
-        AdminActivityLog::create([
-            'admin_id' => $admin->id,
-            'action' => 'signed in',
-            'subject_type' => 'admin session',
-            'description' => 'Signed in to the admin dashboard',
-            'ip_address' => $request->ip(),
-        ]);
 
         return response()->json([
             'token_type' => 'Bearer',

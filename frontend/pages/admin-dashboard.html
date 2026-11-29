@@ -33,7 +33,6 @@
         <main class="main-content">
             <div class="admin-header">
                 <div><span class="section-label">Admin Workspace</span><h1>Admin Dashboard</h1><p class="text-muted">Live totals and recent recipes from your database.</p></div>
-                <button type="button" class="btn btn-outline" data-action="export-activity"><i class="fa-solid fa-file-pdf"></i> Export 7-day activity PDF</button>
             </div>
             <div class="stat-grid">
                 <div class="stat-card"><span class="number" data-stat="recipes_count">—</span><span class="label">Total Recipes</span></div>
@@ -45,10 +44,6 @@
                 <article class="table-container admin-chart-card"><h3>Recipes by status</h3><div class="admin-chart-wrap"><canvas id="recipeStatusChart" aria-label="Recipes by status chart"></canvas></div></article>
                 <article class="table-container admin-chart-card"><h3>Recipes by category</h3><div class="admin-chart-wrap"><canvas id="recipeCategoryChart" aria-label="Recipes by category chart"></canvas></div></article>
                 <article class="table-container admin-chart-card admin-chart-wide"><h3>Recipes created over the last 7 days</h3><div class="admin-chart-wrap"><canvas id="recipeDailyChart" aria-label="Recipes created during the last seven days chart"></canvas></div></article>
-            </section>
-            <section class="table-container admin-activity-panel">
-                <div class="table-header"><div><h3>Recent admin activity</h3><p class="text-muted">Your latest 7 recorded actions from the last 7 days.</p></div><button type="button" class="btn btn-outline" data-action="export-activity"><i class="fa-solid fa-file-pdf"></i> Export PDF</button></div>
-                <ol id="adminActivityList" class="admin-activity-list"><li>Loading activity…</li></ol>
             </section>
             <div class="table-container">
                 <div class="table-header"><h3 style="font-size:1.1rem">Latest 3 recipes</h3><a class="btn btn-sm btn-outline" href="admin-recipes.html">View all recipes</a></div>

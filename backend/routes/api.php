@@ -37,13 +37,12 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
 
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
 
-Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token', 'admin.activity'])->group(function () {
+Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token'])->group(function () {
     Route::get('/me', [AdminAuthController::class, 'me']);
     Route::patch('/me', [AdminAuthController::class, 'updateProfile']);
     Route::put('/password', [AdminAuthController::class, 'updatePassword']);
     Route::post('/logout', [AdminAuthController::class, 'logout']);
 	Route::get('/dashboard', [DashboardController::class, 'index']);
-	Route::get('/activity/export', [DashboardController::class, 'exportActivity']);
 	Route::apiResource('categories', CategoryController::class);
 	Route::apiResource('ingredients', IngredientController::class);
 	Route::apiResource('recipes', AdminRecipeController::class);
