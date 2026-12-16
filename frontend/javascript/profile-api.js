@@ -46,26 +46,42 @@
     }
 
     async function load() {
+        // Login already stores the user's basic identity. Paint it immediately so
+        // the profile does not look stuck while secondary endpoints are loading.
+        const cachedUser = api?.user?.();
+        if (cachedUser) setIdentity(cachedUser);
+
         try {
-            const [result, favorites, plans, dislikes, lookups, preferences] = await Promise.all([
-                api.request('/user'),
-                api.request('/user/favorites?page=1'),
-                api.request('/user/meal-plans?page=1'),
-                api.request('/user/disliked-ingredients'),
-                api.request('/lookups'),
-                api.request('/user/preferences')
-            ]);
+            const result = await api.request('/user');
             setIdentity(result.user);
             setProfile(result.user.profile);
-            renderSavedCount({...favorites, plans:plans.total||0});
-            const select=$('dislikedIngredients');
-            if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
-            const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
-            fillSelect('userAllergies',lookups.allergies||[],(preferences.allergies||[]).map(item=>item.id));
-            fillSelect('userDietaryPreferences',lookups.dietary_preferences||[],(preferences.dietary_preferences||[]).map(item=>item.id));
         } catch (error) {
-            say(`Your account data could not be loaded. Please sign in again. ${error.message}`, true);
+            // Keep a cached identity visible if the API is temporarily unavailable.
+            if (!cachedUser) say(`Your account data could not be loaded. Please sign in again. ${error.message}`, true);
+            return;
         }
+
+        // These are supplementary sections. A slow/failing count or lookup must
+        // not hold back the user's name, profile details, or the other sections.
+        const [favoritesResult, plansResult, dislikesResult, lookupsResult, preferencesResult] = await Promise.allSettled([
+            api.request('/user/favorites?page=1'),
+            api.request('/user/meal-plans?page=1'),
+            api.request('/user/disliked-ingredients'),
+            api.request('/lookups'),
+            api.request('/user/preferences')
+        ]);
+        const value = result => result.status === 'fulfilled' ? result.value : {};
+        const favorites = value(favoritesResult);
+        const plans = value(plansResult);
+        const dislikes = value(dislikesResult);
+        const lookups = value(lookupsResult);
+        const preferences = value(preferencesResult);
+        renderSavedCount({...favorites, plans:plans.total||0});
+        const select=$('dislikedIngredients');
+        if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
+        const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
+        fillSelect('userAllergies',lookups.allergies||[],(preferences.allergies||[]).map(item=>item.id));
+        fillSelect('userDietaryPreferences',lookups.dietary_preferences||[],(preferences.dietary_preferences||[]).map(item=>item.id));
     }
 
     $('saveProfileBtn')?.addEventListener('click', async () => {
