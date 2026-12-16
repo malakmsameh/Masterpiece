@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - Your Healthy Day</title>
+    <title>Tabkha - Your Healthy Day</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
     <!-- Linked CSS Files -->
     <link rel="stylesheet" href="../css/shared.css">
     <link rel="stylesheet" href="../css/healthy-day.css">
+    <link rel="stylesheet" href="../css/healthy-day-trackers.css">
 </head>
 <body>
     <!-- Announcement bar -->
@@ -23,7 +24,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">sahtein<span>.</span></a>
+            <a href="../index.html" class="logo">tabkha<span>.</span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -49,20 +50,39 @@
         <section class="container page-header">
         <span class="section-label">Your account and recipe collection</span>
         <h1>Your healthy day.</h1>
-        <p class="text-muted">See the nutrition targets saved to your profile and explore published recipes. Meal logging is not stored yet.</p>
+        <p class="text-muted">See your nutrition targets, log meals, and track your daily totals.</p>
     </section>
     <section class="container mb-6">
         <div class="summary-grid">
             <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><a class="btn btn-outline" href="profile.html">Edit profile targets</a></div>
-            <div class="macro-card"><span class="section-label">For today</span><h3>Choose a recipe</h3><p class="text-muted">Your meal history is not stored in the database yet, so this page does not show sample meals or invented totals.</p><a class="btn btn-primary" href="recipes.html">Browse all recipes</a></div>
+            <div class="macro-card"><span class="section-label">For today</span><h3>Log a meal</h3><form id="foodLogForm"><label for="foodRecipe">Recipe</label><select id="foodRecipe" class="input-field" required><option value="">Loading recipes…</option></select><label for="foodMealType">Meal</label><select id="foodMealType" class="input-field"><option value="">Choose meal type</option></select><label for="foodServings">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" step="0.25" value="1" required><button class="btn btn-primary" type="submit">Add to today</button></form><p id="foodLogMessage" class="text-muted" role="status"></p></div>
         </div>
     </section>
-    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Sahtein</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div></section>
+    <section class="container mb-6" aria-labelledby="dailyTrackersHeading">
+        <div class="daily-trackers-heading"><div><span class="section-label">Your daily progress</span><h2 id="dailyTrackersHeading">Water & fasting</h2></div></div>
+        <div class="daily-tracker-grid">
+            <article class="daily-tracker-card water-tracker-summary">
+                <div class="daily-tracker-top"><span class="daily-tracker-icon"><i class="fa-solid fa-droplet"></i></span><span class="daily-tracker-kicker">WATER TODAY</span></div>
+                <div class="daily-tracker-number"><strong id="dashboardWaterAmount">0 ml</strong><span id="dashboardWaterGoal">of 2,000 ml</span></div>
+                <div class="dashboard-tracker-bar"><span id="dashboardWaterBar"></span></div>
+                <p id="dashboardWaterGlasses">0 glasses logged</p>
+                <a href="water.html" class="daily-tracker-link">Open water tracker <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+            <article class="daily-tracker-card fasting-tracker-summary">
+                <div class="daily-tracker-top"><span class="daily-tracker-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="daily-tracker-kicker">FASTING TIMER</span></div>
+                <div class="daily-tracker-number"><strong id="dashboardFastingTime">00:00:00</strong><span id="dashboardFastingPlan">16:8 plan</span></div>
+                <p id="dashboardFastingState">No active fast</p>
+                <a href="fasting.html" class="daily-tracker-link">Open fasting timer <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+        </div>
+    </section>
+    <section class="container mb-6"><h2>Today's meals</h2><p id="foodLogTotals" class="text-muted">Loading your food log…</p><div id="foodLogList" class="table-container"></div></section>
+    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Tabkha</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div></section>
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">sahtein<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -88,15 +108,15 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Sahtein. A recipe platform made for curious cooks.</span>
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
                 <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>
 
     <script src="../javascript/lang.js"></script>
-    <script src="../javascript/shared.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script src="../javascript/healthy-day-api.js"></script>
 </body>
 </html>

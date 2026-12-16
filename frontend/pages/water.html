@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - Water Tracker</title>
+    <title>Tabkha - Water Tracker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
     <header class="site-header">
         <div class="container header-inner">
             <!-- Go up to root for index.html -->
-            <a href="../index.html" class="logo">sahtein<span>.</span></a>
+            <a href="../index.html" class="logo">tabkha<span>.</span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <!-- No ../ for pages in the same folder -->
@@ -120,7 +120,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">sahtein<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -146,7 +146,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Sahtein. A recipe platform made for curious cooks.</span>
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
                 <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
@@ -154,13 +154,13 @@
 
     <!-- Go up to javascript folder -->
     <script src="../javascript/lang.js"></script>
-    <script src="../javascript/shared.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script>
     (function () {
         'use strict';
 
-        const GOAL_GLASSES  = 8;
+        let GOAL_GLASSES  = 8;
         const ML_PER_GLASS  = 250;
         const STORAGE_KEY   = 'sahtein_water_log';
 
@@ -193,6 +193,8 @@
             if (n <= 0) delete log[key];
             else log[key] = n;
             setLog(log);
+            window.SahteinApi?.request('/user/water-logs/today', {method:'PUT', body:{amount_ml:n*ML_PER_GLASS}})
+                .catch(error => window.showToast?.(`Water log could not be saved: ${error.message}`, true));
         }
 
         /* ---------- Render today ---------- */
@@ -306,11 +308,24 @@
         }
 
         /* ---------- Init ---------- */
-        function init() {
+        async function init() {
             if ($('waterAddBtn'))   $('waterAddBtn').addEventListener('click', addGlass);
             if ($('waterUndoBtn'))  $('waterUndoBtn').addEventListener('click', undoGlass);
             if ($('waterResetBtn')) $('waterResetBtn').addEventListener('click', resetToday);
 
+            try {
+                const from=new Date(); from.setDate(from.getDate()-6);
+                const fromKey=ymd(from), toKey=ymd(new Date());
+                const [profile, data] = await Promise.all([window.SahteinApi.request('/user'), window.SahteinApi.request(`/user/water-logs?from=${fromKey}&to=${toKey}`)]);
+                const goal = Number(profile.user?.profile?.daily_water_target || 2000);
+                GOAL_GLASSES = Math.max(1, Math.min(40, Math.ceil(goal / ML_PER_GLASS)));
+                const logs = {};
+                Object.entries(data.daily_totals || {}).forEach(([day, ml]) => { logs[day] = Math.floor(Number(ml) / ML_PER_GLASS); });
+                setLog(logs);
+                if ($('waterHeroGoal')) $('waterHeroGoal').textContent = `${(goal / 1000).toFixed(1)} L`;
+            } catch (error) {
+                window.showToast?.(`Water history could not be loaded: ${error.message}`, true);
+            }
             renderAll();
         }
 

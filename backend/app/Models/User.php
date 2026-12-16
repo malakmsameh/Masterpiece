@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -77,5 +78,19 @@ class User extends Authenticatable
 	{
 		return $this->belongsToMany(DietaryPreference::class, 'user_dietary_preferences')->withTimestamps();
 	}
+
+    public function dislikedIngredients(): BelongsToMany
+    {
+        return $this->belongsToMany(Ingredient::class, 'user_disliked_ingredients')->withTimestamps();
+    }
+
+    public function mealPlans(): HasMany { return $this->hasMany(MealPlan::class); }
+    public function foodLogs(): HasMany { return $this->hasMany(DailyFoodLog::class); }
+    public function waterLogs(): HasMany { return $this->hasMany(WaterLog::class); }
+    public function fastingSchedules(): HasMany { return $this->hasMany(FastingSchedule::class); }
+    public function fastingSessions(): HasMany { return $this->hasMany(FastingSession::class); }
+    public function subscriptions(): HasMany { return $this->hasMany(Subscription::class); }
+    public function recipeAssistantConversations(): HasMany { return $this->hasMany(RecipeAssistantConversation::class); }
+    public function activeSubscription(): HasMany { return $this->subscriptions()->where('status', 'active')->where(fn ($query) => $query->whereNull('end_date')->orWhere('end_date', '>', now())); }
 
 }

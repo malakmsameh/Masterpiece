@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - AI Recipe Assistant</title>
+    <title>Tabkha - AI Recipe Assistant</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">sahtein<span>.</span></a>
+            <a href="../index.html" class="logo">tabkha<span>.</span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -46,13 +46,13 @@
         </div>
     </header>
 
-    <section class="container page-header"><span class="section-label">Coming later</span><h1>AI recipe assistant.</h1><p class="text-muted">Recipe suggestions based on pantry ingredients are not connected yet. You can browse and filter the published recipes already in Sahtein.</p><a class="btn btn-primary" href="recipes.html">Browse recipes <i class="fa-solid fa-arrow-right"></i></a></section>
+    <main class="container page-header"><span class="section-label">Recipes from the Tabkha database</span><h1>Your cooking pot assistant.</h1><p class="text-muted">Open the steaming pot in the bottom corner from any page to search recipes, compare two results, and continue with ingredients you have.</p></main>
 
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">sahtein<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -78,91 +78,14 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Sahtein. A recipe platform made for curious cooks.</span>
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
                 <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>
 
     <script src="../javascript/lang.js"></script>
-    <script src="../javascript/shared.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
-    <script>
-    (function () {
-        'use strict';
-
-        const builder = document.querySelector('.ingredient-builder');
-        if (!builder) return;
-
-        builder.addEventListener('click', function (e) {
-            const removeBtn = e.target.closest('.ingredient-row button[title="Remove"]');
-            if (!removeBtn) return;
-
-            const row = removeBtn.closest('.ingredient-row');
-            if (!row) return;
-
-            row.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-            row.style.opacity = '0';
-            row.style.transform = 'translateX(-8px)';
-            setTimeout(function () { row.remove(); }, 200);
-        });
-
-        const addBtn = builder.querySelector('.add-ingredient-btn');
-        if (addBtn) {
-            addBtn.addEventListener('click', function () {
-                const row = document.createElement('div');
-                row.className = 'ingredient-row';
-                row.innerHTML =
-                    '<input type="text" placeholder="Ingredient">' +
-                    '<input type="text" placeholder="Quantity">' +
-                    '<select>' +
-                        '<option>g</option>' +
-                        '<option>cups</option>' +
-                        '<option>tbsp</option>' +
-                        '<option>whole</option>' +
-                    '</select>' +
-                    '<button type="button" title="Remove"><i class="fa-solid fa-xmark"></i></button>';
-                builder.insertBefore(row, addBtn);
-                row.querySelector('input').focus();
-            });
-        }
-
-        const findBtn = builder.querySelector('[data-action="generate-recipe"]');
-        if (findBtn) {
-            findBtn.addEventListener('click', function () {
-                const rows = builder.querySelectorAll('.ingredient-row');
-                const ingredients = [];
-
-                rows.forEach(function (row) {
-                    const inputs = row.querySelectorAll('input[type="text"]');
-                    const name = (inputs[0] ? inputs[0].value : '').trim();
-                    const qty = (inputs[1] ? inputs[1].value : '').trim();
-                    const unit = (row.querySelector('select') || {}).value || '';
-                    if (name) ingredients.push({ name: name, qty: qty, unit: unit.trim() });
-                });
-
-                if (ingredients.length === 0) {
-                    if (window.showToast) window.showToast('Add at least one ingredient first.', true);
-                    return;
-                }
-
-                const result = document.querySelector('.generated-result');
-                if (result) {
-                    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    result.style.transition = 'box-shadow 0.5s ease';
-                    result.style.boxShadow = '0 0 0 3px var(--accent-green-light)';
-                    setTimeout(function () { result.style.boxShadow = ''; }, 1200);
-                }
-
-                if (window.showToast) {
-                    window.showToast(
-                        'Found 3 recipes you can make with ' + ingredients.length +
-                        ' ingredient' + (ingredients.length > 1 ? 's' : '') + '.'
-                    );
-                }
-            });
-        }
-    })();
-    </script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
 </body>
 </html>

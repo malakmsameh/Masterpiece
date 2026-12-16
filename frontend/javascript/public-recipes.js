@@ -34,7 +34,7 @@
                 ? tr('Nutrition unverified')
                 : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
             const protein = recipe.protein_per_serving == null ? '' : `<span class="card-badge"><i class="fa-solid fa-dumbbell"></i> ${Math.round(recipe.protein_per_serving)}g protein</span>`;
-            const categoryName = localeValue(recipe.category) || 'Sahtein recipe';
+            const categoryName = localeValue(recipe.category) || 'Tabkha recipe';
             const title = localeValue(recipe, 'title');
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);

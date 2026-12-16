@@ -42,18 +42,27 @@
         const count = document.querySelector('.profile-stats');
         if (!count) return;
         const saved = payload.total || 0;
-        count.innerHTML = `<div><strong>${saved}</strong><span>saved recipes</span></div><div><strong>—</strong><span>meal plans not available yet</span></div>`;
+        count.innerHTML = `<div><strong>${saved}</strong><span>saved recipes</span></div><div><strong>${payload.plans || 0}</strong><span>meal plans</span></div>`;
     }
 
     async function load() {
         try {
-            const [result, favorites] = await Promise.all([
+            const [result, favorites, plans, dislikes, lookups, preferences] = await Promise.all([
                 api.request('/user'),
-                api.request('/user/favorites?page=1')
+                api.request('/user/favorites?page=1'),
+                api.request('/user/meal-plans?page=1'),
+                api.request('/user/disliked-ingredients'),
+                api.request('/lookups'),
+                api.request('/user/preferences')
             ]);
             setIdentity(result.user);
             setProfile(result.user.profile);
-            renderSavedCount(favorites);
+            renderSavedCount({...favorites, plans:plans.total||0});
+            const select=$('dislikedIngredients');
+            if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
+            const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
+            fillSelect('userAllergies',lookups.allergies||[],(preferences.allergies||[]).map(item=>item.id));
+            fillSelect('userDietaryPreferences',lookups.dietary_preferences||[],(preferences.dietary_preferences||[]).map(item=>item.id));
         } catch (error) {
             say(`Your account data could not be loaded. Please sign in again. ${error.message}`, true);
         }
@@ -71,6 +80,10 @@
                 email: $('profEmail').value.trim(),
                 phone: $('profPhone').value.trim() || null
             }});
+            const dislikedIds=[...($('dislikedIngredients')?.selectedOptions||[])].map(option=>Number(option.value));
+            await api.request('/user/disliked-ingredients',{method:'PUT',body:{ingredient_ids:dislikedIds}});
+            const allergyIds=[...($('userAllergies')?.selectedOptions||[])].map(option=>Number(option.value));
+            await api.request('/user/preferences',{method:'PUT',body:{allergies:allergyIds.map(id=>({id,severity:'moderate'})),dietary_preference_ids:[...($('userDietaryPreferences')?.selectedOptions||[])].map(option=>Number(option.value))}});
             setIdentity(result.user);
             say('Profile saved to your account.');
         } catch (error) { say(error.message, true); }

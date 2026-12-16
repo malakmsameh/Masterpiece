@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
             'admin.token' => \App\Http\Middleware\EnsureAdminToken::class,
             'user.active' => \App\Http\Middleware\EnsureUserIsActive::class,
+            'admin.activity' => \App\Http\Middleware\LogAdminActivity::class,
         ]);
 
         //

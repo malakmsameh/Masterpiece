@@ -80,6 +80,14 @@ class Recipe extends Model
 	{
 		return $this->hasMany(UserSavedRecipe::class);
 	}
+	public function plannedMeals()
+	{
+		return $this->hasMany(PlannedMeal::class);
+	}
+	public function foodLogs()
+	{
+		return $this->hasMany(DailyFoodLog::class);
+	}
 
 	public function tags(): BelongsToMany
 	{

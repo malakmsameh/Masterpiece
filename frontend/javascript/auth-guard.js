@@ -23,6 +23,10 @@
         return isInPagesFolder() ? '../' : '';
     }
 
+    function pagesPrefix() {
+        return isInPagesFolder() ? '' : 'pages/';
+    }
+
     /* ---------- Login flag ---------- */
     function isLoggedIn() {
         try {
@@ -40,7 +44,8 @@
     }
 
     const pageName = currentPage();
-    if (pageName === 'profile.html' && !isLoggedIn()) {
+    const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'ai-generator.html', 'nutrition.html', 'water.html']);
+    if (USER_PAGES.has(pageName) && !isLoggedIn()) {
         window.location.replace('login.html?return=' + encodeURIComponent(pageName));
         return;
     }
@@ -52,16 +57,16 @@
     }
 
     /* ---------- Where each navigation action should go ---------- */
-    /* All sibling pages live next to auth-guard's callers (in /pages/),  */
-    /* so relative filenames are enough. index.html is one level up.     */
+    /* User pages are under /pages/, including when navigation starts at /index.html. */
+    const pages = pagesPrefix();
     const NAVIGATION = {
-        'favorites':    'favorites.html',
-        'profile':      'profile.html',
-        'meal-planner': 'meal-planner.html',
-        'healthy-day':  'healthy-day.html',
-        'community':    'community.html',
-        'ai-recipe':    'ai-recipe.html',
-        'admin':        'admin-dashboard.html'
+        'favorites':    pages + 'favorites.html',
+        'profile':      pages + 'profile.html',
+        'meal-planner': pages + 'meal-planner.html',
+        'healthy-day':  pages + 'healthy-day.html',
+        'community':    pages + 'community.html',
+        'ai-recipe':    pages + 'ai-recipe.html',
+        'admin':        pages + 'admin-dashboard.html'
     };
 
     /* ---------- Global click handler ---------- */
@@ -75,8 +80,9 @@
         /* --- Not logged in + login required → go to login --- */
         if (requires && !isLoggedIn()) {
             event.preventDefault();
-            const returnTo = encodeURIComponent(currentPage());
-            window.location.href = 'login.html?return=' + returnTo;
+            const destination = NAVIGATION[action] || currentPage();
+            const returnTo = destination.replace(/^pages\//, '');
+            window.location.href = pagesPrefix() + 'login.html?return=' + encodeURIComponent(returnTo);
             return;
         }
 

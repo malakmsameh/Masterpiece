@@ -132,12 +132,12 @@
 
     function render(recipeData) {
         recipe = recipeData;
-        document.title = `${recipe.title} | Sahtein`;
+        document.title = `${recipe.title} | Tabkha`;
         const photo = recipe.image ? `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}` : '';
         const image = document.getElementById('recipeImage');
         if (image) { image.src = photo; image.alt = recipe.title; image.hidden = !photo; image.onerror = () => { image.hidden = true; image.closest('.recipe-hero-img')?.classList.add('image-missing'); }; image.closest('.recipe-hero-img')?.classList.toggle('image-missing', !photo); }
         const lang = window.SahteinLang;
-        const category = document.getElementById('recipeCategory'); if (category) category.textContent = localeValue(recipe.category) || recipe.category?.name || 'Sahtein recipe';
+        const category = document.getElementById('recipeCategory'); if (category) category.textContent = localeValue(recipe.category) || recipe.category?.name || 'Tabkha recipe';
         const title = document.getElementById('recipeTitle'); if (title) title.textContent = localeValue(recipe, 'title');
         const titleAr = document.getElementById('recipeTitleAr'); if (titleAr) titleAr.textContent = lang?.isArabic() ? '' : (recipe.title_ar || '');
         const description = document.getElementById('recipeDescription'); if (description) description.textContent = localeValue(recipe, 'description');

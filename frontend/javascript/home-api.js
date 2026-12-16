@@ -15,11 +15,11 @@
         const calorieText = recipe.calories_per_serving == null || recipe.nutrition_status === 'unverified'
             ? 'Nutrition unverified' : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
         const time = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-        return `<a href="pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${photo ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(window.SahteinLang?.t('Go to recipe') || 'Go to recipe')}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calorieText)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Sahtein recipe')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${time} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a>`;
+        return `<a href="pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${photo ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(window.SahteinLang?.t('Go to recipe') || 'Go to recipe')}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge"><i class="fa-solid fa-fire"></i> ${esc(calorieText)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Tabkha recipe')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p><div class="card-meta"><span><i class="fa-regular fa-clock"></i> ${time} min</span><span>${esc(recipe.difficulty || '—')}</span></div></div></a>`;
     }
 
     async function load() {
-        if (recipeGrid) recipeGrid.innerHTML = '<p class="recipe-loading">Loading recipes from Sahtein…</p>';
+        if (recipeGrid) recipeGrid.innerHTML = '<p class="recipe-loading">Loading recipes from Tabkha…</p>';
         if (extraGrid) extraGrid.replaceChildren();
         if (cuisines) cuisines.innerHTML = '<p class="recipe-loading">Loading cuisines…</p>';
         try {

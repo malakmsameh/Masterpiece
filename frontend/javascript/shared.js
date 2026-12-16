@@ -11,7 +11,7 @@
 (function () {
     'use strict';
 
-    // Load the shared language selector on every page, including admin pages.
+    // Load the shared English/theme helpers on every page, including admin pages.
     if (!window.SahteinLang && !document.querySelector('script[data-sahtein-lang]')) {
         const languageScript = document.createElement('script');
         languageScript.src = /\/pages\//.test(location.pathname) ? '../javascript/lang.js' : 'javascript/lang.js';
@@ -43,15 +43,41 @@
                 headers['Content-Type'] = 'application/json';
                 config.body = JSON.stringify(config.body);
             }
-            const response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers }));
+            let response;
+            try {
+                response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers }));
+            } catch (error) {
+                if (error instanceof TypeError) {
+                    throw new Error(`Cannot reach the Tabkha API at ${this.base}. Make sure Laravel is running and this page's local origin is allowed by the backend CORS settings.`);
+                }
+                throw error;
+            }
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) {
                 const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
-                throw new Error(validation || payload.message || 'The request could not be completed.');
+                const error = new Error(validation || payload.message || 'The request could not be completed.');
+                error.status = response.status;
+                throw error;
             }
             return payload;
         }
     };
+
+    // Signed-in users get the recipe helper as a floating site-wide widget.
+    // Admin workspace and authentication screens keep their own focused UI.
+    const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const isAdminScreen = currentFile.startsWith('admin-');
+    const isAuthScreen = currentFile === 'login.html' || currentFile === 'admin-login.html';
+    if (!isAdminScreen && !isAuthScreen && isLoggedIn()) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = (/\/pages\//.test(location.pathname) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261216-1';
+        document.head.appendChild(css);
+        const widgetScript = document.createElement('script');
+        widgetScript.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261216-1';
+        widgetScript.defer = true;
+        document.body.appendChild(widgetScript);
+    }
 
     /* ---------- Login flag (shared) ---------- */
     function isLoggedIn() {

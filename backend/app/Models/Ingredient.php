@@ -43,6 +43,10 @@ class Ingredient extends Model
 	{
 		return $this->hasMany(RecipeIngredient::class);
 	}
+	public function dislikedBy()
+	{
+		return $this->belongsToMany(User::class, 'user_disliked_ingredients')->withTimestamps();
+	}
 
 
 }

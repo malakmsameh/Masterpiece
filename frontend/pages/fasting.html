@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - Intermittent Fasting</title>
+    <title>Tabkha - Intermittent Fasting</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">sahtein<span>.</span></a>
+            <a href="../index.html" class="logo">tabkha<span>.</span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -146,7 +146,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">sahtein<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -172,15 +172,15 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Sahtein. A recipe platform made for curious cooks.</span>
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
                 <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>
 
     <script src="../javascript/lang.js"></script>
-    <script src="../javascript/shared.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script>
     (function () {
         'use strict';
@@ -188,10 +188,13 @@
         const STORAGE_PLAN  = 'sahtein_fasting_plan';
         const STORAGE_LOG   = 'sahtein_fasting_log';
         const STORAGE_STATE = 'sahtein_fasting_state';
+        let activeSession = null;
+        let savedPlanHours = null;
 
         const $ = function (id) { return document.getElementById(id); };
 
         function getPlan() {
+            if (savedPlanHours) return savedPlanHours;
             try {
                 const v = parseInt(localStorage.getItem(STORAGE_PLAN), 10);
                 return (v >= 8 && v <= 23) ? v : 16;
@@ -362,14 +365,19 @@
             if (ticker) { clearInterval(ticker); ticker = null; }
         }
 
-        function startFast() {
-            setState({ start: Date.now() });
+        async function startFast() {
+            try {
+                const result=await window.SahteinApi.request('/user/fasting/sessions',{method:'POST'});
+                activeSession=result.session;
+                const start=Date.parse(activeSession.started_at);
+                setState({start});
+            } catch(error) { window.showToast?.(error.message,true); return; }
             startTicker();
             render();
             if (window.showToast) window.showToast('Fasting started. Good luck!');
         }
 
-        function endFast() {
+        async function endFast() {
             const state = getState();
             if (!state || !state.start) return;
 
@@ -380,8 +388,13 @@
 
             const log = getLog();
             const prev = log[key] && typeof log[key].hours === 'number' ? log[key].hours : 0;
-            log[key] = { hours: prev + hours, goal: plan, endedAt: Date.now() };
-            setLog(log);
+            try {
+                if (!activeSession) throw new Error('Your active fast could not be found.');
+                await window.SahteinApi.request(`/user/fasting/sessions/${activeSession.id}/finish`,{method:'PATCH'});
+                log[key] = { hours: prev + hours, goal: plan, endedAt: Date.now() };
+                setLog(log);
+                activeSession=null;
+            } catch(error) { window.showToast?.(error.message,true); return; }
             setState(null);
             stopTicker();
             render();
@@ -429,18 +442,22 @@
             $('fastingPlanModal').classList.remove('active');
         }
 
-        function savePlan() {
+        async function savePlan() {
             const custom = parseInt(($('customFastHours').value || '').trim(), 10);
             let hours = selectedPlan;
             if (!isNaN(custom) && custom >= 8 && custom <= 23) hours = custom;
 
-            setPlan(hours);
+            try {
+                await window.SahteinApi.request('/user/fasting/schedule',{method:'PUT',body:{name:`${hours}:${24-hours}`,fasting_hours:hours,eating_hours:24-hours}});
+                savedPlanHours=hours;
+                setPlan(hours);
+            } catch(error) { window.showToast?.(error.message,true); return; }
             closePlanModal();
             render();
             if (window.showToast) window.showToast('Fasting plan set to ' + hours + ':' + (24 - hours) + '.');
         }
 
-        function init() {
+        async function init() {
             if ($('openFastingSettings')) $('openFastingSettings').addEventListener('click', openPlanModal);
             if ($('cancelPlanBtn'))       $('cancelPlanBtn').addEventListener('click', closePlanModal);
             if ($('savePlanBtn'))         $('savePlanBtn').addEventListener('click', savePlan);
@@ -454,6 +471,22 @@
                 });
             }
 
+            try {
+                const [schedule, sessions]=await Promise.all([
+                    window.SahteinApi.request('/user/fasting/schedule'),
+                    window.SahteinApi.request('/user/fasting/sessions?from='+ymd(new Date(Date.now()-7*86400000)))
+                ]);
+                setState(null);
+                if(schedule.schedule){savedPlanHours=Number(schedule.schedule.fasting_hours);setPlan(savedPlanHours);}
+                const entries={};
+                (sessions.sessions||[]).forEach(session=>{
+                    const key=ymd(new Date(session.started_at)); const end=session.ended_at?Date.parse(session.ended_at):Date.now();
+                    if(session.status==='active'){activeSession=session;setState({start:Date.parse(session.started_at)});return;}
+                    entries[key]=entries[key]||{hours:0,goal:getPlan(),endedAt:null};
+                    entries[key].hours+=(end-Date.parse(session.started_at))/3600000;
+                });
+                setLog(entries);
+            } catch(error) { window.showToast?.(`Fasting data could not be loaded: ${error.message}`,true); }
             if (getState() && getState().start) startTicker();
             render();
 

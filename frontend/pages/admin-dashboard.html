@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein Admin - Dashboard</title>
+    <title>Tabkha Admin - Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
 <body class="admin-api-pending">
     <div class="dashboard-layout">
         <aside class="sidebar">
-            <div class="sidebar-logo"><a href="../index.html">sahtein<span>.</span> <span class="admin-badge">Admin</span></a></div>
+            <div class="sidebar-logo"><a href="../index.html">tabkha<span>.</span> <span class="admin-badge">Admin</span></a></div>
             <button type="button" class="sidebar-toggle" aria-controls="adminSidebarMenu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
             <nav class="sidebar-menu" id="adminSidebarMenu">
                 <a href="admin-dashboard.html" class="active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
@@ -45,6 +45,10 @@
                 <article class="table-container admin-chart-card"><h3>Recipes by category</h3><div class="admin-chart-wrap"><canvas id="recipeCategoryChart" aria-label="Recipes by category chart"></canvas></div></article>
                 <article class="table-container admin-chart-card admin-chart-wide"><h3>Recipes created over the last 7 days</h3><div class="admin-chart-wrap"><canvas id="recipeDailyChart" aria-label="Recipes created during the last seven days chart"></canvas></div></article>
             </section>
+            <section class="table-container admin-activity-panel" aria-labelledby="adminActivityTitle">
+                <div class="table-header"><div><h3 id="adminActivityTitle">Recent admin activity</h3><p class="text-muted">Your latest 7 recorded actions from the last 7 days.</p></div></div>
+                <ol id="adminActivityList" class="admin-activity-list"><li>Loading activity…</li></ol>
+            </section>
             <div class="table-container">
                 <div class="table-header"><h3 style="font-size:1.1rem">Latest 3 recipes</h3><a class="btn btn-sm btn-outline" href="admin-recipes.html">View all recipes</a></div>
                 <table id="recipesReviewTable">
@@ -54,9 +58,9 @@
             </div>
         </main>
     </div>
-    <script src="../javascript/shared.js"></script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
     <script src="../javascript/admin-api.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script src="../javascript/admin-connect.js"></script>
 </body>
 </html>

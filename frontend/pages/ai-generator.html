@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - AI Recipe Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;0,500;0,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css"><link rel="stylesheet" href="../css/ai-recipe.css">
+</head>
+<body>
+    <div class="announcement"><strong>GOOD FOOD, GOOD FEELING.</strong> A little joy in every bite. <a href="ai-recipe.html">Back to recipe assistant →</a></div>
+    <header class="site-header"><div class="container header-inner">
+        <a href="../index.html" class="logo">tabkha<span>.</span></a>
+        <nav class="nav-links"><a href="../index.html">Home</a><a href="recipes.html">Recipes</a><a href="healthy-day.html">Healthy Day</a><a href="meal-planner.html">Meal Planner</a><a href="community.html">Community</a><a href="nutrition.html">Nutrition</a><a href="ai-recipe.html">Recipe assistant</a></nav>
+        <div class="header-actions"><button type="button" class="icon-btn" title="Favorites" data-action="favorites"><i class="fa-regular fa-heart"></i></button><button type="button" class="icon-btn" title="Profile" data-action="profile"><i class="fa-regular fa-user"></i></button></div>
+    </div></header>
+    <main class="container ai-generator-page">
+        <section class="page-header"><span class="section-label">Start with what you have</span><h1>AI recipe generator.</h1><p class="text-muted">Review the ingredients from your chat. Edit them, remove any, or add what’s missing before continuing.</p></section>
+        <form id="aiGeneratorIngredients" class="ai-generator-card">
+            <div class="ai-generator-heading"><h2>Your ingredients</h2><button type="button" class="btn btn-outline" id="addGeneratorIngredient"><i class="fa-solid fa-plus"></i> Add ingredient</button></div>
+            <div id="generatorIngredientRows"></div>
+            <label for="generatorRequest">Anything else to guide the recipe?</label>
+            <textarea id="generatorRequest" class="input-field" rows="3" maxlength="1000" placeholder="Cuisine, meal type, time, or nutrition goals"></textarea>
+            <p id="generatorMessage" class="text-muted" role="status">Your ingredient list is editable. AI recipe generation will connect in the next phase.</p>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Save recipe request</button>
+        </form>
+    </main>
+    <script src="../javascript/lang.js"></script><script src="../javascript/shared.js?v=20261216-1"></script><script src="../javascript/auth-guard.js?v=20261215-2"></script><script src="../javascript/ai-generator.js"></script>
+</body>
+</html>

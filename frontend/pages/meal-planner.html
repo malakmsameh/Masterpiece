@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahtein - Your Meal Planner</title>
+    <title>Tabkha - Your Meal Planner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@
     <!-- Linked CSS Files -->
     <link rel="stylesheet" href="../css/shared.css">
     <link rel="stylesheet" href="../css/meal-planner.css">
+    <link rel="stylesheet" href="../css/meal-planner-ui.css">
 </head>
 <body>
     <!-- Announcement bar -->
@@ -23,7 +24,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">sahtein<span>.</span></a>
+            <a href="../index.html" class="logo">tabkha<span>.</span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -46,13 +47,28 @@
         </div>
     </header>
 
-    <section class="container page-header"><span class="section-label">Not connected yet</span><h1>Meal planner.</h1><p class="text-muted">Meal plans and shopping lists do not have database tables yet, so this page is not saving sample plans. You can save published recipes to your account and browse them from Favorites.</p><div class="flex gap-2"><a class="btn btn-primary" href="recipes.html">Browse recipes</a><a class="btn btn-outline" href="favorites.html">Open favorites</a></div></section>
+    <section class="container page-header meal-planner-intro"><div><span class="section-label">A little planning goes a long way</span><h1>Your meal planner.</h1><p class="text-muted">Build a plan around your week, then add recipes to each day.</p></div><a class="btn btn-outline" href="recipes.html"><i class="fa-solid fa-book-open"></i> Browse recipes</a></section>
+    <main class="container meal-planner-shell" id="mealPlannerApp">
+        <section class="meal-planner-panel meal-planner-create">
+            <div class="meal-planner-panel-head"><div><span class="meal-planner-step">PLAN YOUR WEEK</span><h2>Create a meal plan</h2><p>Choose your dates and add meals from published recipes.</p></div><span class="meal-planner-panel-icon"><i class="fa-regular fa-calendar-check"></i></span></div>
+            <form id="mealPlanForm" class="meal-plan-form">
+                <label class="meal-plan-field meal-plan-name">Plan name<input class="input-field" name="title" maxlength="150" required value="My meal plan"></label>
+                <label class="meal-plan-field">Starts<input class="input-field" name="start_date" type="date" required></label>
+                <label class="meal-plan-field">Ends<input class="input-field" name="end_date" type="date" required></label>
+                <label class="meal-plan-field">Daily calorie target <span class="field-optional">Optional</span><input class="input-field" name="daily_calorie_target" type="number" min="500" max="10000" placeholder="e.g. 2,000"></label>
+                <div class="planned-meal-section"><div class="planned-meal-section-head"><div><h3>Meals in this plan</h3><p>Add at least one recipe to get started.</p></div><button class="btn btn-outline btn-sm" type="button" id="addPlannedMeal"><i class="fa-solid fa-plus"></i> Add meal</button></div><div id="plannedMealRows"></div></div>
+                <div class="meal-plan-form-footer"><p>Your plan is saved to your account and can be archived or removed later.</p><button class="btn btn-primary" type="submit"><i class="fa-solid fa-check"></i> Save meal plan</button></div>
+            </form>
+        </section>
+        <p id="mealPlannerMessage" class="meal-planner-message" role="status"></p>
+        <section class="meal-planner-saved"><div class="meal-planner-saved-head"><div><span class="meal-planner-step">YOUR COLLECTION</span><h2>Your meal plans</h2><p>Revisit your upcoming menus or bring an old plan back.</p></div></div><div id="mealPlansList" class="meal-plans-list"><p class="recipe-loading">Loading your plans…</p></div></section>
+    </main>
 
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">sahtein<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -78,14 +94,15 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>© 2026 Sahtein. A recipe platform made for curious cooks.</span>
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
                 <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>
 
     <script src="../javascript/lang.js"></script>
-    <script src="../javascript/shared.js"></script>
-    <script src="../javascript/auth-guard.js"></script>
+    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/meal-planner-api.js"></script>
 </body>
 </html>

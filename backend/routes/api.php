@@ -12,9 +12,17 @@ use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\AllergyController;
 use App\Http\Controllers\Admin\DietaryPreferenceController;
 use App\Http\Controllers\Admin\MealTypeController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Api\ReferenceDataController;
 use App\Http\Controllers\Api\UserAuthController;
 use App\Http\Controllers\Api\UserSavedRecipeApiController;
+use App\Http\Controllers\Api\MealPlanController;
+use App\Http\Controllers\Api\DailyFoodLogController;
+use App\Http\Controllers\Api\WaterLogController;
+use App\Http\Controllers\Api\FastingController;
+use App\Http\Controllers\Api\UserDislikedIngredientController;
+use App\Http\Controllers\Api\UserPreferenceController;
+use App\Http\Controllers\Api\RecipeAssistantController;
 
 Route::get('/lookups', [ReferenceDataController::class, 'index']);
 Route::get('/categories', [PublicRecipeController::class, 'categories']);
@@ -26,6 +34,12 @@ Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttl
 
 Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::get('/user', [UserAuthController::class, 'me']);
+    Route::get('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'conversations']);
+    Route::post('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'createConversation']);
+    Route::get('/user/recipe-assistant/conversations/{conversation}', [RecipeAssistantController::class, 'showConversation']);
+    Route::delete('/user/recipe-assistant/conversations/{conversation}', [RecipeAssistantController::class, 'deleteConversation']);
+    Route::post('/user/recipe-assistant/conversations/{conversation}/messages', [RecipeAssistantController::class, 'sendMessage'])->middleware('throttle:20,1');
+    Route::post('/recipe-assistant/search', [RecipeAssistantController::class, 'search'])->middleware('throttle:20,1');
     Route::patch('/user', [UserAuthController::class, 'update']);
     Route::put('/user/password', [UserAuthController::class, 'updatePassword']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
@@ -33,16 +47,36 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::get('/user/favorites/{recipe}', [UserSavedRecipeApiController::class, 'show']);
     Route::post('/user/favorites/{recipe}', [UserSavedRecipeApiController::class, 'store']);
     Route::delete('/user/favorites/{recipe}', [UserSavedRecipeApiController::class, 'destroy']);
+    Route::apiResource('/user/meal-plans', MealPlanController::class);
+    Route::get('/user/food-logs', [DailyFoodLogController::class, 'index']);
+    Route::post('/user/food-logs', [DailyFoodLogController::class, 'store']);
+    Route::patch('/user/food-logs/{foodLog}', [DailyFoodLogController::class, 'update']);
+    Route::delete('/user/food-logs/{foodLog}', [DailyFoodLogController::class, 'destroy']);
+    Route::get('/user/water-logs', [WaterLogController::class, 'index']);
+    Route::post('/user/water-logs', [WaterLogController::class, 'store']);
+    Route::put('/user/water-logs/today', [WaterLogController::class, 'replaceToday']);
+    Route::delete('/user/water-logs/{waterLog}', [WaterLogController::class, 'destroy']);
+    Route::get('/user/fasting/schedule', [FastingController::class, 'showSchedule']);
+    Route::put('/user/fasting/schedule', [FastingController::class, 'saveSchedule']);
+    Route::get('/user/fasting/sessions', [FastingController::class, 'sessions']);
+    Route::post('/user/fasting/sessions', [FastingController::class, 'start']);
+    Route::patch('/user/fasting/sessions/{session}/finish', [FastingController::class, 'finish']);
+    Route::get('/user/disliked-ingredients', [UserDislikedIngredientController::class, 'index']);
+    Route::put('/user/disliked-ingredients', [UserDislikedIngredientController::class, 'sync']);
+    Route::delete('/user/disliked-ingredients/{ingredient}', [UserDislikedIngredientController::class, 'destroy']);
+    Route::get('/user/preferences', [UserPreferenceController::class, 'index']);
+    Route::put('/user/preferences', [UserPreferenceController::class, 'update']);
 });
 
 Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
 
-Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token'])->group(function () {
+Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token', 'admin.activity'])->group(function () {
     Route::get('/me', [AdminAuthController::class, 'me']);
     Route::patch('/me', [AdminAuthController::class, 'updateProfile']);
     Route::put('/password', [AdminAuthController::class, 'updatePassword']);
     Route::post('/logout', [AdminAuthController::class, 'logout']);
 	Route::get('/dashboard', [DashboardController::class, 'index']);
+	Route::get('/activity', [ActivityController::class, 'index']);
 	Route::apiResource('categories', CategoryController::class);
 	Route::apiResource('ingredients', IngredientController::class);
 	Route::apiResource('recipes', AdminRecipeController::class);

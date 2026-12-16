@@ -61,6 +61,8 @@ tr:last-child td { border-bottom: none; }
 .activity-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-green-light); color: var(--accent-green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .activity-item .activity-body { flex: 1; font-size: 0.88rem; line-height: 1.5; }
 .activity-item .activity-body span { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+.admin-activity-list { list-style: none; margin: 0; padding: 8px 24px 20px; }
+.admin-activity-list > li:not(.activity-item) { color: var(--text-muted); padding: 14px 0; }
 
 /* --- RESPONSIVE --- */
 @media (max-width: 1024px) {

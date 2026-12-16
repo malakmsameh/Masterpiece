@@ -4,6 +4,11 @@
     const recipesHost = document.getElementById('healthyDayRecipes');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const foodForm = document.getElementById('foodLogForm');
+    let recipeChoices = [];
+    let activeFastStartedAt = null;
+    let dailyWaterTargetMl = 2000;
+    const localDateTime = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:00`; };
 
     async function loadTargets() {
         const name = document.getElementById('wellnessName');
@@ -15,6 +20,7 @@
             const response = await api.request('/user');
             const user = response.user;
             const profile = user.profile || {};
+            dailyWaterTargetMl = Number(profile.daily_water_target || 2000);
             if (name) name.textContent = user.name ? `${user.name}'s targets` : 'Your targets';
             document.getElementById('wellnessCalories').textContent = profile.daily_calorie_target || 'Not set';
             document.getElementById('wellnessWater').textContent = profile.daily_water_target || 'Not set';
@@ -23,23 +29,108 @@
         }
     }
 
+    function paintDashboardFastTimer() {
+        const elapsedNode = document.getElementById('dashboardFastingTime');
+        if (!elapsedNode) return;
+        if (!activeFastStartedAt) { elapsedNode.textContent = '00:00:00'; return; }
+        const elapsedSeconds = Math.max(0, Math.floor((Date.now() - activeFastStartedAt) / 1000));
+        const hours = Math.floor(elapsedSeconds / 3600);
+        const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+        const seconds = elapsedSeconds % 60;
+        elapsedNode.textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
+    }
+
+    async function loadDailyTrackers() {
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        const waterAmount = document.getElementById('dashboardWaterAmount');
+        try {
+            const data = await api.request(`/user/water-logs?from=${today}&to=${today}`);
+            const amount = Number(data.daily_totals?.[today] || 0);
+            const goal = Math.max(250, dailyWaterTargetMl);
+            const glasses = amount / 250;
+            if (waterAmount) waterAmount.textContent = amount >= 1000 ? `${(amount/1000).toFixed(1)} L` : `${amount} ml`;
+            document.getElementById('dashboardWaterGoal').textContent = `of ${goal.toLocaleString()} ml`;
+            document.getElementById('dashboardWaterGlasses').textContent = `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} glasses logged`;
+            document.getElementById('dashboardWaterBar').style.width = `${Math.min(100, amount / goal * 100)}%`;
+        } catch (error) {
+            if (waterAmount) waterAmount.textContent = 'Unavailable';
+            document.getElementById('dashboardWaterGlasses').textContent = 'Could not load today’s water total.';
+        }
+
+        try {
+            const from = new Date(now); from.setDate(from.getDate()-7);
+            const fromKey = `${from.getFullYear()}-${String(from.getMonth()+1).padStart(2,'0')}-${String(from.getDate()).padStart(2,'0')}`;
+            const [schedule, sessions] = await Promise.all([
+                api.request('/user/fasting/schedule'),
+                api.request(`/user/fasting/sessions?from=${fromKey}`)
+            ]);
+            const hours = Number(schedule.schedule?.fasting_hours || 16);
+            document.getElementById('dashboardFastingPlan').textContent = `${hours}:${24-hours} plan`;
+            const active = (sessions.sessions || []).find(session => session.status === 'active');
+            activeFastStartedAt = active ? Date.parse(active.started_at) : null;
+            document.getElementById('dashboardFastingState').textContent = active ? `Started ${new Date(active.started_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : 'No active fast';
+            paintDashboardFastTimer();
+        } catch (error) {
+            document.getElementById('dashboardFastingState').textContent = 'Could not load fasting status.';
+        }
+    }
+
     async function loadRecipes() {
         if (!recipesHost) return;
         try {
             const response = await api.request('/recipes?page=1');
+            recipeChoices = response.data || [];
+            const select = document.getElementById('foodRecipe');
+            if (select) select.innerHTML = '<option value="">Choose a published recipe</option>' + recipeChoices.map(r=>`<option value="${r.id}">${esc(localeValue(r,'title'))}</option>`).join('');
             recipesHost.innerHTML = (response.data || []).slice(0, 6).map(recipe => {
                 const siteBase = api.base.replace(/\/api\/?$/, '');
                 const url = recipe.image ? (/^https?:\/\//i.test(recipe.image) ? recipe.image : `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}`) : '';
                 const image = url ? `<img src="${esc(url)}" alt="${esc(localeValue(recipe, 'title'))}" class="card-img" loading="lazy">` : '';
                 const nutrition = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                     ? 'Nutrition unverified' : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal`;
-                return `<a class="recipe-card" href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${image ? '' : 'image-missing'}">${image}<div class="card-badges"><span class="card-badge">${esc(nutrition)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Sahtein')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p></div></a>`;
+                return `<a class="recipe-card" href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${image ? '' : 'image-missing'}">${image}<div class="card-badges"><span class="card-badge">${esc(nutrition)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Tabkha')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p></div></a>`;
             }).join('') || '<p class="recipe-empty">No published recipes are available yet.</p>';
         } catch (error) {
             recipesHost.innerHTML = `<p class="recipe-empty">Recipes could not be loaded from Laravel. <small>${esc(error.message)}</small></p>`;
         }
     }
 
-    loadTargets();
+    async function loadFoodLogs() {
+        const host=document.getElementById('foodLogList'); if(!host)return;
+        const date=new Date(); const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        try {
+            const {logs=[]}=await api.request(`/user/food-logs?date=${key}`);
+            const totals=logs.reduce((sum,row)=>({calories:sum.calories+Number(row.calories),protein:sum.protein+Number(row.protein),carbohydrates:sum.carbohydrates+Number(row.carbohydrates),fat:sum.fat+Number(row.fat)}),{calories:0,protein:0,carbohydrates:0,fat:0});
+            document.getElementById('foodLogTotals').textContent=`${Math.round(totals.calories)} kcal · ${Math.round(totals.protein)} g protein · ${Math.round(totals.carbohydrates)} g carbs · ${Math.round(totals.fat)} g fat`;
+            host.innerHTML=logs.map(log=>`<div class="flex-between" style="padding:14px 18px;border-bottom:1px solid var(--border-color)"><span>${esc(log.recipe?.title||log.notes||'Meal')} · ${esc(log.meal_type?.name||'Meal')} · ${esc(log.servings)} serving(s) · ${Math.round(log.calories)} kcal</span><div class="flex gap-2"><button class="btn btn-outline" data-edit-food="${log.id}">Edit servings</button><button class="btn btn-outline" data-delete-food="${log.id}">Remove</button></div></div>`).join('')||'<p style="padding:18px">No meals logged today yet.</p>';
+        } catch(error) { host.innerHTML=`<p style="padding:18px">${esc(error.message)}</p>`; }
+    }
+
+    foodForm?.addEventListener('submit', async event=>{
+        event.preventDefault(); const recipe=recipeChoices.find(r=>String(r.id)===document.getElementById('foodRecipe').value); if(!recipe)return;
+        const servings=Number(document.getElementById('foodServings').value), factor=servings;
+        try {
+            await api.request('/user/food-logs',{method:'POST',body:{recipe_id:recipe.id,meal_type_id:document.getElementById('foodMealType').value||null,consumed_at:localDateTime(),servings,calories:Number(recipe.calories_per_serving||0)*factor,protein:Number(recipe.protein_per_serving||0)*factor,carbohydrates:Number(recipe.carbs_per_serving||0)*factor,fat:Number(recipe.fat_per_serving||0)*factor}});
+            document.getElementById('foodLogMessage').textContent='Meal added to today’s log.'; await loadFoodLogs();
+        } catch(error) { document.getElementById('foodLogMessage').textContent=error.message; }
+    });
+    document.getElementById('foodLogList')?.addEventListener('click',async event=>{
+        const remove=event.target.closest('[data-delete-food]'),edit=event.target.closest('[data-edit-food]'); if(!remove&&!edit)return;
+        try {
+            const d=new Date(),dateKey=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            const {logs=[]}=await api.request('/user/food-logs?date='+dateKey);
+            const id=remove ? remove.dataset.deleteFood : edit.dataset.editFood;
+            const row=logs.find(item=>String(item.id)===id);
+            if(remove)await api.request(`/user/food-logs/${remove.dataset.deleteFood}`,{method:'DELETE'});
+            else if(row){const servings=Number(prompt('Servings',row.servings));if(!(servings>0))return;const multiplier=servings/Number(row.servings||1);await api.request(`/user/food-logs/${row.id}`,{method:'PATCH',body:{consumed_at:row.consumed_at,servings,calories:Number(row.calories)*multiplier,protein:Number(row.protein)*multiplier,carbohydrates:Number(row.carbohydrates)*multiplier,fat:Number(row.fat)*multiplier}});}
+            await loadFoodLogs();
+        } catch(error){document.getElementById('foodLogMessage').textContent=error.message;}
+    });
+    api.request('/lookups').then(data=>{const select=document.getElementById('foodMealType');if(select)select.innerHTML='<option value="">Choose meal type</option>'+(data.meal_types||[]).map(type=>`<option value="${type.id}">${esc(localeValue(type))}</option>`).join('');}).catch(()=>{});
+
+    loadTargets().then(loadDailyTrackers);
+    setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
+    loadFoodLogs();
 })();

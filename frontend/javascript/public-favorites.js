@@ -20,7 +20,7 @@
         const recipes = payload.data || [];
         grid.innerHTML = recipes.map(recipe => {
             const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy">` : '';
-            const category = localeValue(recipe.category) || 'Sahtein recipe';
+            const category = localeValue(recipe.category) || 'Tabkha recipe';
             const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                 ? 'Nutrition unverified'
                 : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
