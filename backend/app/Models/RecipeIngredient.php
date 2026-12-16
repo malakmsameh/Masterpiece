@@ -55,4 +55,9 @@ class RecipeIngredient extends Model
 	{
 		return $this->belongsTo(Ingredient::class);
 	}
+
+	public function translations()
+	{
+		return $this->hasMany(RecipeIngredientTranslation::class);
+	}
 }

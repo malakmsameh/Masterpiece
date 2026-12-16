@@ -49,6 +49,16 @@
             await loadPlans();
         } catch (error) { showMessage(error.message, true); }
     });
-    Promise.all([api.request('/recipes?per_page=100'), api.request('/lookups')]).then(([recipeData, lookups]) => { recipes=recipeData.data||[]; mealTypes=lookups.meal_types||[]; addRow(); }).catch(error => showMessage(error.message,true));
-    loadPlans();
+    async function refreshLocale() {
+        try {
+            const [recipeData, lookups] = await Promise.all([api.request('/recipes?per_page=100'), api.request('/lookups')]);
+            recipes=recipeData.data||[]; mealTypes=lookups.meal_types||[];
+            document.querySelectorAll('[data-recipe]').forEach(select=>{const selected=select.value;select.innerHTML='<option value="">Choose a recipe</option>'+recipes.map(r=>`<option value="${r.id}">${esc(recipeLabel(r))}</option>`).join('');select.value=selected;});
+            document.querySelectorAll('[data-type]').forEach(select=>{const selected=select.value;select.innerHTML='<option value="">Choose meal type</option>'+mealTypes.map(t=>`<option value="${t.id}">${esc(window.SahteinLang?.value(t)||t.name)}</option>`).join('');select.value=selected;});
+            if (!$('plannedMealRows').children.length) addRow();
+            await loadPlans();
+        } catch(error) { showMessage(error.message,true); }
+    }
+    refreshLocale();
+    window.addEventListener('tabkha:language-changed', refreshLocale);
 })();

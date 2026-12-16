@@ -133,4 +133,5 @@
     setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
     loadFoodLogs();
+    window.addEventListener('tabkha:language-changed', () => { loadRecipes(); loadFoodLogs(); });
 })();

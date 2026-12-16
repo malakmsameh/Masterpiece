@@ -48,7 +48,7 @@
 
     async function loadLookups() {
         try {
-            const response = await fetch(`${apiBase}/lookups`, { headers: { Accept: 'application/json' } });
+            const response = await fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } });
             if (!response.ok) return;
             const lookups = await response.json();
             [[category, lookups.categories, 'All cuisines'], [dietary, lookups.dietary_preferences, 'Any dietary preference'], [meal, lookups.meal_types, 'Any meal type']].forEach(([select, values, label]) => {
@@ -64,7 +64,7 @@
 
     async function loadRecipes() {
         grid.innerHTML = '<p class="recipe-loading">Loading published recipes…</p>';
-        const params = new URLSearchParams({ page: String(state.page) });
+        const params = new URLSearchParams({ page: String(state.page), locale: window.SahteinLang?.getLanguage?.() || 'ar' });
         if (search?.value.trim()) params.set('search', search.value.trim());
         if (category?.value) params.set('category_id', category.value);
         if (dietary?.value) params.set('dietary_preference_id', dietary.value);
@@ -89,5 +89,7 @@
     document.getElementById('clearRecipeFilters')?.addEventListener('click', () => { [category, dietary, meal, minCalories, maxCalories, search].forEach(input => { if (input) input.value = ''; }); state.page = 1; loadRecipes(); });
     document.getElementById('recipePagination')?.addEventListener('click', event => { const button = event.target.closest('[data-page]'); if (button && !button.disabled) { state.page = Number(button.dataset.page); loadRecipes(); window.scrollTo({ top: grid.offsetTop - 120, behavior: 'smooth' }); } });
 
-    loadLookups().finally(loadRecipes);
+    const reloadLocale = () => { state.page = 1; loadLookups().finally(loadRecipes); };
+    reloadLocale();
+    window.addEventListener('tabkha:language-changed', reloadLocale);
 })();

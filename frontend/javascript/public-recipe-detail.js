@@ -26,7 +26,7 @@
         const included = (recipe.ingredients || []).map((row, index) => ({
             checked: document.getElementById(`recipeIng${index}`)?.checked !== false,
             grams: Number(document.getElementById(`recipeGrams${index}`)?.value || row.quantity_grams || 0),
-            ingredient: row.ingredient || {},
+            ingredient: row,
         }));
 
         included.filter(item => item.checked).forEach(item => {
@@ -78,7 +78,7 @@
         const ingredients = document.getElementById('recipeIngredients');
         if (!ingredients) return;
         ingredients.innerHTML = (recipe.ingredients || []).map((row, index) => {
-            const item = row.ingredient || {};
+            const item = row;
             const amount = row.quantity_grams == null ? '' : row.quantity_grams;
             return `<div class="ingredient-item ingredient-calculator-item"><div class="ingredient-check"><input type="checkbox" id="recipeIng${index}" checked><label for="recipeIng${index}">${esc(localeValue(item) || 'Ingredient')} — ${display(row.quantity)} ${esc(row.unit || '')}</label></div><label class="ingredient-grams-label" for="recipeGrams${index}">${esc(tr('grams'))}<input type="number" min="0" step="0.1" inputmode="decimal" id="recipeGrams${index}" value="${esc(amount)}" placeholder="enter g"></label></div>`;
         }).join('') || '<p class="text-muted">No ingredient amounts recorded.</p>';
@@ -103,8 +103,8 @@
         const steps = String(recipe.instructions || '').split(/\r?\n+/).map(step => step.trim()).filter(Boolean);
         const unchecked = (recipe.ingredients || []).flatMap((row, index) => {
             if (document.getElementById(`recipeIng${index}`)?.checked !== false) return [];
-            const ingredient = row.ingredient || {};
-            return [ingredient.name, ingredient.name_ar].filter(value => value && String(value).trim().length > 1);
+            const ingredient = row;
+            return [ingredient.name].filter(value => value && String(value).trim().length > 1);
         });
         const removeMention = (step, name) => {
             const escaped = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -133,13 +133,16 @@
     function render(recipeData) {
         recipe = recipeData;
         document.title = `${recipe.title} | Tabkha`;
+        let descriptionMeta = document.querySelector('meta[name="description"]');
+        if (!descriptionMeta) { descriptionMeta = document.createElement('meta'); descriptionMeta.name = 'description'; document.head.append(descriptionMeta); }
+        descriptionMeta.content = recipe.description || recipe.title;
         const photo = recipe.image ? `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}` : '';
         const image = document.getElementById('recipeImage');
         if (image) { image.src = photo; image.alt = recipe.title; image.hidden = !photo; image.onerror = () => { image.hidden = true; image.closest('.recipe-hero-img')?.classList.add('image-missing'); }; image.closest('.recipe-hero-img')?.classList.toggle('image-missing', !photo); }
         const lang = window.SahteinLang;
         const category = document.getElementById('recipeCategory'); if (category) category.textContent = localeValue(recipe.category) || recipe.category?.name || 'Tabkha recipe';
         const title = document.getElementById('recipeTitle'); if (title) title.textContent = localeValue(recipe, 'title');
-        const titleAr = document.getElementById('recipeTitleAr'); if (titleAr) titleAr.textContent = lang?.isArabic() ? '' : (recipe.title_ar || '');
+        const titleAr = document.getElementById('recipeTitleAr'); if (titleAr) titleAr.textContent = '';
         const description = document.getElementById('recipeDescription'); if (description) description.textContent = localeValue(recipe, 'description');
         const tags = document.getElementById('recipeTags');
         if (tags) tags.innerHTML = [...(recipe.meal_types || []), ...(recipe.dietary_preferences || []), ...(recipe.tags || [])].map(item => `<span class="recipe-tag">${esc(lang?.value(item) || item.name)}</span>`).join('');
@@ -151,7 +154,6 @@
         const method = document.getElementById('recipeMethod');
         methodHost = method;
         if (method) {
-            recipe.instructions = lang?.isArabic() && recipe.instructions_ar ? recipe.instructions_ar : (recipe.instructions || recipe.instructions_ar || '');
             renderMethod();
         }
         const links = document.getElementById('recipeLinks');
@@ -162,7 +164,7 @@
     function populateIngredientChoices() {
         const select = document.getElementById('extraIngredient');
         if (!select) return;
-        fetch(`${apiBase}/lookups`, { headers: { Accept: 'application/json' } })
+        fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } })
             .then(response => response.ok ? response.json() : Promise.reject())
             .then(data => {
                 ingredientCatalog = data.ingredients || [];
@@ -235,8 +237,12 @@
         renderNutrition();
     });
 
-    fetch(`${apiBase}/recipes/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } })
-        .then(async response => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(response.status === 404 ? 'This recipe is not published yet or could not be found.' : payload.message || 'Could not load recipe.'); return payload.recipe; })
-        .then(render)
-        .catch(error => { host.innerHTML = `<p class="recipe-empty">${esc(error.message)} <a href="recipes.html">Browse published recipes</a></p>`; });
+    function loadRecipe() {
+        fetch(`${apiBase}/recipes/${encodeURIComponent(id)}?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } })
+            .then(async response => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(response.status === 404 ? 'This recipe is not available in the selected language.' : payload.message || 'Could not load recipe.'); return payload.recipe; })
+            .then(render)
+            .catch(error => { host.innerHTML = `<p class="recipe-empty">${esc(error.message)} <a href="recipes.html">Browse published recipes</a></p>`; });
+    }
+    loadRecipe();
+    window.addEventListener('tabkha:language-changed', loadRecipe);
 })();

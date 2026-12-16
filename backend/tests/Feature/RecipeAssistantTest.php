@@ -8,6 +8,7 @@ use App\Models\Ingredient;
 use App\Models\MealType;
 use App\Models\Recipe;
 use App\Models\RecipeIngredient;
+use App\Models\RecipeTranslation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -43,12 +44,7 @@ class RecipeAssistantTest extends TestCase
         config(['services.groq.api_key' => null]);
         $owner = User::factory()->create();
         $category = Category::create(['name'=>'Breakfast','name_ar'=>'فطور','description'=>'Breakfast','description_ar'=>'فطور']);
-        $makeRecipe = fn (string $title, int $calories) => Recipe::create([
-            'category_id'=>$category->id,'title'=>$title,'title_ar'=>$title,'description'=>'Recipe','description_ar'=>'وصفة',
-            'instructions'=>'Cook','instructions_ar'=>'اطبخ','preparation_time'=>10,'cooking_time'=>5,'servings'=>2,
-            'calories_per_serving'=>$calories,'protein_per_serving'=>10,'carbs_per_serving'=>20,'fat_per_serving'=>5,
-            'fiber_per_serving'=>3,'difficulty'=>'easy','source_type'=>'admin','status'=>'published',
-        ]);
+        $makeRecipe = fn (string $title, int $calories) => $this->makeAssistantRecipe($category, $title, $calories);
         $first=$makeRecipe('Recipe One',100); $middle=$makeRecipe('Recipe Two',200); $third=$makeRecipe('Recipe Three',350);
         $conversation=RecipeAssistantConversation::create(['user_id'=>$owner->id,'title'=>'Recipe comparison','recipe_context'=>[$first->id,$middle->id,$third->id]]);
 
@@ -77,17 +73,33 @@ class RecipeAssistantTest extends TestCase
         $misclassifiedByCategory->mealTypes()->attach($lunchType->id);
 
         $conversation = RecipeAssistantConversation::create(['user_id'=>$owner->id,'title'=>'Breakfast search']);
-        $response = $this->actingAs($owner,'sanctum')->postJson('/api/user/recipe-assistant/conversations/'.$conversation->id.'/messages', ['message'=>'I am allergic to eggs what can I have for breakfast under 200 calories']);
+        $response = $this->actingAs($owner,'sanctum')->postJson('/api/user/recipe-assistant/conversations/'.$conversation->id.'/messages', ['message'=>'I am allergic to eggs what can I have for breakfast under 200 calories', 'locale'=>'en']);
         $response->assertOk()->assertJsonPath('recipes.0.id',$oatRecipe->id)->assertJsonCount(1,'recipes')->assertJsonPath('excluded_allergens.0','egg');
     }
 
     private function makeAssistantRecipe(Category $category, string $title, ?float $calories): Recipe
     {
-        return Recipe::create([
+        $recipe = Recipe::create([
             'category_id'=>$category->id,'title'=>$title,'title_ar'=>$title,'description'=>'Recipe','description_ar'=>'وصفة',
             'instructions'=>'Cook','instructions_ar'=>'اطبخ','preparation_time'=>10,'cooking_time'=>5,'servings'=>2,
             'calories_per_serving'=>$calories,'protein_per_serving'=>10,'carbs_per_serving'=>20,'fat_per_serving'=>5,
             'fiber_per_serving'=>3,'difficulty'=>'easy','source_type'=>'admin','status'=>'published',
         ]);
+        foreach (['en' => $title, 'ar' => $title] as $locale => $localizedTitle) {
+            RecipeTranslation::create([
+                'recipe_id' => $recipe->id,
+                'locale' => $locale,
+                'title' => $localizedTitle,
+                'description' => $locale === 'ar' ? 'وصفة' : 'Recipe',
+                'instructions' => $locale === 'ar' ? 'اطبخ' : 'Cook',
+                'status' => 'approved',
+                'content_source' => 'manual',
+                'source_locale' => $locale,
+                'content_hash' => str_repeat('a', 64),
+                'source_content_hash' => str_repeat('a', 64),
+            ]);
+        }
+
+        return $recipe;
     }
 }

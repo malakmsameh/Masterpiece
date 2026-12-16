@@ -67,4 +67,5 @@
         return;
     }
     load();
+    window.addEventListener('tabkha:language-changed', load);
 })();

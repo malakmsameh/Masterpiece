@@ -6,6 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreRecipeRequest;
 use App\Http\Requests\Admin\UpdateRecipeRequest;
 use App\Models\Recipe;
+use App\Models\RecipeIngredient;
+use App\Models\RecipeIngredientTranslation;
+use App\Models\RecipeTranslation;
+use App\Services\RecipeTranslationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +32,7 @@ class RecipeController extends Controller
         ]);
 
         $query = Recipe::query()
-            ->with(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences'])
+            ->with(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences', 'translations:id,recipe_id,locale,status'])
             ->withCount('ingredients');
 
         if (! empty($filters['search'])) {
@@ -84,6 +88,7 @@ class RecipeController extends Controller
             $recipe->tags()->sync($tagIds);
             $recipe->mealTypes()->sync($mealTypeIds);
             $recipe->dietaryPreferences()->sync($dietaryPreferenceIds);
+            $this->createLegacyDraftTranslations($recipe, (int) $request->user()->id);
 
             return $recipe->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
         });
@@ -112,11 +117,15 @@ class RecipeController extends Controller
         unset($data['ingredients'], $data['tag_ids'], $data['meal_type_ids'], $data['dietary_preference_ids']);
 
         $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $recipe): Recipe {
+            $textFields = ['title', 'title_ar', 'description', 'description_ar', 'instructions', 'instructions_ar'];
+            $legacyContentChanged = false;
+            foreach ($textFields as $field) {
+                if (array_key_exists($field, $data) && $recipe->{$field} !== $data[$field]) $legacyContentChanged = true;
+            }
             $recipe->update($data);
 
             if ($ingredients !== null) {
-                $recipe->ingredients()->delete();
-                $recipe->ingredients()->createMany($ingredients);
+                $legacyContentChanged = $this->syncRecipeIngredients($recipe, $ingredients) || $legacyContentChanged;
             }
 
             if ($tagIds !== null) {
@@ -129,6 +138,23 @@ class RecipeController extends Controller
 
             if ($dietaryPreferenceIds !== null) {
                 $recipe->dietaryPreferences()->sync($dietaryPreferenceIds);
+            }
+
+            if ($legacyContentChanged) {
+                $changedTranslations = $recipe->translations()
+                    ->whereIn('status', ['approved', 'pending_review'])
+                    ->get();
+                foreach ($changedTranslations as $translation) {
+                    $translation->update([
+                        'status' => 'needs_review',
+                        'reviewed_by_admin_id' => null,
+                        'reviewed_at' => null,
+                        'approved_at' => null,
+                    ]);
+                    RecipeTranslation::query()->where('source_translation_id', $translation->id)
+                        ->whereIn('status', ['approved', 'pending_review'])
+                        ->update(['status' => 'needs_review', 'reviewed_by_admin_id' => null, 'reviewed_at' => null, 'approved_at' => null, 'updated_at' => now()]);
+                }
             }
 
             return $recipe->fresh()->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
@@ -145,5 +171,79 @@ class RecipeController extends Controller
         $recipe->delete();
 
         return response()->json(['message' => 'Recipe deleted successfully.']);
+    }
+
+    private function syncRecipeIngredients(Recipe $recipe, array $ingredients): bool
+    {
+        $existing = $recipe->ingredients()->get()->keyBy('ingredient_id');
+        $kept = [];
+        $changed = false;
+
+        foreach ($ingredients as $data) {
+            $ingredientId = (int) $data['ingredient_id'];
+            $kept[] = $ingredientId;
+            $line = $existing->get($ingredientId);
+            if (! $line) {
+                $recipe->ingredients()->create($data);
+                $changed = true;
+                continue;
+            }
+
+            $attributes = [];
+            foreach (['quantity', 'quantity_grams', 'unit', 'notes', 'notes_ar'] as $field) {
+                if (array_key_exists($field, $data)) $attributes[$field] = $data[$field];
+            }
+            if (! array_key_exists('quantity_grams', $data)
+                && ((float) $line->quantity !== (float) $data['quantity'] || (string) $line->unit !== (string) $data['unit'])) {
+                $attributes['quantity_grams'] = null;
+            }
+            foreach ($attributes as $field => $value) {
+                if ($line->{$field} != $value) $changed = true;
+            }
+            if ($attributes !== []) $line->fill($attributes)->save();
+        }
+
+        $removed = $existing->keys()->map(fn ($id) => (int) $id)->diff($kept);
+        if ($removed->isNotEmpty()) {
+            $recipe->ingredients()->whereIn('ingredient_id', $removed)->delete();
+            $changed = true;
+        }
+
+        return $changed;
+    }
+
+    private function createLegacyDraftTranslations(Recipe $recipe, int $adminId): void
+    {
+        $service = app(RecipeTranslationService::class);
+        foreach ([
+            'en' => ['title' => 'title', 'description' => 'description', 'instructions' => 'instructions'],
+            'ar' => ['title' => 'title_ar', 'description' => 'description_ar', 'instructions' => 'instructions_ar'],
+        ] as $locale => $fields) {
+            $translation = $recipe->translations()->create([
+                'locale' => $locale,
+                'title' => $recipe->{$fields['title']},
+                'description' => $recipe->{$fields['description']},
+                'instructions' => $recipe->{$fields['instructions']},
+                'nutrition_note' => $locale === 'en' ? $recipe->nutrition_note : null,
+                'status' => 'draft',
+                'content_source' => 'manual',
+                'source_locale' => $locale,
+                'created_by_admin_id' => $adminId,
+            ]);
+
+            foreach ($recipe->ingredients()->get() as $line) {
+                RecipeIngredientTranslation::query()->create([
+                    'recipe_translation_id' => $translation->id,
+                    'recipe_ingredient_id' => $line->id,
+                    'unit_label' => $locale === 'en' ? $line->unit : null,
+                ]);
+            }
+
+            $translation->load('recipe.ingredients.ingredient', 'ingredientUnits');
+            $translation->content_hash = $service->contentHash($translation);
+            $translation->source_content_hash = $translation->content_hash;
+            $translation->source_content_snapshot = $service->sourceSnapshot($translation);
+            $translation->save();
+        }
     }
 }

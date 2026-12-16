@@ -72,6 +72,16 @@ class Recipe extends Model
 	{
 		return $this->hasMany(RecipeIngredient::class);
 	}
+
+	public function translations()
+	{
+		return $this->hasMany(RecipeTranslation::class);
+	}
+
+	public function approvedTranslation(string $locale): ?RecipeTranslation
+	{
+		return $this->translations()->where('locale', $locale)->where('status', 'approved')->first();
+	}
 	public function ratings()
 	{
 		return $this->hasMany(RecipeRating::class);

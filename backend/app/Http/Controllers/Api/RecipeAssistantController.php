@@ -8,13 +8,16 @@ use App\Models\MealType;
 use App\Models\Recipe;
 use App\Models\RecipeAssistantConversation;
 use App\Services\GroqChatService;
+use App\Services\RecipeTranslationService;
+use App\Support\RecipeLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RecipeAssistantController extends Controller
 {
-    public function search(Request $request, GroqChatService $groq): JsonResponse
+    public function search(Request $request, GroqChatService $groq, RecipeTranslationService $presenter): JsonResponse
     {
+        $locale = RecipeLocale::fromRequest($request);
         $data = $request->validate(['message' => ['required', 'string', 'max:1000']]);
         $message = $this->normalize($data['message']);
         $ingredients = Ingredient::query()->orderBy('name')->get(['id', 'name', 'name_ar', 'default_unit']);
@@ -95,12 +98,12 @@ class RecipeAssistantController extends Controller
         $ingredientIds = $matched->reject(fn (Ingredient $ingredient) => in_array($ingredient->id, $allergyIds, true))->pluck('id')->all();
 
         $query = Recipe::query()->where('status', 'published')
-            ->with(['category', 'ingredients.ingredient', 'mealTypes', 'dietaryPreferences', 'tags']);
+            ->whereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved'))
+            ->with(['translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->with('ingredientUnits'), 'category', 'ingredients.ingredient', 'mealTypes', 'dietaryPreferences', 'tags']);
         if ($ingredientIds !== [] || $terms !== [] || $requestedMealTypes->isNotEmpty() || $calorieMax !== null || $calorieMin !== null || $proteinMin !== null) {
-            $titleOrMealSearch = function ($searchQuery) use ($terms): void {
+            $titleOrMealSearch = function ($searchQuery) use ($terms, $locale): void {
                 foreach ($terms as $term) {
-                    $searchQuery->orWhere('title', 'like', '%'.$term.'%')
-                        ->orWhere('title_ar', 'like', '%'.$term.'%');
+                    $searchQuery->orWhereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->where('title', 'like', '%'.$term.'%'));
                 }
                 if ($terms !== []) {
                     $searchQuery->orWhereHas('mealTypes', function ($mealQuery) use ($terms): void {
@@ -142,10 +145,11 @@ class RecipeAssistantController extends Controller
         } else {
             return response()->json([
                 'recipes' => [],
+                'locale' => $locale,
                 'matched_ingredients' => [],
                 'excluded_allergens' => [],
                 'search_phrase' => '',
-                ...$this->assistantReply($groq, $data['message'], [], [], $request->attributes->get('chat_history', [])),
+                ...$this->assistantReply($groq, $data['message'], [], [], $request->attributes->get('chat_history', []), $locale),
             ]);
         }
 
@@ -160,32 +164,33 @@ class RecipeAssistantController extends Controller
         $recipes = $query->orderByDesc('id')->limit(12)->get();
 
         $response = [
-            'recipes' => $recipes,
+            'recipes' => $recipes->map(fn (Recipe $recipe) => $recipe->translations->first() ? $presenter->publicPayload($recipe, $recipe->translations->first()) : null)->filter()->values(),
+            'locale' => $locale,
             'matched_ingredients' => $matched->reject(fn (Ingredient $ingredient) => in_array($ingredient->id, $allergyIds, true))->map(fn (Ingredient $ingredient) => [
                 'id' => $ingredient->id,
-                'name' => $ingredient->name,
-                'name_ar' => $ingredient->name_ar,
+                'name' => $locale === 'ar' ? $ingredient->name_ar : $ingredient->name,
                 'default_unit' => $ingredient->default_unit,
             ])->values(),
-            'excluded_allergens' => $allergyIngredients->map(fn (Ingredient $ingredient) => $ingredient->name)->values(),
+            'excluded_allergens' => $allergyIngredients->map(fn (Ingredient $ingredient) => $locale === 'ar' ? $ingredient->name_ar : $ingredient->name)->values(),
             'search_phrase' => $phrase,
         ];
         return response()->json([...$response, ...$this->assistantReply(
             $groq,
             $data['message'],
-            $recipes->map(fn (Recipe $recipe) => $this->recipeContext($recipe))->values()->all(),
+            $recipes->map(fn (Recipe $recipe) => $recipe->translations->first() ? $presenter->publicPayload($recipe, $recipe->translations->first()) : [])->values()->all(),
             $response['excluded_allergens']->all(),
             $request->attributes->get('chat_history', []),
+            $locale,
         )]);
     }
 
-    private function assistantReply(GroqChatService $groq, string $message, array $recipes, array $allergens, array $history = []): array
+    private function assistantReply(GroqChatService $groq, string $message, array $recipes, array $allergens, array $history = [], string $locale = 'en'): array
     {
-        $reply = $groq->reply($message, $recipes, $history, $allergens);
+        $reply = $groq->reply($message, $recipes, $history, $allergens, $locale);
         if ($reply !== null) return ['assistant_message' => $reply, 'ai_available' => true, 'ai_provider' => 'groq'];
 
         $count = count($recipes);
-        $arabic = preg_match('/\p{Arabic}/u', $message) === 1;
+        $arabic = $locale === 'ar';
         if ($count === 0) {
             $reply = $arabic ? 'لم أجد وصفة منشورة تطابق بحثك في قاعدة البيانات. جرّب اسم وصفة أو وجبة أو مكوّناً.' : 'I couldn’t find a published recipe matching that search. Try a recipe name, meal, or ingredient from the database.';
         } else {
@@ -222,8 +227,9 @@ class RecipeAssistantController extends Controller
         return response()->json(['message' => 'Conversation deleted.']);
     }
 
-    public function sendMessage(Request $request, RecipeAssistantConversation $conversation, GroqChatService $groq): JsonResponse
+    public function sendMessage(Request $request, RecipeAssistantConversation $conversation, GroqChatService $groq, RecipeTranslationService $presenter): JsonResponse
     {
+        $locale = RecipeLocale::fromRequest($request);
         abort_unless($conversation->user_id === $request->user()->id, 404);
         $data = $request->validate(['message' => ['required', 'string', 'max:1000']]);
         $history = $conversation->messages()->orderByDesc('id')->limit(8)->get()->reverse()->map(fn ($row) => ['role' => $row->role, 'content' => $row->content])->values()->all();
@@ -241,8 +247,9 @@ class RecipeAssistantController extends Controller
             }
             if (count($ids) < 2) {
                 $normalizedMessage = $this->normalize($data['message']);
-                Recipe::query()->where('status','published')->get(['id','title','title_ar'])->each(function (Recipe $recipe) use (&$ids, $normalizedMessage): void {
-                    foreach ([$recipe->title, $recipe->title_ar] as $title) {
+                Recipe::query()->where('status','published')->whereHas('translations',fn($q)=>$q->where('locale',$locale)->where('status','approved'))->with(['translations'=>fn($q)=>$q->where('locale',$locale)->where('status','approved')])->get(['id'])->each(function (Recipe $recipe) use (&$ids, $normalizedMessage): void {
+                    foreach ($recipe->translations as $translation) {
+                        $title = $translation->title;
                         $normalizedTitle = $this->normalize((string)$title);
                         if ($normalizedTitle !== '' && str_contains($normalizedMessage, $normalizedTitle)) { $ids[] = (int)$recipe->id; break; }
                     }
@@ -250,7 +257,7 @@ class RecipeAssistantController extends Controller
             }
             $ids = array_values(array_unique($ids));
             if (count($ids) === 2) {
-                $pair = Recipe::query()->where('status','published')->whereIn('id',$ids)->with(['category','ingredients.ingredient','mealTypes','dietaryPreferences','tags'])->get()->sortBy(fn($recipe)=>array_search($recipe->id,$ids))->values();
+                $pair = Recipe::query()->where('status','published')->whereIn('id',$ids)->whereHas('translations',fn($q)=>$q->where('locale',$locale)->where('status','approved'))->with(['translations'=>fn($q)=>$q->where('locale',$locale)->where('status','approved')->with('ingredientUnits'),'category','ingredients.ingredient','mealTypes','dietaryPreferences','tags'])->get()->sortBy(fn($recipe)=>array_search($recipe->id,$ids))->values();
                 if ($pair->count() === 2) {
                     $left = $pair[0]; $right = $pair[1];
                     $fields = ['calories_per_serving'=>'kcal per serving','protein_per_serving'=>'g protein per serving','carbs_per_serving'=>'g carbohydrates per serving','fat_per_serving'=>'g fat per serving','fiber_per_serving'=>'g fiber per serving','preparation_time'=>'min preparation','cooking_time'=>'min cooking','servings'=>'servings'];
@@ -260,19 +267,22 @@ class RecipeAssistantController extends Controller
                         $comparison[]=['field'=>$field,'label'=>str_replace('_',' ',ucfirst($field)),'first'=>$a,'second'=>$b,'difference'=>is_numeric($a)&&is_numeric($b)?round(abs((float)$a-(float)$b),2):null,'unit'=>$unit];
                     }
                     $comparison[]=['field'=>'difficulty','label'=>'Difficulty','first'=>$left->difficulty,'second'=>$right->difficulty,'difference'=>'—','unit'=>null];
-                    $comparison[]=['field'=>'category','label'=>'Category','first'=>$left->category?->name,'second'=>$right->category?->name,'difference'=>'—','unit'=>null];
-                    $comparison[]=['field'=>'ingredients','label'=>'Ingredients','first'=>$left->ingredients->map(fn($row)=>$row->ingredient?->name)->filter()->implode(', '),'second'=>$right->ingredients->map(fn($row)=>$row->ingredient?->name)->filter()->implode(', '),'difference'=>'—','unit'=>null];
-                    $recipeData = $pair->map(fn($recipe)=>$this->recipeContext($recipe))->all();
+                    $localized = $pair->map(fn($recipe)=>$presenter->publicPayload($recipe,$recipe->translations->first()))->values();
+                    $comparison[]=['field'=>'category','label'=>'Category','first'=>$localized[0]['category']['name']??null,'second'=>$localized[1]['category']['name']??null,'difference'=>'—','unit'=>null];
+                    $comparison[]=['field'=>'ingredients','label'=>'Ingredients','first'=>collect($localized[0]['ingredients'])->pluck('name')->filter()->implode(', '),'second'=>collect($localized[1]['ingredients'])->pluck('name')->filter()->implode(', '),'difference'=>'—','unit'=>null];
+                    $recipeData = $localized->all();
                     $recipeData[] = ['verified_comparison_values' => $comparison];
-                    $reply = $groq->reply($data['message'], $recipeData, $history);
-                    $assistant = $reply ?? 'Here is the comparison using the values available in the recipe database. Missing values are shown as unavailable.';
+                    $reply = $groq->reply($data['message'], $recipeData, $history, [], $locale);
+                    $assistant = $reply ?? ($locale === 'ar' ? 'إليك المقارنة وفق القيم المتاحة في قاعدة البيانات. القيم غير الموجودة موضحة بأنها غير متاحة.' : 'Here is the comparison using the values available in the recipe database. Missing values are shown as unavailable.');
                     $conversation->messages()->create(['role'=>'assistant','content'=>$assistant,'recipe_ids'=>$ids,'metadata'=>['comparison'=>$comparison]]);
                     $conversation->forceFill(['recipe_context'=>$ids])->save();
-                    return response()->json(['assistant_message'=>$assistant,'recipes'=>$pair,'comparison'=>$comparison,'ai_available'=>$reply!==null,'ai_provider'=>'groq','matched_ingredients'=>[],'excluded_allergens'=>[]]);
+                    return response()->json(['assistant_message'=>$assistant,'recipes'=>$localized,'comparison'=>$comparison,'locale'=>$locale,'ai_available'=>$reply!==null,'ai_provider'=>'groq','matched_ingredients'=>[],'excluded_allergens'=>[]]);
                 }
             }
             if (count($ids) !== 2) {
-                $reply = count($contextIds)>2 ? 'Which two recipes should I compare? You can say “compare the first and third”.' : 'Please name two published recipes or search for recipes first, then tell me which two to compare.';
+                $reply = $locale === 'ar'
+                    ? (count($contextIds)>2 ? 'أي وصفتين تريد مقارنتهما؟ يمكنك قول «قارن الأولى والثالثة».' : 'اذكر وصفتين منشورتين أو ابحث عن وصفات أولاً، ثم حدد الوصفتين للمقارنة.')
+                    : (count($contextIds)>2 ? 'Which two recipes should I compare? You can say “compare the first and third”.' : 'Please name two published recipes or search for recipes first, then tell me which two to compare.');
                 $conversation->messages()->create(['role'=>'assistant','content'=>$reply,'recipe_ids'=>[],'metadata'=>['needs_clarification'=>true]]);
                 return response()->json(['assistant_message'=>$reply,'recipes'=>[],'matched_ingredients'=>[],'excluded_allergens'=>[],'ai_available'=>false]);
             }
@@ -284,15 +294,17 @@ class RecipeAssistantController extends Controller
         foreach ($referenceWords[1] as $word) { $index=$ordinalsForFollowup[strtolower($word)]??0; if($index>0&&isset($contextIds[$index-1]))$referenceIds[]=(int)$contextIds[$index-1]; }
         if ($referenceIds === [] && count($contextIds) === 1 && preg_match('/\b(that|it|its|this)\b/i', $data['message'])) $referenceIds = [(int)$contextIds[0]];
         if (count($referenceIds) === 1) {
-            $followupRecipes = Recipe::query()->where('status','published')->whereKey($referenceIds[0])->with(['category','ingredients.ingredient','mealTypes','dietaryPreferences','tags'])->get();
-            $context = $followupRecipes->map(fn($recipe)=>$this->recipeContext($recipe))->all();
-            $reply = $groq->reply($data['message'], $context, $history);
-            $assistant = $reply ?? 'I found the referenced recipe in the database, but Groq is unavailable right now. Please try again shortly.';
+            $followupRecipes = Recipe::query()->where('status','published')->whereKey($referenceIds[0])->whereHas('translations',fn($q)=>$q->where('locale',$locale)->where('status','approved'))->with(['translations'=>fn($q)=>$q->where('locale',$locale)->where('status','approved')->with('ingredientUnits'),'category','ingredients.ingredient','mealTypes','dietaryPreferences','tags'])->get();
+            $localizedFollowups = $followupRecipes->map(fn($recipe)=>$presenter->publicPayload($recipe,$recipe->translations->first()))->values();
+            $context = $localizedFollowups->all();
+            $reply = $groq->reply($data['message'], $context, $history, [], $locale);
+            $assistant = $reply ?? ($locale === 'ar' ? 'وجدت الوصفة المشار إليها في قاعدة البيانات، لكن خدمة Groq غير متاحة حالياً. يرجى المحاولة لاحقاً.' : 'I found the referenced recipe in the database, but Groq is unavailable right now. Please try again shortly.');
             $conversation->messages()->create(['role'=>'assistant','content'=>$assistant,'recipe_ids'=>$referenceIds,'metadata'=>['ai_available'=>$reply!==null]]);
-            return response()->json(['assistant_message'=>$assistant,'recipes'=>$followupRecipes,'matched_ingredients'=>[],'excluded_allergens'=>[],'ai_available'=>$reply!==null,'ai_provider'=>'groq']);
+            return response()->json(['assistant_message'=>$assistant,'recipes'=>$localizedFollowups,'locale'=>$locale,'matched_ingredients'=>[],'excluded_allergens'=>[],'ai_available'=>$reply!==null,'ai_provider'=>'groq']);
         }
         $request->attributes->set('chat_history', $history);
-        $result = $this->search($request, $groq)->getData(true);
+        $request->merge(['locale' => $locale]);
+        $result = $this->search($request, $groq, $presenter)->getData(true);
         $ids = collect($result['recipes'] ?? [])->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
         $conversation->messages()->create(['role' => 'assistant', 'content' => $result['assistant_message'] ?? 'I could not complete that request.', 'recipe_ids' => $ids, 'metadata' => ['ai_available' => $result['ai_available'] ?? false, 'excluded_allergens' => $result['excluded_allergens'] ?? []]]);
         $context = $conversation->recipe_context ?? [];
