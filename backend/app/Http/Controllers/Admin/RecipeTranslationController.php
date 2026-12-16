@@ -8,6 +8,7 @@ use App\Models\RecipeIngredient;
 use App\Models\RecipeIngredientTranslation;
 use App\Models\RecipeTranslation;
 use App\Services\RecipeTranslationService;
+use App\Services\AiCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,56 @@ use Illuminate\Validation\ValidationException;
 
 class RecipeTranslationController extends Controller
 {
+    public function generate(Request $request, Recipe $recipe, string $locale, AiCompletionService $ai): JsonResponse
+    {
+        $this->assertLocale($locale);
+        $data = $request->validate(['source_locale' => ['required', 'string', 'in:ar,en']]);
+        $sourceLocale = $data['source_locale'];
+        abort_if($sourceLocale === $locale, 422, 'Choose the other language as the source.');
+        $source = $recipe->translations()->where('locale', $sourceLocale)->firstOrFail();
+        $nameField = $sourceLocale === 'ar' ? 'name_ar' : 'name';
+        $noteField = $sourceLocale === 'ar' ? 'notes_ar' : 'notes';
+        $sourceUnits = $source->ingredientUnits()->get()->keyBy('recipe_ingredient_id');
+        $lines = $recipe->ingredients()->with('ingredient')->orderBy('id')->get()->map(fn ($line) => [
+            'recipe_ingredient_id' => (int) $line->id,
+            'ingredient_name' => $line->ingredient?->{$nameField},
+            'quantity' => $line->quantity,
+            'quantity_grams' => $line->quantity_grams,
+            'source_unit' => $line->unit,
+            'source_unit_label' => $sourceUnits->get($line->id)?->unit_label,
+            'source_note' => $line->{$noteField},
+        ])->values()->all();
+        $proposal = $ai->json('recipe_translator', [
+            'source_locale' => $sourceLocale,
+            'target_locale' => $locale,
+            'source_recipe' => [
+                'title' => $source->title,
+                'description' => $source->description,
+                'instructions' => $source->instructions,
+                'nutrition_note' => $source->nutrition_note,
+                'preparation_time' => $recipe->preparation_time,
+                'cooking_time' => $recipe->cooking_time,
+                'servings' => $recipe->servings,
+                'ingredient_lines' => $lines,
+            ],
+            'required_json_schema' => [
+                'title' => 'string', 'description' => 'string', 'instructions' => 'string', 'nutrition_note' => 'string',
+                'ingredient_units' => [['recipe_ingredient_id' => 'integer copied exactly', 'unit_label' => 'string', 'notes' => 'string']],
+            ],
+        ], $locale);
+
+        if (! is_array($proposal) || ! $this->validTranslationProposal($proposal, $lines)) {
+            return response()->json(['message' => 'The translator returned an incomplete or malformed result. No translation was saved; try generating again.'], 502);
+        }
+        $sourceFreeText = $source->title.' '.$source->description.' '.$source->instructions.' '.$source->nutrition_note.' '.collect($lines)->pluck('source_note')->implode(' ').' '.collect($lines)->pluck('source_unit_label')->implode(' ');
+        $targetFreeText = $proposal['title'].' '.$proposal['description'].' '.$proposal['instructions'].' '.$proposal['nutrition_note'].' '.collect($proposal['ingredient_units'])->pluck('notes')->implode(' ').' '.collect($proposal['ingredient_units'])->pluck('unit_label')->implode(' ');
+        if (! $this->sameNumericTokens($sourceFreeText, $targetFreeText)) {
+            return response()->json(['message' => 'The generated translation changed numeric details. Nothing was saved; regenerate or translate it manually.'], 422);
+        }
+
+        return response()->json(['source_locale' => $sourceLocale, 'target_locale' => $locale, 'proposal' => $proposal, 'saved' => false, 'message' => 'Review and edit this translation, then save it as a draft. It is not approved or public.']);
+    }
+
     public function index(Recipe $recipe): JsonResponse
     {
         $translations = $recipe->translations()->with(['reviewer:id,name', 'createdByAdmin:id,name', 'ingredientUnits'])->get();
@@ -283,5 +334,36 @@ class RecipeTranslationController extends Controller
     private function assertLocale(string $locale): void
     {
         abort_unless(in_array($locale, RecipeTranslation::LOCALES, true), 404);
+    }
+
+    private function validTranslationProposal(array $proposal, array $sourceLines): bool
+    {
+        foreach (['title', 'description', 'instructions', 'nutrition_note'] as $field) {
+            if (! is_string($proposal[$field] ?? null) || mb_strlen($proposal[$field]) > ($field === 'instructions' ? 30000 : 15000)) return false;
+        }
+        if (trim($proposal['title']) === '' || trim($proposal['instructions']) === '' || ! is_array($proposal['ingredient_units'] ?? null)) return false;
+        if (count($proposal['ingredient_units']) !== count($sourceLines)) return false;
+        foreach ($sourceLines as $index => $line) {
+            $candidate = $proposal['ingredient_units'][$index] ?? null;
+            if (! is_array($candidate)
+                || (int) ($candidate['recipe_ingredient_id'] ?? 0) !== $line['recipe_ingredient_id']
+                || ! is_string($candidate['unit_label'] ?? null) || trim($candidate['unit_label']) === ''
+                || ! is_string($candidate['notes'] ?? null) || mb_strlen($candidate['notes']) > 5000) return false;
+        }
+
+        return true;
+    }
+
+    private function sameNumericTokens(string $source, string $target): bool
+    {
+        $normalize = static function (string $text): array {
+            $text = strtr($text, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9','٫'=>'.']);
+            preg_match_all('/\d+(?:[.,]\d+)?/u', $text, $matches);
+            $values = array_map(static fn ($value) => str_replace(',', '.', $value), $matches[0]);
+            sort($values);
+            return $values;
+        };
+
+        return $normalize($source) === $normalize($target);
     }
 }

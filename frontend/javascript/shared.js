@@ -41,7 +41,8 @@
             }
             let response;
             try {
-                response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers }));
+                const includeGuestCookie = /^\/ai-recipes(?:\/|\?|$)/.test(path);
+                response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers, credentials: includeGuestCookie ? 'include' : (config.credentials || 'same-origin') }));
             } catch (error) {
                 if (error instanceof TypeError) {
                     throw new Error(`Cannot reach the Tabkha API at ${this.base}. Make sure Laravel is running and this page's local origin is allowed by the backend CORS settings.`);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,8 +32,9 @@
         .tax-help { color:#716b62; font-size:.88rem; }
         @media(max-width:720px) { .tax-layout { display:flex; } .tax-main { padding:24px 20px; } .tax-grid { grid-template-columns:1fr; } .tax-grid .wide { grid-column:auto; } .tax-card { padding:18px; border-radius:16px; } .tax-actions { position:sticky; bottom:0; flex-direction:column-reverse; margin:18px -18px -18px; padding:14px 18px 18px; } .tax-actions .btn { width:100%; } }
     </style>
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261216-2">
 </head>
-<body class="admin-api-pending">
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout tax-layout">
         <aside class="sidebar">
             <div class="sidebar-logo"><a href="../index.html">tabkha<span>.</span> <span class="admin-badge">Admin</span></a></div>
@@ -50,7 +51,7 @@
             </nav>
             <div class="sidebar-footer"><button type="button" class="sidebar-exit" data-action="exit-admin"><i class="fa-solid fa-right-from-bracket"></i> Exit Admin</button></div>
         </aside>
-        <main class="main-content tax-main">
+        <main id="main-content" class="main-content tax-main">
             <div class="admin-header">
                 <div><span class="section-label">Admin workspace</span><h1>Tags &amp; allergies</h1><p class="text-muted">Manage recipe labels separately from user allergy records.</p></div>
                 <button class="btn btn-primary" id="taxAdd"><i class="fa-solid fa-plus"></i> Add entry</button>

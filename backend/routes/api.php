@@ -24,6 +24,10 @@ use App\Http\Controllers\Api\FastingController;
 use App\Http\Controllers\Api\UserDislikedIngredientController;
 use App\Http\Controllers\Api\UserPreferenceController;
 use App\Http\Controllers\Api\RecipeAssistantController;
+use App\Http\Controllers\Api\AiRecipeGeneratorController;
+use App\Http\Controllers\Admin\AiPromptController;
+use App\Http\Controllers\Admin\AiUsageController;
+use App\Http\Middleware\AiGeneratorGuestIdentity;
 use Illuminate\Support\Facades\Lang;
 
 Route::get('/translations/{locale}', function (string $locale) {
@@ -43,6 +47,11 @@ Route::get('/recipes/{recipe}', [PublicRecipeController::class, 'show']);
 Route::post('/register', [UserAuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1');
 
+Route::middleware(AiGeneratorGuestIdentity::class)->group(function () {
+    Route::get('/ai-recipes/quota', [AiRecipeGeneratorController::class, 'quota'])->middleware('throttle:60,1');
+    Route::post('/ai-recipes/generate', [AiRecipeGeneratorController::class, 'generate'])->middleware('throttle:30,1');
+});
+
 Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::get('/user', [UserAuthController::class, 'me']);
     Route::get('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'conversations']);
@@ -51,6 +60,7 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::delete('/user/recipe-assistant/conversations/{conversation}', [RecipeAssistantController::class, 'deleteConversation']);
     Route::post('/user/recipe-assistant/conversations/{conversation}/messages', [RecipeAssistantController::class, 'sendMessage'])->middleware('throttle:20,1');
     Route::post('/recipe-assistant/search', [RecipeAssistantController::class, 'search'])->middleware('throttle:20,1');
+    Route::post('/user/ai-recipes/generate', [AiRecipeGeneratorController::class, 'generate'])->middleware(['throttle:10,1', AiGeneratorGuestIdentity::class]);
     Route::patch('/user', [UserAuthController::class, 'update']);
     Route::put('/user/password', [UserAuthController::class, 'updatePassword']);
     Route::post('/logout', [UserAuthController::class, 'logout']);
@@ -92,7 +102,14 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token', 'admin.activi
 	Route::apiResource('ingredients', IngredientController::class);
 	Route::apiResource('recipes', AdminRecipeController::class);
 	Route::get('lookups', [ReferenceDataController::class, 'adminIndex']);
+	Route::get('ai-prompts', [AiPromptController::class, 'index']);
+	Route::get('ai-usage', [AiUsageController::class, 'index']);
+	Route::get('ai-prompts/{feature}/history', [AiPromptController::class, 'history']);
+	Route::put('ai-prompts/{feature}', [AiPromptController::class, 'update']);
+	Route::post('ai-prompts/{feature}/restore-default', [AiPromptController::class, 'restoreDefault']);
+	Route::post('ai-prompts/{feature}/restore-version', [AiPromptController::class, 'restoreVersion']);
 	Route::get('recipes/{recipe}/translations', [RecipeTranslationController::class, 'index']);
+	Route::post('recipes/{recipe}/translations/{locale}/generate', [RecipeTranslationController::class, 'generate'])->middleware('throttle:10,1');
 	Route::put('recipes/{recipe}/translations/{locale}', [RecipeTranslationController::class, 'update']);
 	Route::post('recipes/{recipe}/translations/{locale}/submit', [RecipeTranslationController::class, 'submit']);
 	Route::post('recipes/{recipe}/translations/{locale}/approve', [RecipeTranslationController::class, 'approve']);

@@ -11,7 +11,9 @@ class LocalizationTest extends TestCase
         $this->getJson('/api/translations/ar')
             ->assertOk()
             ->assertJsonPath('locale', 'ar')
-            ->assertJsonPath('translations.Home', 'الرئيسية');
+            ->assertJsonPath('translations.Home', 'الرئيسية')
+            ->assertJsonPath('translations.Tabkha recipe helper', 'مساعد وصفات طبخة')
+            ->assertJsonFragment(['No published recipes yet.' => 'لا توجد وصفات منشورة حتى الآن.']);
     }
 
     public function test_english_dictionary_returns_the_source_interface_strings(): void

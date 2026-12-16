@@ -44,18 +44,19 @@
         const now = new Date();
         const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
         const waterAmount = document.getElementById('dashboardWaterAmount');
+        const isArabic = window.SahteinLang?.isArabic?.() || false;
         try {
             const data = await api.request(`/user/water-logs?from=${today}&to=${today}`);
             const amount = Number(data.daily_totals?.[today] || 0);
             const goal = Math.max(250, dailyWaterTargetMl);
             const glasses = amount / 250;
-            if (waterAmount) waterAmount.textContent = amount >= 1000 ? `${(amount/1000).toFixed(1)} L` : `${amount} ml`;
-            document.getElementById('dashboardWaterGoal').textContent = `of ${goal.toLocaleString()} ml`;
-            document.getElementById('dashboardWaterGlasses').textContent = `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} glasses logged`;
+            if (waterAmount) waterAmount.textContent = isArabic ? (amount >= 1000 ? `${(amount/1000).toFixed(1)} لتر` : `${amount} مل`) : (amount >= 1000 ? `${(amount/1000).toFixed(1)} L` : `${amount} ml`);
+            document.getElementById('dashboardWaterGoal').textContent = isArabic ? `الهدف: ${goal.toLocaleString()} مل` : `of ${goal.toLocaleString()} ml`;
+            document.getElementById('dashboardWaterGlasses').textContent = isArabic ? `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} كوب مسجل` : `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} glasses logged`;
             document.getElementById('dashboardWaterBar').style.width = `${Math.min(100, amount / goal * 100)}%`;
         } catch (error) {
-            if (waterAmount) waterAmount.textContent = 'Unavailable';
-            document.getElementById('dashboardWaterGlasses').textContent = 'Could not load today’s water total.';
+            if (waterAmount) waterAmount.textContent = isArabic ? 'غير متاح' : 'Unavailable';
+            document.getElementById('dashboardWaterGlasses').textContent = isArabic ? 'تعذر تحميل كمية الماء المسجلة اليوم.' : 'Could not load today’s water total.';
         }
 
         try {
@@ -66,13 +67,14 @@
                 api.request(`/user/fasting/sessions?from=${fromKey}`)
             ]);
             const hours = Number(schedule.schedule?.fasting_hours || 16);
-            document.getElementById('dashboardFastingPlan').textContent = `${hours}:${24-hours} plan`;
+            document.getElementById('dashboardFastingPlan').textContent = isArabic ? `خطة صيام ${hours}:${24-hours}` : `${hours}:${24-hours} plan`;
             const active = (sessions.sessions || []).find(session => session.status === 'active');
             activeFastStartedAt = active ? Date.parse(active.started_at) : null;
-            document.getElementById('dashboardFastingState').textContent = active ? `Started ${new Date(active.started_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}` : 'No active fast';
+            const startTime = active ? new Date(active.started_at).toLocaleTimeString(isArabic ? 'ar' : 'en', {hour:'2-digit',minute:'2-digit'}) : '';
+            document.getElementById('dashboardFastingState').textContent = active ? (isArabic ? `بدأ الساعة ${startTime}` : `Started ${startTime}`) : (isArabic ? 'لا يوجد صيام نشط' : 'No active fast');
             paintDashboardFastTimer();
         } catch (error) {
-            document.getElementById('dashboardFastingState').textContent = 'Could not load fasting status.';
+            document.getElementById('dashboardFastingState').textContent = isArabic ? 'تعذر تحميل حالة الصيام.' : 'Could not load fasting status.';
         }
     }
 
@@ -133,5 +135,5 @@
     setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
     loadFoodLogs();
-    window.addEventListener('tabkha:language-changed', () => { loadRecipes(); loadFoodLogs(); });
+    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadDailyTrackers); loadRecipes(); loadFoodLogs(); });
 })();

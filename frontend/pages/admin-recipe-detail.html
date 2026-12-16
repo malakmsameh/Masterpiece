@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="../css/admin-recipes.css">
     <link rel="stylesheet" href="../css/admin-api.css">
     <link rel="stylesheet" href="../css/admin-details.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261216-2">
 </head>
-<body class="admin-api-pending">
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
 <div class="dashboard-layout">
     <aside class="sidebar">
         <div class="sidebar-logo"><a href="../index.html">tabkha<span>.</span> <span class="admin-badge">Admin</span></a></div>
@@ -30,7 +31,7 @@
         </nav>
         <div class="sidebar-footer"><button type="button" class="sidebar-exit" data-action="exit-admin"><i class="fa-solid fa-right-from-bracket"></i> Exit Admin</button></div>
     </aside>
-    <main class="main-content detail-main">
+    <main id="main-content" class="main-content detail-main">
         <a class="btn btn-sm btn-outline detail-back" href="admin-recipes.html"><i class="fa-solid fa-arrow-left"></i> Back to recipes</a>
         <div id="recipeDetail"><p>Loading recipe…</p></div>
     </main>

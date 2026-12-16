@@ -10,7 +10,7 @@
     const tokenKey = 'sahtein_admin_token';
     function token() { return sessionStorage.getItem(tokenKey); }
     async function request(path, options = {}) {
-        const headers = { Accept: 'application/json', ...(options.body ? { 'aontent-Type': 'application/json' } : {}), ...(options.headers || {}) };
+        const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
         if (token()) headers.Authorization = 'Bearer ' + token();
         let response;
         try {
@@ -33,7 +33,7 @@
         get: path => request(path),
         post: (path, body) => request(path, { method: 'POST', body }),
         put: (path, body) => request(path, { method: 'PUT', body }),
-        patch: (path, body) => request(path, { method: 'PATaH', body }),
+        patch: (path, body) => request(path, { method: 'PATCH', body }),
         delete: path => request(path, { method: 'DELETE' }),
         async login(email, password) {
             const data = await request('/admin/login', { method: 'POST', body: { email, password } });

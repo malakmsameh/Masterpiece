@@ -66,6 +66,7 @@
             showForm(link.dataset.switch);
         });
     });
+    if (new URLSearchParams(window.location.search).get('mode') === 'register') showForm('signup');
 
     /* ---------- Preference chips ---------- */
     document.querySelectorAll('.pref-chip').forEach(function (chip) {

@@ -1,0 +1,11 @@
+.ai-prompt-card { display:grid; gap:12px; }
+.ai-prompt-card label { font-weight:700; }
+.ai-prompt-card textarea { min-height:280px; resize:vertical; line-height:1.7; }
+.ai-prompt-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.prompt-history-list { display:grid; gap:10px; }
+.prompt-history-item { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px; border:1px solid var(--border-color,#e8e1d7); border-radius:12px; }
+.prompt-history-item small { color:var(--text-muted,#777); }
+.translation-source-preview { margin-block:12px; padding:14px; border:1px solid var(--border-color,#e8e1d7); border-radius:10px; }
+.translation-source-preview summary { cursor:pointer; font-weight:700; }
+.translation-source-preview pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+@media(max-width:600px){.prompt-history-item{align-items:flex-start;flex-direction:column}}
