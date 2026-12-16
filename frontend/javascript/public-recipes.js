@@ -23,7 +23,7 @@
         const host = document.getElementById('recipePagination');
         if (!host) return;
         state.lastPage = Math.max(1, Number(page.last_page || 1));
-        host.innerHTML = `<button class="page-num" data-page="${Math.max(1, page.current_page - 1)}" ${page.current_page <= 1 ? 'disabled' : ''} aria-label="Previous page"><i class="fa-solid fa-arrow-left"></i></button><span>Page ${page.current_page} of ${state.lastPage}</span><button class="page-num" data-page="${Math.min(state.lastPage, page.current_page + 1)}" ${page.current_page >= state.last_page ? 'disabled' : ''} aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></button>`;
+        host.innerHTML = `<button class="page-num" data-page="${Math.max(1, page.current_page - 1)}" ${page.current_page <= 1 ? 'disabled' : ''} aria-label="${esc(tr('Previous page'))}"><i class="fa-solid fa-arrow-left"></i></button><span><bdi>${page.current_page}</bdi> ${esc(tr('of'))} <bdi>${state.lastPage}</bdi></span><button class="page-num" data-page="${Math.min(state.lastPage, page.current_page + 1)}" ${page.current_page >= state.last_page ? 'disabled' : ''} aria-label="${esc(tr('Next page'))}"><i class="fa-solid fa-arrow-right"></i></button>`;
     }
 
     function renderRecipes(page) {
@@ -39,10 +39,10 @@
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
             return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge">${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span>${totalTime} <bdi>${esc(tr('minutes'))}</bdi></span><span class="notranslate">${esc(recipe.difficulty || '—')}</span></div></div></a>`;
-        }).join('') || '<p class="recipe-empty">No published recipes match these filters yet. Imported drafts appear here after an admin reviews and publishes them.</p>';
+        }).join('') || `<p class="recipe-empty">${esc(tr('No published recipes match these filters yet. Imported drafts appear here after an admin reviews and publishes them.'))}</p>`;
         const from = page.from || 0;
         const to = page.to || 0;
-        if (meta) meta.innerHTML = `<span>${page.total || 0} published recipes</span><span>Showing ${from}–${to} of ${page.total || 0}</span>`;
+        if (meta) meta.innerHTML = `<span><bdi>${page.total || 0}</bdi> ${esc(tr('published recipes'))}</span><span>${esc(tr('Showing'))} <bdi>${from}–${to}</bdi> ${esc(tr('of'))} <bdi>${page.total || 0}</bdi></span>`;
         renderPager(page);
     }
 
@@ -63,7 +63,7 @@
     }
 
     async function loadRecipes() {
-        grid.innerHTML = '<p class="recipe-loading">Loading published recipes…</p>';
+        grid.innerHTML = `<p class="recipe-loading">${esc(tr('Loading published recipes…'))}</p>`;
         const params = new URLSearchParams({ page: String(state.page), locale: window.SahteinLang?.getLanguage?.() || 'ar' });
         if (search?.value.trim()) params.set('search', search.value.trim());
         if (category?.value) params.set('category_id', category.value);
@@ -77,7 +77,7 @@
             if (!response.ok) throw new Error(payload.message || 'Could not load recipes.');
             renderRecipes(payload);
         } catch (error) {
-            grid.innerHTML = `<p class="recipe-empty">Recipes could not be loaded from the server. Check that Laravel is running, then refresh. <small>${esc(error.message)}</small></p>`;
+            grid.innerHTML = `<p class="recipe-empty">${esc(tr('Recipes could not be loaded from the server. Check that Laravel is running, then refresh.'))} <small>${esc(error.message)}</small></p>`;
             if (meta) meta.textContent = '';
             document.getElementById('recipePagination')?.replaceChildren();
         }

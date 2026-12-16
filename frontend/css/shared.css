@@ -108,17 +108,23 @@ header.site-header {
     font-weight: 700;
     color: var(--accent-green);
     display: flex;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    overflow-wrap: normal;
     align-items: center;
     gap: 8px;
 }
 .logo span { color: var(--accent-orange); }
-.nav-links { display: flex; gap: 32px; }
+.nav-links { display: flex; flex-wrap: nowrap; gap: clamp(12px, 1.3vw, 20px); }
 .nav-links a {
     font-size: 0.95rem;
     font-weight: 500;
     color: var(--text-muted);
     transition: var(--transition);
     position: relative;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 .nav-links a:hover,
 .nav-links a.active { color: var(--accent-green); }
@@ -552,7 +558,7 @@ body::-webkit-scrollbar {
 }
 
 /* ---- Tablet / mobile: hamburger menu ---- */
-@media (max-width: 900px) {
+@media (max-width: 1600px) {
     .header-inner {
         flex-direction: row;
         height: 68px;

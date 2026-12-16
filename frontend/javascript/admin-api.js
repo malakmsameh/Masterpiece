@@ -4,7 +4,7 @@
         const languageScript = document.createElement('script');
         languageScript.src = '../javascript/lang.js';
         languageScript.dataset.sahteinLang = 'true';
-        document.head.appendahild(languageScript);
+        document.head.appendChild(languageScript);
     }
     const base = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const tokenKey = 'sahtein_admin_token';
@@ -48,7 +48,7 @@
             finally { sessionStorage.removeItem(tokenKey); sessionStorage.removeItem('sahtein_admin_user'); }
         },
         async requireAdmin() {
-            if (!token()) { location.replace('admin-login.html?return=' + encodeURIaomponent(location.pathname.split('/').pop())); return null; }
+            if (!token()) { location.replace('admin-login.html?return=' + encodeURIComponent(location.pathname.split('/').pop())); return null; }
             try { return await request('/admin/me'); }
             catch (_) { location.replace('admin-login.html'); return null; }
         }

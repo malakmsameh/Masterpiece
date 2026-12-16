@@ -101,21 +101,24 @@
     });
 
     /* ---------- Styled header icon tooltips ---------- */
-    document.querySelectorAll('.header-actions .icon-btn').forEach(function (button) {
-        const action = button.dataset.action;
-        let label = button.getAttribute('title');
+    function translated(value) {
+        return window.SahteinLang?.t?.(value) || value;
+    }
 
-        if (action === 'profile') {
-            label = isLoggedIn() ? 'Your profile' : 'Sign in to view profile';
-        } else if (action === 'favorites') {
-            label = isLoggedIn() ? 'Saved recipes' : 'Sign in to save favorites';
-        }
-
-        if (!label) return;
-        button.setAttribute('data-tooltip', label);
-        button.setAttribute('aria-label', label);
-        button.removeAttribute('title');
-    });
+    function refreshHeaderLabels() {
+        document.querySelectorAll('.header-actions .icon-btn').forEach(function (button) {
+            const action = button.dataset.action;
+            let label = button.getAttribute('title');
+            if (action === 'profile') label = isLoggedIn() ? 'Your profile' : 'Sign in to view profile';
+            else if (action === 'favorites') label = isLoggedIn() ? 'Saved recipes' : 'Sign in to save favorites';
+            if (!label) return;
+            label = translated(label);
+            button.setAttribute('data-tooltip', label);
+            button.setAttribute('aria-label', label);
+            button.removeAttribute('title');
+        });
+    }
+    refreshHeaderLabels();
 
     /* ---------- Mobile hamburger menu ---------- */
     const header = document.querySelector('.site-header');
@@ -125,7 +128,7 @@
             toggle = document.createElement('button');
             toggle.type = 'button';
             toggle.className = 'nav-toggle';
-            toggle.setAttribute('aria-label', 'Toggle menu');
+            toggle.setAttribute('aria-label', translated('Toggle menu'));
             toggle.setAttribute('aria-expanded', 'false');
             toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
@@ -138,16 +141,65 @@
             }
         }
 
-        function setOpen(isOpen) {
-            header.classList.toggle('nav-open', isOpen);
-            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const navLinks = header.querySelector('.nav-links');
+
+        function addMenuLink(action, label, href, requiresLogin) {
+            if (!navLinks || navLinks.querySelector(`[data-menu-account-link="${action}"]`)) return;
+            const link = document.createElement('a');
+            link.href = href;
+            link.dataset.action = action;
+            link.dataset.menuAccountLink = action;
+            if (requiresLogin) link.dataset.requiresLogin = 'true';
+            link.textContent = translated(label);
+            navLinks.appendChild(link);
+        }
+
+        function refreshAccountLinks() {
+            if (!navLinks) return;
+            const pages = /\/pages\//.test(location.pathname) ? '' : 'pages/';
+            addMenuLink('profile', 'Your profile', `${pages}profile.html`, true);
+            addMenuLink('favorites', 'Saved recipes', `${pages}favorites.html`, true);
+            if (isLoggedIn()) addMenuLink('sign-out', 'Sign out', '#', false);
+            else addMenuLink('sign-in', 'Sign in', `${pages}login.html`, false);
+            navLinks.querySelectorAll('[data-menu-account-link]').forEach(link => {
+                const key = link.dataset.menuAccountLink;
+                const label = key === 'profile' ? 'Your profile' : key === 'favorites' ? 'Saved recipes' : key === 'sign-out' ? 'Sign out' : 'Sign in';
+                link.textContent = translated(label);
+            });
+            const authLink = navLinks.querySelector('[data-menu-account-link="sign-in"]');
+            if (!isLoggedIn() && !authLink) addMenuLink('sign-in', 'Sign in', `${pages}login.html`, false);
+            if (isLoggedIn() && !navLinks.querySelector('[data-menu-account-link="sign-out"]')) addMenuLink('sign-out', 'Sign out', '#', false);
+            const obsoleteAuthLink = navLinks.querySelector(isLoggedIn() ? '[data-menu-account-link="sign-in"]' : '[data-menu-account-link="sign-out"]');
+            obsoleteAuthLink?.remove();
+        }
+
+        refreshAccountLinks();
+
+        function setOpen(isOpen, restoreFocus) {
+            const collapsible = window.innerWidth <= 1600;
+            const menuOpen = collapsible && isOpen;
+            header.classList.toggle('nav-open', menuOpen);
+            toggle.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+            document.body.classList.toggle('nav-menu-open', menuOpen);
+            if (navLinks) {
+                navLinks.setAttribute('aria-hidden', collapsible && !menuOpen ? 'true' : 'false');
+                navLinks.inert = collapsible && !menuOpen;
+            }
             const icon = toggle.querySelector('i');
             if (icon) {
-                icon.className = isOpen
+                icon.className = menuOpen
                     ? 'fa-solid fa-xmark'
                     : 'fa-solid fa-bars';
             }
+            if (!isOpen && restoreFocus) toggle.focus();
         }
+
+        function refreshToggleLabel() {
+            toggle.setAttribute('aria-label', translated('Toggle menu'));
+        }
+        refreshToggleLabel();
+
+        setOpen(false);
 
         toggle.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -165,12 +217,19 @@
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') setOpen(false);
+            if (e.key === 'Escape' && header.classList.contains('nav-open')) setOpen(false, true);
         });
 
         window.addEventListener('resize', function () {
-            if (window.innerWidth > 900) setOpen(false);
+            if (window.innerWidth > 1600) setOpen(false);
         });
+
+        window.addEventListener('tabkha:language-ready', refreshAccountLinks);
+        window.addEventListener('tabkha:language-ready', refreshToggleLabel);
+        window.addEventListener('tabkha:language-ready', refreshHeaderLabels);
+        window.addEventListener('tabkha:language-changed', refreshAccountLinks);
+        window.addEventListener('tabkha:language-changed', refreshToggleLabel);
+        window.addEventListener('tabkha:language-changed', refreshHeaderLabels);
     }
 
     /* ---------- Global toast helper ---------- */

@@ -48,6 +48,8 @@
 
     function finishLocaleLoad(locale, status) {
         if (locale !== activeLanguage) return;
+        updateLanguageButton();
+        applyTheme();
         document.documentElement.dataset.localePending = 'false';
         window.dispatchEvent(new CustomEvent('tabkha:language-ready', { detail: { language: locale, status } }));
     }
@@ -86,6 +88,7 @@
             const elements = [root, ...(root.querySelectorAll ? Array.from(root.querySelectorAll('*')) : [])];
             elements.forEach(el => attrs.forEach(attr => {
                 if (!el.hasAttribute(attr)) return;
+                if (el.closest('[data-no-translate], .notranslate')) return;
                 let values = originalAttributes.get(el);
                 if (!values) { values = {}; originalAttributes.set(el, values); }
                 if (!(attr in values)) values[attr] = el.getAttribute(attr);
@@ -141,6 +144,7 @@
             languageButton.className = 'tabkha-language-toggle';
             languageButton.addEventListener('click', () => setLanguage(activeLanguage === 'ar' ? 'en' : 'ar'));
         }
+        languageButton.dataset.noTranslate = 'true';
         let themeButton = document.getElementById('sahteinThemeToggle');
         if (!themeButton) {
             themeButton = document.createElement('button');
@@ -152,6 +156,7 @@
                 applyTheme();
             });
         }
+        themeButton.dataset.noTranslate = 'true';
         if (host === document.body) {
             languageButton.classList.add('sahtein-control-floating');
             themeButton.classList.add('sahtein-control-floating');
