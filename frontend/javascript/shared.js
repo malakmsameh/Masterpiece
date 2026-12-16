@@ -11,14 +11,6 @@
 (function () {
     'use strict';
 
-    // Load the shared English/theme helpers on every page, including admin pages.
-    if (!window.SahteinLang && !document.querySelector('script[data-sahtein-lang]')) {
-        const languageScript = document.createElement('script');
-        languageScript.src = /\/pages\//.test(location.pathname) ? '../javascript/lang.js' : 'javascript/lang.js';
-        languageScript.dataset.sahteinLang = 'true';
-        document.head.appendChild(languageScript);
-    }
-
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     window.SahteinApi = window.SahteinApi || {
         base: apiBase,

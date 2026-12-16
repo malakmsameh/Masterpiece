@@ -23,6 +23,16 @@ use App\Http\Controllers\Api\FastingController;
 use App\Http\Controllers\Api\UserDislikedIngredientController;
 use App\Http\Controllers\Api\UserPreferenceController;
 use App\Http\Controllers\Api\RecipeAssistantController;
+use Illuminate\Support\Facades\Lang;
+
+Route::get('/translations/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, ['ar', 'en'], true), 404);
+
+    return response()->json([
+        'locale' => $locale,
+        'translations' => Lang::get('ui', [], $locale),
+    ])->header('Cache-Control', 'private, no-cache, must-revalidate');
+});
 
 Route::get('/lookups', [ReferenceDataController::class, 'index']);
 Route::get('/categories', [PublicRecipeController::class, 'categories']);

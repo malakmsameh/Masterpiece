@@ -25,7 +25,7 @@
 }
 .recipe-hero-img img[hidden] { display:none; }
 .recipe-hero-img.image-missing { display:grid; place-items:center; background:linear-gradient(135deg,#eee9df,#dfe7df); }
-.recipe-hero-img.image-missing::after { content:'Sahtein'; color:#436852; font:2rem var(--font-serif); }
+.recipe-hero-img.image-missing::after { content:'tabkha.'; color:#436852; font:2rem var(--font-serif); }
 .recipe-hero-text {
     display: flex;
     flex-direction: column;

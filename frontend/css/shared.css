@@ -627,3 +627,27 @@ html[data-theme="dark"] th,html[data-theme="dark"] .table-header,html[data-theme
 html[data-theme="dark"] .recipe-card,html[data-theme="dark"] .water-card,html[data-theme="dark"] .fasting-section,html[data-theme="dark"] .preferences-card,html[data-theme="dark"] .detail-card{background:var(--bg-white);color:var(--text-main);border-color:var(--border-color)}html[data-theme="dark"] .admin-chart-card,html[data-theme="dark"] .stat-card{background:var(--bg-white);color:var(--text-main);border-color:var(--border-color)}
 html[data-theme="dark"] .login-card{background:var(--bg-white);color:var(--text-main)}html[data-theme="dark"] .login-card input{background:var(--bg-cream);color:var(--text-main);border-color:var(--border-color)}
 html[data-theme="dark"] #sahteinThemeToggle.sahtein-control-floating{bottom:64px}
+
+/* Bilingual UI controls and shared RTL rules. */
+.tabkha-language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:0 10px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-white);color:var(--accent-green);font:600 .82rem var(--font-sans);cursor:pointer;white-space:nowrap}
+.tabkha-language-toggle:hover{background:var(--accent-green-light)}
+.sahtein-control-floating.tabkha-language-toggle{position:fixed;right:16px;bottom:16px;z-index:9999}
+html[dir="rtl"] .sahtein-control-floating{right:auto;left:16px}
+html[lang="ar"] body{font-family:'Cairo',Tahoma,Arial,sans-serif}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] h4{font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.45}
+html[dir="rtl"] .nav-links a.active::after{inset-inline:0;left:auto;right:auto}
+html[dir="rtl"] table{text-align:start}
+html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea{text-align:start}
+html[dir="rtl"] .fa-arrow-right,html[dir="rtl"] .fa-arrow-left,html[dir="rtl"] .fa-chevron-right,html[dir="rtl"] .fa-chevron-left,html[dir="rtl"] .fa-right-from-bracket,html[dir="rtl"] .fa-right-to-bracket{transform:scaleX(-1)}
+html[dir="rtl"] .dashboard-layout,html[dir="rtl"] .tax-layout{direction:rtl}
+html[dir="rtl"] .action-links button{margin-inline-end:8px;margin-right:0}
+html[dir="rtl"] .header-actions{direction:rtl}
+html[dir="rtl"] .sidebar-logo .admin-badge{margin-inline-start:8px;margin-left:0}
+html[dir="rtl"] .modal-actions{justify-content:flex-start}
+html[dir="rtl"] .recipe-card-ar{text-align:end}
+html[dir="rtl"] .api-pagination{justify-content:flex-start}
+[dir="auto"],bdi{unicode-bidi:plaintext}
+.recipe-card .card-img{display:block;width:100%;height:100%;object-fit:cover}
+.dashboard-layout>.sidebar,.tax-layout>.sidebar{position:sticky;inset-block-start:0;align-self:flex-start;height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+html[dir="rtl"] .dashboard-layout>.sidebar,html[dir="rtl"] .tax-layout>.sidebar{border-right:0;border-left:1px solid var(--border-color)}
+@media(max-width:768px){.dashboard-layout>.sidebar,.tax-layout>.sidebar{position:relative;inset-block-start:auto;align-self:stretch;height:auto;max-height:none;overflow:visible;border-left:0!important;border-right:0!important}}
