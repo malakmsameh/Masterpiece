@@ -38,7 +38,14 @@
 
     function toast(msg, isError) {
         if (window.showToast) window.showToast(msg, isError);
-        else alert(msg);
+        else {
+            const fallback = document.createElement('div');
+            fallback.className = 'sahtein-toast show' + (isError ? ' error' : '');
+            fallback.setAttribute('role', isError ? 'alert' : 'status');
+            fallback.textContent = msg;
+            document.body.appendChild(fallback);
+            setTimeout(() => fallback.remove(), isError ? 6500 : 4500);
+        }
     }
 
     /* ---------- Tab switching ---------- */

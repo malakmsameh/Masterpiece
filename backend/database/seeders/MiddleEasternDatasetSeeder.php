@@ -8,6 +8,7 @@ use App\Models\DietaryPreference;
 use App\Models\Ingredient;
 use App\Models\MealType;
 use App\Models\Recipe;
+use App\Models\RecipeTranslation;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -89,18 +90,19 @@ class MiddleEasternDatasetSeeder extends Seeder
                         'nutrition_note' => $record['nutrition_note'] ?? null,
                         'difficulty' => $record['difficulty'] ?? 'medium',
                         'source_type' => 'admin',
-                        'status' => $record['status'] ?? 'published',
+                        // Imported content always starts as a draft. Only a human
+                        // administrator can publish it after reviewing the record.
+                        'status' => 'draft',
                     ],
                 );
 
                 $this->attachIngredients($recipe, $record['ingredients']);
-                $recipe->mealTypes()->sync(collect($record['meals'])->map(fn (string $slug) => $mealTypes->get($slug)?->id)->filter()->all());
-                $recipe->dietaryPreferences()->sync(collect($record['dietary'] ?? [])->map(fn (string $slug) => $dietary->get($slug)?->id)->filter()->all());
-                $recipe->tags()->sync(collect($record['tags'] ?? ['traditional-levantine', 'dataset-import'])->map(fn (string $slug) => $tags->get($slug)?->id)->filter()->all());
+                $recipe->mealTypes()->syncWithoutDetaching(collect($record['meals'])->map(fn (string $slug) => $mealTypes->get($slug)?->id)->filter()->all());
+                $recipe->dietaryPreferences()->syncWithoutDetaching(collect($record['dietary'] ?? [])->map(fn (string $slug) => $dietary->get($slug)?->id)->filter()->all());
+                $recipe->tags()->syncWithoutDetaching(collect($record['tags'] ?? ['traditional-levantine', 'dataset-import'])->map(fn (string $slug) => $tags->get($slug)?->id)->filter()->all());
+                $this->seedRecipeTranslations($recipe, $record);
             }
 
-            $this->normalizeLegacyIngredientNames();
-            $this->seedIngredientNutrition();
             $this->seedKaggleRecipes($categories, $mealTypes, $tags);
             $this->seedIngredientNutrition();
         });
@@ -119,11 +121,11 @@ class MiddleEasternDatasetSeeder extends Seeder
             ['Moroccan', 'مغربي', 'Traditional Moroccan recipes.', 'وصفات مغربية تقليدية.'],
         ];
         foreach ($categories as [$name, $nameAr, $description, $descriptionAr]) {
-            Category::query()->updateOrCreate(['name' => $name], ['name_ar' => $nameAr, 'description' => $description, 'description_ar' => $descriptionAr]);
+            Category::query()->firstOrCreate(['name' => $name], ['name_ar' => $nameAr, 'description' => $description, 'description_ar' => $descriptionAr]);
         }
 
         foreach ([['Breakfast', 'الفطور'], ['Lunch', 'الغداء'], ['Dinner', 'العشاء'], ['Snack', 'وجبة خفيفة'], ['Dessert', 'الحلوى']] as $i => [$name, $nameAr]) {
-            MealType::query()->updateOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'sort_order' => $i + 1, 'is_active' => true]);
+            MealType::query()->firstOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'sort_order' => $i + 1, 'is_active' => true]);
         }
 
         $preferences = [
@@ -134,14 +136,14 @@ class MiddleEasternDatasetSeeder extends Seeder
             ['Nut-Free', 'خالٍ من المكسرات', 'Prepared without tree nuts or peanuts.', 'يُحضّر دون المكسرات أو الفول السوداني.'],
         ];
         foreach ($preferences as [$name, $nameAr, $description, $descriptionAr]) {
-            DietaryPreference::query()->updateOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'description' => $description, 'description_ar' => $descriptionAr, 'is_active' => true]);
+            DietaryPreference::query()->firstOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'description' => $description, 'description_ar' => $descriptionAr, 'is_active' => true]);
         }
 
         foreach ([
             ['Sesame', 'سمسم'], ['Wheat', 'قمح'], ['Milk', 'حليب'], ['Egg', 'بيض'], ['Peanuts', 'فول سوداني'],
             ['Tree Nuts', 'مكسرات شجرية'], ['Soy', 'صويا'], ['Fish', 'سمك'], ['Shellfish', 'محار وقشريات'],
         ] as [$name, $nameAr]) {
-            Allergy::query()->updateOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'is_active' => true]);
+            Allergy::query()->firstOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'is_active' => true]);
         }
 
         foreach ([
@@ -149,7 +151,7 @@ class MiddleEasternDatasetSeeder extends Seeder
             ['Jordanian', 'أردني', '#38705a'], ['Egyptian', 'مصري', '#b46835'],
             ['Comfort Food', 'طعام منزلي', '#ad8054'], ['Dataset Import', 'مستورد من مجموعة بيانات', '#687a74'],
         ] as [$name, $nameAr, $color]) {
-            Tag::query()->updateOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'color' => $color, 'is_active' => true]);
+            Tag::query()->firstOrCreate(['slug' => Str::slug($name)], ['name' => $name, 'name_ar' => $nameAr, 'color' => $color, 'is_active' => true]);
         }
     }
 
@@ -196,7 +198,7 @@ class MiddleEasternDatasetSeeder extends Seeder
                 ],
             );
 
-            $recipe->ingredients()->updateOrCreate(
+            $recipe->ingredients()->firstOrCreate(
                 ['ingredient_id' => $ingredient->id],
                 [
                     'quantity' => $quantity,
@@ -227,13 +229,20 @@ class MiddleEasternDatasetSeeder extends Seeder
             $line = $match[3];
         }
 
+        // A range such as "1/2 to 1 teaspoon" is represented by its lower
+        // bound in the numeric column; the original full range stays in notes.
+        $line = preg_replace('/^to\s+(?:\d+\/\d+|\d+(?:\.\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞⅙⅚])\s*/u', '', $line) ?? $line;
+
         $line = preg_replace('/\([^)]*\)/u', ' ', $line) ?? $line;
         // Keep descriptive commas (for example "skinless, boneless chicken").
         // Only remove optional alternatives and serving notes at the end.
         $line = preg_replace('/,\s*(?:or\b.*|to taste\b.*)$/i', '', $line) ?? $line;
-        $line = trim(preg_split('/\s+or\s+/i', $line)[0]);
-        $units = ['milliliters', 'milliliter', 'liters', 'liter', 'tablespoons', 'tablespoon', 'tbsp.', 'tbsp', 'teaspoons', 'teaspoon', 'tsp.', 'tsp', 'cups', 'cup', 'kilograms', 'kilogram', 'kg', 'grams', 'gram', 'g', 'pounds', 'pound', 'ounces', 'ounce', 'oz', 'ml', 'l', 'quarts', 'quart', 'package', 'container', 'cloves', 'clove', 'bunch', 'pinches', 'pinch', 'flatbreads', 'flatbread', 'pieces', 'piece', 'cans', 'can'];
-        $unit = 'to taste';
+        if (! preg_match('/\b(?:long[ -]grain|jasmine)\s+rice\b/i', $line)) {
+            $line = trim(preg_split('/\s+or\s+/i', $line)[0]);
+        }
+        $units = ['milliliters', 'milliliter', 'liters', 'liter', 'tablespoons', 'tablespoon', 'tbsp.', 'tbsp', 'teaspoons', 'teaspoon', 'tsp.', 'tsp', 'cups', 'cup', 'kilograms', 'kilogram', 'kg', 'grams', 'gram', 'g', 'pounds', 'pound', 'ounces', 'ounce', 'oz', 'ml', 'l', 'quarts', 'quart', 'packages', 'package', 'containers', 'container', 'stalks', 'stalk', 'cloves', 'clove', 'bunches', 'bunch', 'pinches', 'pinch', 'flatbreads', 'flatbread', 'pieces', 'piece', 'cans', 'can'];
+        $unit = preg_match('/\bto taste\s*$/i', $line) ? 'to taste' : 'piece';
+        if ($unit === 'to taste') $line = preg_replace('/\bto taste\s*$/i', '', $line) ?? $line;
         foreach ($units as $candidate) {
             if (preg_match('/^'.preg_quote($candidate, '/').'\s+(.*)$/i', $line, $m)) {
                 $unit = $candidate;
@@ -249,6 +258,7 @@ class MiddleEasternDatasetSeeder extends Seeder
     {
         $text = Str::lower($raw);
         $rules = [
+            '/harissa/' => 'harissa', '/english hothouse cucumber|cucumbers?/' => 'cucumber',
             '/baking soda|bicarbonate of soda/' => 'baking soda', '/chile sauce|chili sauce/' => 'chile sauce',
             '/garbanzo beans|chickpeas?/' => 'chickpeas', '/fava beans?/' => 'fava beans', '/eggplant/' => 'eggplant',
             '/lemon juice/' => 'lemon juice', '/lemon/' => 'lemon', '/tahini/' => 'tahini', '/garlic/' => 'garlic',
@@ -267,7 +277,7 @@ class MiddleEasternDatasetSeeder extends Seeder
             '/aleppo|maras pepper/' => 'Aleppo pepper', '/zhoug/' => 'Zhoug', '/hawayej|hawayei/' => 'Hawayej', '/pita/' => 'pita',
             '/green bell pepper|bell pepper/' => 'green bell pepper', '/onion/' => 'onion', '/tomato paste/' => 'tomato paste', '/tomatoes?/' => 'tomato',
             '/broccoli/' => 'broccoli', '/cauliflower/' => 'cauliflower', '/zucchini/' => 'zucchini', '/chicken breast/' => 'chicken breast',
-            '/lean lamb/' => 'lean lamb, trimmed', '/lamb/' => 'lamb', '/bulgur/' => 'bulgur', '/jasmine rice|rice/' => 'rice', '/water/' => 'water', '/yeast/' => 'yeast', '/chicken/' => 'chicken breast',
+            '/lean lamb/' => 'lean lamb, trimmed', '/lamb/' => 'lamb', '/bulgur/' => 'bulgur', '/long[ -]grain.*rice|jasmine rice|rice/' => 'rice', '/water/' => 'water', '/yeast/' => 'yeast', '/chicken/' => 'chicken breast',
             '/white sugar|sugar/' => 'white sugar', '/whole wheat flour/' => 'whole wheat flour', '/flour/' => 'all-purpose flour',
             '/sesame seeds?/' => 'sesame seeds', '/white vinegar|vinegar/' => 'white vinegar', '/soy sauce/' => 'dark soy sauce',
             '/barbeque sauce|barbecue sauce/' => 'barbecue sauce', '/oregano/' => 'dried oregano', '/salt/' => 'salt', '/oil/' => 'oil',
@@ -284,45 +294,6 @@ class MiddleEasternDatasetSeeder extends Seeder
         return $clean !== '' ? Str::headline($clean) : 'Mixed seasoning';
     }
 
-    private function normalizeLegacyIngredientNames(): void
-    {
-        foreach ([
-            'Skinless' => ['chicken breast', 'صدر دجاج'],
-            'Baking Soda' => ['baking soda', 'بيكربونات الصوديوم'],
-            'Chile Sauce' => ['chile sauce', 'صلصة فلفل حار'],
-        ] as $legacyName => [$canonicalName, $arabicName]) {
-            $legacy = Ingredient::query()->where('name', $legacyName)->first();
-            if (! $legacy) {
-                continue;
-            }
-
-            $canonical = Ingredient::query()->firstOrCreate(
-                ['name' => $canonicalName],
-                [
-                    'name_ar' => $arabicName,
-                    'calories_per_100g' => null,
-                    'protein_per_100g' => null,
-                    'carbohydrates_per_100g' => null,
-                    'fat_per_100g' => null,
-                    'fiber_per_100g' => null,
-                    'default_unit' => $legacy->default_unit,
-                ],
-            );
-
-            foreach ($legacy->recipeIngredients()->get() as $pivot) {
-                $existing = $canonical->recipeIngredients()->where('recipe_id', $pivot->recipe_id)->first();
-                if ($existing) {
-                    $existing->update(['quantity' => $existing->quantity + $pivot->quantity]);
-                    $pivot->delete();
-                } else {
-                    $pivot->update(['ingredient_id' => $canonical->id]);
-                }
-            }
-
-            $legacy->delete();
-        }
-    }
-
     /** Apply sourced per-100 g values while leaving unverified ingredients blank. */
     private function seedIngredientNutrition(): void
     {
@@ -331,14 +302,17 @@ class MiddleEasternDatasetSeeder extends Seeder
 
         foreach ($dataset['records'] as $record) {
             $names = Str::lower($record['name']) === 'eggs' ? ['egg', 'eggs'] : [Str::lower($record['name'])];
-            Ingredient::query()->whereIn(DB::raw('LOWER(name)'), $names)->update($record['nutrition']);
+            foreach (Ingredient::query()->whereIn(DB::raw('LOWER(name)'), $names)->get() as $ingredient) {
+                $changed = false;
+                foreach ($record['nutrition'] as $field => $value) {
+                    if ($ingredient->{$field} === null) {
+                        $ingredient->{$field} = $value;
+                        $changed = true;
+                    }
+                }
+                if ($changed) $ingredient->save();
+            }
         }
-
-        // Recipe quantities keep their own units in the recipe_ingredients
-        // pivot. The catalog's default is a neutral measurement unit.
-        $milliliterIngredients = ['chile sauce', 'dark soy sauce', 'lemon juice', 'olive oil', 'corn oil', 'cooking oil', 'oil', 'water', 'white vinegar', 'chicken stock', 'barbecue sauce'];
-        Ingredient::query()->whereIn('name', $milliliterIngredients)->update(['default_unit' => 'ml']);
-        Ingredient::query()->whereNotIn('name', $milliliterIngredients)->update(['default_unit' => 'g']);
     }
 
     private function seedKaggleRecipes($categories, $mealTypes, $tags): void
@@ -378,14 +352,71 @@ class MiddleEasternDatasetSeeder extends Seeder
                 ],
             );
 
-            if (! empty($record['video_url']) && $recipe->video_url !== $record['video_url']) {
-                $recipe->update(['video_url' => $record['video_url']]);
-            }
-
             $this->attachIngredients($recipe, $record['ingredients']);
-            $recipe->mealTypes()->sync(collect($record['meal_types'])->map(fn (string $slug) => $mealTypes->get($slug)?->id)->filter()->all());
-            $recipe->tags()->sync(collect($record['tags'])->map(fn (string $slug) => $tags->get($slug)?->id)->filter()->all());
+            $recipe->mealTypes()->syncWithoutDetaching(collect($record['meal_types'])->map(fn (string $slug) => $mealTypes->get($slug)?->id)->filter()->all());
+            $recipe->tags()->syncWithoutDetaching(collect($record['tags'])->map(fn (string $slug) => $tags->get($slug)?->id)->filter()->all());
+            $this->seedRecipeTranslations($recipe, $record);
         }
+    }
+
+    private function seedRecipeTranslations(Recipe $recipe, array $record): void
+    {
+        $englishInstructions = $record['instructions'] ?? '';
+        $arabicInstructions = $record['instructions_ar'] ?? '';
+        $contents = [
+            'en' => [
+                'title' => $record['title'],
+                'description' => $record['description'] ?? null,
+                'instructions' => is_array($englishInstructions) ? implode("\n\n", $englishInstructions) : $englishInstructions,
+                'nutrition_note' => $record['nutrition_note'] ?? null,
+            ],
+            'ar' => [
+                'title' => $record['title_ar'] ?? null,
+                'description' => $record['description_ar'] ?? null,
+                'instructions' => is_array($arabicInstructions) ? implode("\n\n", $arabicInstructions) : $arabicInstructions,
+                'nutrition_note' => null,
+            ],
+        ];
+
+        foreach ($contents as $locale => $content) {
+            $hash = RecipeTranslation::hashContent($content);
+            $translation = RecipeTranslation::query()->firstOrCreate(
+                ['recipe_id' => $recipe->id, 'locale' => $locale],
+                [
+                    ...$content,
+                    'status' => 'draft',
+                    'content_source' => 'manual',
+                    'source_locale' => null,
+                    'content_hash' => $hash,
+                    'source_content_hash' => $hash,
+                    'source_content_snapshot' => $content,
+                    'review_notes' => 'Seeded bilingual source content; review before approval or publication.',
+                ],
+            );
+
+            foreach ($recipe->ingredients()->orderBy('id')->get() as $line) {
+                $unit = trim((string) $line->unit);
+                $unitLabel = $locale === 'ar' ? ($this->arabicUnits()[Str::lower($unit)] ?? $unit) : $unit;
+                $translation->ingredientUnits()->firstOrCreate(
+                    ['recipe_ingredient_id' => $line->id],
+                    ['unit_label' => $unitLabel],
+                );
+            }
+        }
+    }
+
+    private function arabicUnits(): array
+    {
+        return [
+            'g' => 'غرام', 'gram' => 'غرام', 'grams' => 'غرام',
+            'kg' => 'كيلوغرام', 'kilogram' => 'كيلوغرام', 'kilograms' => 'كيلوغرام',
+            'ml' => 'ملليلتر', 'milliliter' => 'ملليلتر', 'milliliters' => 'ملليلتر',
+            'l' => 'لتر', 'liter' => 'لتر', 'liters' => 'لتر',
+            'cup' => 'كوب', 'cups' => 'أكواب', 'tablespoon' => 'ملعقة كبيرة', 'tablespoons' => 'ملاعق كبيرة', 'tbsp' => 'ملعقة كبيرة', 'tbsp.' => 'ملعقة كبيرة',
+            'teaspoon' => 'ملعقة صغيرة', 'teaspoons' => 'ملاعق صغيرة', 'tsp' => 'ملعقة صغيرة', 'tsp.' => 'ملعقة صغيرة',
+            'piece' => 'قطعة', 'pieces' => 'قطع', 'clove' => 'فص', 'cloves' => 'فصوص',
+            'can' => 'علبة', 'cans' => 'علب', 'pinch' => 'رشة', 'pinches' => 'رشات', 'to taste' => 'حسب الرغبة',
+        ];
     }
 
     private function fraction(string $value): float

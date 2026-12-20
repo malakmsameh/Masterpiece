@@ -124,12 +124,12 @@
             const {logs=[]}=await api.request('/user/food-logs?date='+dateKey);
             const id=remove ? remove.dataset.deleteFood : edit.dataset.editFood;
             const row=logs.find(item=>String(item.id)===id);
-            if(remove)await api.request(`/user/food-logs/${remove.dataset.deleteFood}`,{method:'DELETE'});
-            else if(row){const servings=Number(prompt('Servings',row.servings));if(!(servings>0))return;const multiplier=servings/Number(row.servings||1);await api.request(`/user/food-logs/${row.id}`,{method:'PATCH',body:{consumed_at:row.consumed_at,servings,calories:Number(row.calories)*multiplier,protein:Number(row.protein)*multiplier,carbohydrates:Number(row.carbohydrates)*multiplier,fat:Number(row.fat)*multiplier}});}
+            if(remove){if(!await window.confirmDialog('Remove this meal from the log?'))return;await api.request(`/user/food-logs/${remove.dataset.deleteFood}`,{method:'DELETE'});}
+            else if(row){const entered=await window.promptDialog('Update the servings logged for this meal.',row.servings,{title:'Edit logged meal',inputLabel:'Servings',inputType:'number',min:'0.25',step:'0.25'});if(entered===null)return;const servings=Number(entered);if(!(servings>0))return;const multiplier=servings/Number(row.servings||1);await api.request(`/user/food-logs/${row.id}`,{method:'PATCH',body:{consumed_at:row.consumed_at,servings,calories:Number(row.calories)*multiplier,protein:Number(row.protein)*multiplier,carbohydrates:Number(row.carbohydrates)*multiplier,fat:Number(row.fat)*multiplier}});}
             await loadFoodLogs();
         } catch(error){document.getElementById('foodLogMessage').textContent=error.message;}
     });
-    api.request('/lookups').then(data=>{const select=document.getElementById('foodMealType');if(select)select.innerHTML='<option value="">Choose meal type</option>'+(data.meal_types||[]).map(type=>`<option value="${type.id}">${esc(localeValue(type))}</option>`).join('');}).catch(()=>{});
+    api.request('/lookups?groups=meal_types').then(data=>{const select=document.getElementById('foodMealType');if(select)select.innerHTML='<option value="">Choose meal type</option>'+(data.meal_types||[]).map(type=>`<option value="${type.id}">${esc(localeValue(type))}</option>`).join('');}).catch(()=>{});
 
     loadTargets().then(loadDailyTrackers);
     setInterval(paintDashboardFastTimer, 1000);

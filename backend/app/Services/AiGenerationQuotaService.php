@@ -67,9 +67,13 @@ class AiGenerationQuotaService
     public function releaseGenerationAllowance(Request $request): void
     {
         $identity = $this->identity($request);
-        $key = $this->quotaKey($identity);
-        DB::table('ai_generation_quota_counters')->where('quota_key', $key)->where('quota_date', now()->toDateString())
-            ->where('reserved_count', '>', 0)->decrement('reserved_count', 1, ['updated_at' => now()]);
+        $keys = [$this->quotaKey($identity)];
+        if (! $identity['user']) $keys[] = $this->hashedKey('guest-ip-quota:'.(string) $identity['ip_key']);
+
+        foreach ($keys as $key) {
+            DB::table('ai_generation_quota_counters')->where('quota_key', $key)->where('quota_date', now()->toDateString())
+                ->where('reserved_count', '>', 0)->decrement('reserved_count', 1, ['updated_at' => now()]);
+        }
     }
 
     public function record(Request $request, string $mode, string $status, array $provider = []): void

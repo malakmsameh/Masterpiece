@@ -446,32 +446,20 @@ footer.site-footer {
 }
 
 
-/* =========================================================================
-   Scrollbar hiding (applied globally, keeps scrolling working)
-   ========================================================================= */
-html, body {
-    overflow-x: hidden;
-    scrollbar-width: none;          /* Firefox */
-    -ms-overflow-style: none;       /* IE / Edge legacy */
-}
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-    display: none;                  /* Chrome / Safari */
-}
-.main-content { scrollbar-width: none; -ms-overflow-style: none; }
-.main-content::-webkit-scrollbar { display: none; }
+/* Preserve native scroll affordances and avoid masking horizontal overflow. */
+html { scroll-behavior: smooth; }
 
 /* =========================================================================
    Global Toast (replaces alert())
    ========================================================================= */
 .sahtein-toast {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    inset-inline-end: max(16px, env(safe-area-inset-right));
     background: var(--accent-green);
     color: #fff;
-    padding: 14px 22px;
-    border-radius: 50px;
+    padding: 12px 14px 12px 18px;
+    border-radius: 16px;
     font-size: 0.9rem;
     font-weight: 500;
     display: flex;
@@ -481,8 +469,9 @@ body::-webkit-scrollbar {
     transform: translateY(120px);
     opacity: 0;
     transition: transform 0.35s ease, opacity 0.35s ease;
-    z-index: 3000;
-    max-width: 90vw;
+    z-index: 11000;
+    width: max-content;
+    max-width: min(92vw, 560px);
     font-family: var(--font-sans);
 }
 .sahtein-toast.show {
@@ -493,6 +482,24 @@ body::-webkit-scrollbar {
     background: #C62828;
 }
 .sahtein-toast i { font-size: 1rem; }
+.sahtein-toast > span { min-width: 0; overflow-wrap: anywhere; }
+.sahtein-toast-dismiss { flex:none; width:32px; height:32px; margin-inline-start:4px; border:0; border-radius:50%; background:transparent; color:inherit; font:inherit; font-size:1.25rem; cursor:pointer; }
+.sahtein-toast-dismiss:hover { background:rgba(255,255,255,.16); }
+.tabkha-dialog-backdrop { position:fixed; inset:0; z-index:12000; display:grid; place-items:center; overflow-y:auto; padding:clamp(12px,3vw,28px); background:rgba(20,30,24,.58); backdrop-filter:blur(4px); }
+.tabkha-dialog { width:min(100%,480px); max-height:min(90vh,90dvh); overflow:auto; padding:clamp(20px,5vw,30px); border:1px solid var(--border-color); border-radius:var(--radius-lg); background:var(--bg-white); color:var(--text-main); box-shadow:var(--shadow-md); }
+.tabkha-dialog h2 { margin:0 0 10px; font:600 clamp(1.25rem,4vw,1.55rem)/1.35 var(--font-serif); color:var(--text-main); }
+.tabkha-dialog p { margin:0 0 18px; color:var(--text-muted); line-height:1.65; overflow-wrap:anywhere; }
+.tabkha-dialog label { display:grid; gap:7px; margin-block:0 18px; font-weight:600; }
+.tabkha-dialog input { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-cream); color:var(--text-main); font:inherit; }
+.tabkha-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-block-start:20px; }
+.tabkha-dialog-actions button { min-height:44px; padding:9px 18px; border:1px solid var(--border-color); border-radius:999px; background:var(--bg-white); color:var(--text-main); font:600 .95rem var(--font-sans); cursor:pointer; }
+.tabkha-dialog-actions [data-dialog-submit] { border-color:var(--accent-green); background:var(--accent-green); color:#fff; }
+.tabkha-dialog-actions button:hover { filter:brightness(.96); }
+@media (max-width:520px) {
+    .sahtein-toast { inset-inline:12px; width:auto; max-width:none; border-radius:14px; }
+    .tabkha-dialog-actions { flex-direction:column-reverse; }
+    .tabkha-dialog-actions button { width:100%; }
+}
 
 /* =========================================================================
    Password strength checklist

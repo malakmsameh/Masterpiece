@@ -23,6 +23,8 @@ class RecipeController extends Controller
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'in:draft,published'],
             'source_type' => ['nullable', 'in:admin,ai'],
+            'translation_locale' => ['nullable', 'in:ar,en'],
+            'translation_status' => ['nullable', 'in:draft,pending_review,approved,rejected,needs_review'],
             'difficulty' => ['nullable', 'in:easy,medium,hard'],
             'min_calories' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
             'max_calories' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
@@ -39,13 +41,25 @@ class RecipeController extends Controller
             $search = $filters['search'];
             $query->where(fn ($builder) => $builder
                 ->where('title', 'like', "%{$search}%")
-                ->orWhere('title_ar', 'like', "%{$search}%"));
+                ->orWhere('title_ar', 'like', "%{$search}%")
+                ->orWhereHas('translations', fn ($translations) => $translations->where('title', 'like', "%{$search}%")));
         }
 
         foreach (['category_id', 'status', 'difficulty', 'source_type'] as $filter) {
             if (isset($filters[$filter])) {
                 $query->where($filter, $filters[$filter]);
             }
+        }
+
+        if (isset($filters['translation_locale']) || isset($filters['translation_status'])) {
+            $query->whereHas('translations', function ($translations) use ($filters): void {
+                if (isset($filters['translation_locale'])) {
+                    $translations->where('locale', $filters['translation_locale']);
+                }
+                if (isset($filters['translation_status'])) {
+                    $translations->where('status', $filters['translation_status']);
+                }
+            });
         }
 
         if (isset($filters['min_calories'])) {

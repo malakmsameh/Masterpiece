@@ -16,7 +16,7 @@ class AdminSeeder extends Seeder
     {
         //
 		// Primary demo account — fixed credentials for easy login
-        Admin::updateOrCreate(
+        Admin::firstOrCreate(
             ['email' => 'admin@gmail.com'],
             [
                 'name'      => 'admin',
@@ -26,7 +26,7 @@ class AdminSeeder extends Seeder
         );
 
         // Secondary account — useful later for "manage admins" screen demos
-        Admin::updateOrCreate(
+        Admin::firstOrCreate(
             ['email' => 'manager@gmail.com'],
             [
                 'name'      => 'Manager',

@@ -26,7 +26,7 @@
         try {
             const [recipes, lookups] = await Promise.all([
                 api.request('/recipes?page=1'),
-                api.request('/lookups')
+                api.request('/lookups?groups=categories')
             ]);
             const data = recipes.data || [];
             if (recipeGrid) recipeGrid.innerHTML = data.slice(0, 4).map(card).join('') || '<p class="recipe-empty">No published recipes yet.</p>';

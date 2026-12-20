@@ -239,7 +239,22 @@
             toast = document.createElement('div');
             toast.id = 'sahteinToast';
             toast.className = 'sahtein-toast';
-            toast.innerHTML = '<i class="fa-solid fa-circle-check"></i><span></span>';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.setAttribute('aria-atomic', 'true');
+            const icon = document.createElement('i');
+            icon.setAttribute('aria-hidden', 'true');
+            const message = document.createElement('span');
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'sahtein-toast-dismiss';
+            close.setAttribute('aria-label', window.SahteinLang?.t('Dismiss notification') || 'Dismiss notification');
+            close.textContent = '×';
+            close.addEventListener('click', function () {
+                clearTimeout(window.__sahteinToastTimer);
+                toast.classList.remove('show');
+            });
+            toast.append(icon, message, close);
             document.body.appendChild(toast);
         }
         return toast;
@@ -249,18 +264,112 @@
         const toast = ensureToastElement();
         const msg = toast.querySelector('span');
         const icon = toast.querySelector('i');
-        msg.textContent = message;
+        msg.textContent = window.SahteinLang?.t(message) || message;
         toast.classList.toggle('error', !!isError);
+        toast.setAttribute('role', isError ? 'alert' : 'status');
+        toast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
         icon.className = isError
             ? 'fa-solid fa-circle-exclamation'
             : 'fa-solid fa-circle-check';
+        toast.querySelector('.sahtein-toast-dismiss')?.setAttribute('aria-label', window.SahteinLang?.t('Dismiss notification') || 'Dismiss notification');
         toast.classList.add('show');
 
         clearTimeout(window.__sahteinToastTimer);
         window.__sahteinToastTimer = setTimeout(function () {
             toast.classList.remove('show');
-        }, 2800);
+        }, isError ? 6500 : 4500);
     };
+
+    function openTabkhaDialog(options) {
+        const settings = options || {};
+        const t = value => window.SahteinLang?.t(value) || value;
+        const previousFocus = document.activeElement;
+        const backdrop = document.createElement('div');
+        backdrop.className = 'tabkha-dialog-backdrop';
+        const form = document.createElement('form');
+        form.className = 'tabkha-dialog';
+        form.setAttribute('role', 'dialog');
+        form.setAttribute('aria-modal', 'true');
+        const titleId = `tabkhaDialogTitle-${Date.now()}`;
+        form.setAttribute('aria-labelledby', titleId);
+        const title = document.createElement('h2');
+        title.id = titleId;
+        title.textContent = t(settings.title || (settings.input ? 'Update details' : 'Please confirm'));
+        const message = document.createElement('p');
+        message.textContent = t(settings.message || '');
+        form.append(title, message);
+
+        let field = null;
+        if (settings.input) {
+            const label = document.createElement('label');
+            label.textContent = t(settings.inputLabel || 'Value');
+            field = document.createElement('input');
+            field.type = settings.inputType || 'text';
+            field.value = settings.defaultValue ?? '';
+            if (settings.inputType === 'number') {
+                field.min = settings.min ?? '0.01';
+                field.step = settings.step ?? 'any';
+                field.inputMode = 'decimal';
+            }
+            label.appendChild(field);
+            form.appendChild(label);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'tabkha-dialog-actions';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.textContent = t(settings.cancelLabel || 'Cancel');
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.dataset.dialogSubmit = '';
+        submit.textContent = t(settings.confirmLabel || (settings.input ? 'Save' : 'Continue'));
+        actions.append(cancel, submit);
+        form.appendChild(actions);
+        backdrop.appendChild(form);
+
+        return new Promise(resolve => {
+            let finished = false;
+            const finish = value => {
+                if (finished) return;
+                finished = true;
+                document.removeEventListener('keydown', onKeyDown, true);
+                backdrop.remove();
+                document.body.classList.toggle('modal-open', Boolean(document.querySelector('.modal-overlay.active,.tax-modal.open')));
+                if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+                resolve(value);
+            };
+            const focusable = () => [...form.querySelectorAll('button:not([disabled]),input:not([disabled])')];
+            const onKeyDown = event => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    finish(settings.input ? null : false);
+                } else if (event.key === 'Tab') {
+                    const items = focusable();
+                    const first = items[0], last = items[items.length - 1];
+                    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+                }
+            };
+            cancel.addEventListener('click', () => finish(settings.input ? null : false));
+            backdrop.addEventListener('click', event => {
+                if (event.target === backdrop) finish(settings.input ? null : false);
+            });
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                if (field && !field.reportValidity()) return;
+                finish(field ? field.value : true);
+            });
+            document.addEventListener('keydown', onKeyDown, true);
+            document.body.appendChild(backdrop);
+            document.body.classList.add('modal-open');
+            (field || cancel).focus();
+        });
+    }
+
+    window.confirmDialog = message => openTabkhaDialog({ message });
+    window.promptDialog = (message, defaultValue, options) => openTabkhaDialog({ ...(options || {}), message, defaultValue, input: true });
 
     /* ---------- Global avatar sync ---------- */
     function getStoredProfile(key) {

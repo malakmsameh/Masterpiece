@@ -48,7 +48,7 @@
 
     async function loadLookups() {
         try {
-            const response = await fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } });
+            const response = await fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}&groups=categories,dietary_preferences,meal_types`, { headers: { Accept: 'application/json' } });
             if (!response.ok) return;
             const lookups = await response.json();
             [[category, lookups.categories, 'All cuisines'], [dietary, lookups.dietary_preferences, 'Any dietary preference'], [meal, lookups.meal_types, 'Any meal type']].forEach(([select, values, label]) => {

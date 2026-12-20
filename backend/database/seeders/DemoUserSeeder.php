@@ -19,7 +19,7 @@ class DemoUserSeeder extends Seeder
             ['Yazan', 'male'],
             ['Noor', 'prefer not to say'],
         ] as [$name, $gender]) {
-            User::query()->updateOrCreate(
+            User::query()->firstOrCreate(
                 ['email' => strtolower($name).'@gmail.com'],
                 [
                     'name' => $name,

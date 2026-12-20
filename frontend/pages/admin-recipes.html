@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261216-phase6c">
-    <link rel="stylesheet" href="../css/admin-recipes.css">
-    <link rel="stylesheet" href="../css/admin-api.css">
-    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261216-7">
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/admin-recipes.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/admin-api.css?v=20261220-2">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
@@ -60,6 +60,19 @@
                 <select id="filterDiet" class="input-field">
                     <option value="">All Dietary</option>
                 </select>
+                <select id="filterTranslationLocale" class="input-field" aria-label="Translation language">
+                    <option value="">All translation languages</option>
+                    <option value="ar">Arabic translation</option>
+                    <option value="en">English translation</option>
+                </select>
+                <select id="filterTranslationStatus" class="input-field" aria-label="Translation status">
+                    <option value="">All translation statuses</option>
+                    <option value="needs_review">Needs review</option>
+                    <option value="pending_review">Pending review</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="draft">Draft</option>
+                </select>
                 <button type="button" class="btn btn-primary" data-action="filter-recipes">Filter</button>
             </div>
             <div class="table-container">
@@ -69,7 +82,7 @@
                         <button type="button" class="btn btn-sm btn-outline" data-action="export-recipes">Export CSV</button>
                     </div>
                 </div>
-                <table>
+                <table class="admin-recipes-table">
                     <thead>
                         <tr>
                             <th>Photo</th>
@@ -151,9 +164,9 @@
     </div>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261216-1"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
     <script src="../javascript/admin-api.js"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js"></script>
+<script src="../javascript/admin-connect.js?v=20261220-5"></script>
 </body>
 </html>

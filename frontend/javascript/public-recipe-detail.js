@@ -164,7 +164,7 @@
     function populateIngredientChoices() {
         const select = document.getElementById('extraIngredient');
         if (!select) return;
-        fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } })
+        fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}&groups=ingredients`, { headers: { Accept: 'application/json' } })
             .then(response => response.ok ? response.json() : Promise.reject())
             .then(data => {
                 ingredientCatalog = data.ingredients || [];

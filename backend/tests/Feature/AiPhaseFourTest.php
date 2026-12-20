@@ -91,6 +91,20 @@ class AiPhaseFourTest extends TestCase
         $this->assertSame(0, Recipe::count());
     }
 
+    public function test_provider_connection_failure_returns_service_unavailable_and_releases_guest_allowance(): void
+    {
+        config(['services.groq.api_key' => 'test-key', 'ai.generator.guest_daily_limit' => 2, 'ai.generator.guest_ip_daily_limit' => 20]);
+        Category::create(['name' => 'Breakfast', 'name_ar' => 'فطور', 'description' => '', 'description_ar' => '']);
+        Http::fake(['api.groq.com/*' => Http::failedConnection()]);
+
+        $this->postJson('/api/ai-recipes/generate', [
+            'locale' => 'en', 'mode' => 'describe', 'description' => 'Quick breakfast',
+        ])->assertStatus(502)->assertJsonPath('message', 'The recipe service is temporarily unavailable. Please try again shortly.');
+
+        $this->assertDatabaseHas('ai_generation_usages', ['mode' => 'describe', 'status' => 'failure', 'failure_code' => 'provider_connection_failure']);
+        $this->assertSame(0, (int) \Illuminate\Support\Facades\DB::table('ai_generation_quota_counters')->sum('reserved_count'));
+    }
+
     public function test_guest_quota_is_server_enforced_across_requests_and_public_api_validates_inputs(): void
     {
         config(['services.groq.api_key' => 'test-key', 'ai.generator.guest_daily_limit' => 1, 'ai.generator.guest_ip_daily_limit' => 20]);

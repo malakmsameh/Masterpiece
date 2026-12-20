@@ -63,6 +63,33 @@ class RecipeTranslationApiTest extends TestCase
         $this->getJson('/api/admin/recipes/1/translations')->assertUnauthorized();
     }
 
+    public function test_admin_recipe_list_searches_translation_titles_and_filters_translation_review_state(): void
+    {
+        $category = Category::create(['name' => 'Breakfast', 'name_ar' => 'فطور', 'description' => '', 'description_ar' => '']);
+        $recipe = Recipe::create([
+            'category_id' => $category->id, 'title' => 'Legacy title', 'title_ar' => 'عنوان قديم',
+            'description' => '', 'description_ar' => '', 'instructions' => '', 'instructions_ar' => '',
+            'preparation_time' => 0, 'cooking_time' => 0, 'servings' => 1, 'status' => 'draft',
+        ]);
+        RecipeTranslation::create([
+            'recipe_id' => $recipe->id, 'locale' => 'en', 'title' => 'Translation-only title',
+            'status' => 'needs_review', 'content_source' => 'manual', 'source_locale' => 'en',
+        ]);
+        RecipeTranslation::create([
+            'recipe_id' => $recipe->id, 'locale' => 'ar', 'title' => 'عنوان للمراجعة',
+            'status' => 'pending_review', 'content_source' => 'manual', 'source_locale' => 'ar',
+        ]);
+        $admin = Admin::create(['name' => 'Recipe reviewer', 'email' => 'recipe-reviewer@example.test', 'password' => 'password', 'is_active' => true]);
+        $this->actingAs($admin, 'sanctum');
+
+        $this->getJson('/api/admin/recipes?search=Translation-only%20title')->assertOk()
+            ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);
+        $this->getJson('/api/admin/recipes?translation_locale=ar&translation_status=pending_review')->assertOk()
+            ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);
+        $this->getJson('/api/admin/recipes?translation_locale=en&translation_status=approved')->assertOk()
+            ->assertJsonPath('total', 0);
+    }
+
     public function test_admin_can_review_translation_and_existing_ingredient_line_ids_are_preserved(): void
     {
         $category = Category::create(['name' => 'Breakfast', 'name_ar' => 'فطور', 'description' => '', 'description_ar' => '']);

@@ -92,6 +92,12 @@ class AiRecipeGeneratorController extends Controller
 
         try {
             $completion = $ai->jsonWithUsage('public_recipe_generator', $requestContext, $locale);
+            if (($completion['failure_code'] ?? null) !== null) {
+                $quotas->record($request, $mode, 'failure', $completion);
+                $quotas->releaseGenerationAllowance($request);
+
+                return response()->json(['message' => $this->t($locale, 'The recipe service is temporarily unavailable. Please try again shortly.')], 502);
+            }
             $proposal = $completion['data'];
             if (! is_array($proposal) || ! $this->validProposal(
                 $proposal,

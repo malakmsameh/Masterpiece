@@ -24,6 +24,11 @@
 .modal-close:hover { background:#f2eee7; color:#263b31; }
 .modal-open { overflow:hidden; }
 .admin-form-error { color:#b42318; margin:0; }
+.status-needs-review { color:#80551c; background:#fff0d3; }
+.status-rejected { color:#8f3535; background:#f8e1de; }
+.status-draft,.status-missing { color:#59645d; background:#edf0eb; }
+.translation-status-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-block:4px; }
+.translation-status-row .status-badge { white-space:nowrap; }
 .admin-checkbox-field { display:flex; align-items:center; gap:10px; }
 .admin-checkbox-field input { width:18px; height:18px; }
 .sidebar-toggle { display:none; align-items:center; gap:10px; margin:8px 16px 0; padding:10px 12px; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-white); color:var(--text-main); font:inherit; cursor:pointer; }
@@ -50,6 +55,8 @@
 .main-content .action-links button[data-recipe-delete]:hover { border-color:#b96c5d; background:#efd2cb; color:#762f24; }
 .admin-recipe-thumb { display:block; width:82px; height:58px; object-fit:cover; border-radius:9px; background:#eee9df; }
 .admin-recipe-thumb-empty { display:inline-flex; width:82px; height:58px; align-items:center; justify-content:center; border:1px dashed #cfc6b8; border-radius:9px; color:#756f65; background:#f5f1e9; font-size:.72rem; }
+.main-content .table-container:has(.admin-recipes-table) { overflow-x:auto; overscroll-behavior-inline:contain; }
+.admin-recipes-table { min-width:1040px; }
 .api-pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:14px 4px; color:#625d54; }
 .api-pagination button:disabled { opacity:.5; cursor:not-allowed; }
 .category-card { background:#fffdf9; border:1px solid #e8e1d7; border-radius:12px; padding:16px; }

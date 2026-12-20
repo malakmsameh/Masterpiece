@@ -67,7 +67,7 @@
             api.request('/user/favorites?page=1'),
             api.request('/user/meal-plans?page=1'),
             api.request('/user/disliked-ingredients'),
-            api.request('/lookups'),
+            api.request('/lookups?groups=ingredients,allergies,dietary_preferences'),
             api.request('/user/preferences')
         ]);
         const value = result => result.status === 'fulfilled' ? result.value : {};
@@ -107,11 +107,54 @@
     });
 
     const preferencesModal = $('preferencesModal');
+    let activeModal = null;
+    let modalReturnFocus = null;
+    const openModal = modal => {
+        if (!modal) return;
+        modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        activeModal = modal;
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        const heading = modal.querySelector('h1, h2, h3, h4');
+        if (heading?.id) modal.setAttribute('aria-labelledby', heading.id);
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
+        const firstField = modal.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
+        firstField?.focus();
+    };
+    const closeModal = modal => {
+        if (!modal) return;
+        modal.classList.remove('active');
+        if (activeModal === modal) {
+            activeModal = null;
+            document.body.classList.toggle('modal-open', Boolean(document.querySelector('.modal-overlay.active,.tax-modal.open')));
+            if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
+            modalReturnFocus = null;
+        }
+    };
+    document.addEventListener('keydown', event => {
+        if (!activeModal) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal(activeModal);
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...activeModal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length > 0);
+        if (!focusable.length) { event.preventDefault(); activeModal.focus(); return; }
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }, true);
+    [preferencesModal, $('changePasswordModal')].forEach(modal => modal?.addEventListener('click', event => {
+        if (event.target === modal) closeModal(modal);
+    }));
     document.querySelectorAll('[data-action="edit-preferences"]').forEach(button => button.addEventListener('click', event => {
         event.preventDefault();
-        preferencesModal?.classList.add('active');
+        openModal(preferencesModal);
     }));
-    $('cancelPrefsBtn')?.addEventListener('click', () => preferencesModal?.classList.remove('active'));
+    $('cancelPrefsBtn')?.addEventListener('click', () => closeModal(preferencesModal));
     $('savePrefsBtn')?.addEventListener('click', async () => {
         const button = $('savePrefsBtn');
         button.disabled = true;
@@ -126,15 +169,15 @@
                 daily_water_target: Number($('prefWaterTarget').value)
             }});
             setProfile(result.user.profile);
-            preferencesModal?.classList.remove('active');
+            closeModal(preferencesModal);
             say('Your profile goals were saved.');
         } catch (error) { say(error.message, true); }
         finally { button.disabled = false; }
     });
 
     const passwordModal = $('changePasswordModal');
-    $('changePasswordBtn')?.addEventListener('click', () => passwordModal?.classList.add('active'));
-    $('cancelPassBtn')?.addEventListener('click', () => passwordModal?.classList.remove('active'));
+    $('changePasswordBtn')?.addEventListener('click', () => openModal(passwordModal));
+    $('cancelPassBtn')?.addEventListener('click', () => closeModal(passwordModal));
     $('savePassBtn')?.addEventListener('click', async () => {
         const current = $('currentPass').value;
         const password = $('newPass').value;
@@ -147,7 +190,7 @@
                 current_password: current, password, password_confirmation: confirmation
             }});
             $('currentPass').value = $('newPass').value = $('confirmPass').value = '';
-            passwordModal?.classList.remove('active');
+            closeModal(passwordModal);
             say(result.message);
         } catch (error) { say(error.message, true); }
         finally { button.disabled = false; }

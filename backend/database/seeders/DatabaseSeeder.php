@@ -12,11 +12,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        if (! app()->environment('local', 'testing')) {
+            throw new \RuntimeException('Tabkha demo data may only be seeded in local or testing environments.');
+        }
+
 		$this->call([
             AdminSeeder::class,
             MiddleEasternDatasetSeeder::class,
             DemoUserSeeder::class,
+            UserProfileSeeder::class,
+            SubscriptionPlanSeeder::class,
         ]);
     }
 }
