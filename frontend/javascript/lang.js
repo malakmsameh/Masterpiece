@@ -163,7 +163,16 @@
             themeButton.style.bottom = '64px';
         }
         if (host.matches('.header-actions, .admin-header-actions')) host.append(languageButton, themeButton);
-        else if (host.matches('.sidebar')) (host.querySelector('.sidebar-logo') || host).append(languageButton, themeButton);
+        else if (host.matches('.sidebar')) {
+            const logo = host.querySelector('.sidebar-logo') || host;
+            let controls = logo.querySelector('.sidebar-controls');
+            if (!controls) {
+                controls = document.createElement('div');
+                controls.className = 'sidebar-controls';
+                logo.append(controls);
+            }
+            controls.append(languageButton, themeButton);
+        }
         else host.append(languageButton, themeButton);
         updateLanguageButton();
         applyTheme();

@@ -193,7 +193,9 @@ html[dir="rtl"] .hero-social .avatars .av:first-child { margin-inline-start: 0; 
     .recipe-hero { grid-template-columns: minmax(0, 1fr); }
     .recipe-hero-img { min-height: 220px; }
     .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dashboard-layout > .sidebar, .tax-layout > .sidebar { width: 100%; max-height: min(42vh, 340px); overflow-y: auto; }
+    /* The admin menu expands in the page flow on phones. Let the document own
+       vertical scrolling so the sidebar never creates a second scrollbar. */
+    .dashboard-layout > .sidebar, .tax-layout > .sidebar { width: 100%; height: auto; max-height: none; overflow: visible; }
     .sidebar-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .main-content { padding: 20px 16px; }
     .ai-generator-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

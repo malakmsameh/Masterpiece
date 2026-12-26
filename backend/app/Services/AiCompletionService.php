@@ -15,15 +15,15 @@ class AiCompletionService
         return $result['content'];
     }
 
-    public function json(string $feature, array $context, string $locale = 'en'): ?array
+    public function json(string $feature, array $context, string $locale = 'en', ?array $schema = null): ?array
     {
-        return $this->jsonWithUsage($feature, $context, $locale)['data'];
+        return $this->jsonWithUsage($feature, $context, $locale, $schema)['data'];
     }
 
     /** Provider metadata is returned for internal usage accounting only. */
-    public function jsonWithUsage(string $feature, array $context, string $locale = 'en'): array
+    public function jsonWithUsage(string $feature, array $context, string $locale = 'en', ?array $schema = null): array
     {
-        $result = $this->complete($feature, $context, [], true, $locale);
+        $result = $this->complete($feature, $context, [], true, $locale, $schema);
         $data = null;
         if (is_string($result['content'])) {
             $decoded = json_decode($result['content'], true);
@@ -32,7 +32,7 @@ class AiCompletionService
         return ['data' => $data, ...$result['usage']];
     }
 
-    private function complete(string $feature, array $context, array $history, bool $structured, string $locale): array
+    private function complete(string $feature, array $context, array $history, bool $structured, string $locale, ?array $schema = null): array
     {
         $provider = config('ai.provider', 'groq');
         $model = (string) config('services.groq.model', 'openai/gpt-oss-120b');
@@ -59,7 +59,11 @@ class AiCompletionService
                 'temperature' => $structured ? 0.15 : 0.2,
                 'max_tokens' => $structured ? 3200 : 600,
             ];
-            if ($structured) $payload['response_format'] = ['type' => 'json_object'];
+            if ($structured) {
+                $payload['response_format'] = $schema
+                    ? ['type' => 'json_schema', 'json_schema' => ['name' => 'tabkha_'.$feature, 'strict' => true, 'schema' => $schema]]
+                    : ['type' => 'json_object'];
+            }
             $response = Http::acceptJson()->withToken($key)
                 ->connectTimeout(config('ai.connect_timeout', 5))
                 ->timeout(config('ai.timeout', 24))

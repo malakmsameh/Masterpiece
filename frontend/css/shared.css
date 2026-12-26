@@ -656,6 +656,10 @@ html[dir="rtl"] .dashboard-layout,html[dir="rtl"] .tax-layout{direction:rtl}
 html[dir="rtl"] .action-links button{margin-inline-end:8px;margin-right:0}
 html[dir="rtl"] .header-actions{direction:rtl}
 html[dir="rtl"] .sidebar-logo .admin-badge{margin-inline-start:8px;margin-left:0}
+/* Keep admin language/theme controls grouped and place them on the outer edge:
+   left in RTL Arabic, right in LTR English. */
+.sidebar-logo{display:flex;flex-wrap:wrap;align-items:center}
+.sidebar-logo .sidebar-controls{flex:0 0 100%;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-block-start:10px}
 html[dir="rtl"] .modal-actions{justify-content:flex-start}
 html[dir="rtl"] .recipe-card-ar{text-align:end}
 html[dir="rtl"] .api-pagination{justify-content:flex-start}

@@ -53,4 +53,18 @@ class GroqChatServiceTest extends TestCase
         $this->assertSame(3000, $result['total_tokens']);
         $this->assertSame(0.0025, $result['estimated_cost']);
     }
+
+    public function test_structured_completion_can_enforce_a_strict_json_schema(): void
+    {
+        config(['services.groq.api_key' => 'test-secret', 'services.groq.base_url' => 'https://api.groq.com/openai/v1']);
+        Http::fake(['api.groq.com/*' => Http::response(['choices' => [['message' => ['content' => '{"title":"Mansaf"}']]]], 200)]);
+        $schema = ['type' => 'object', 'additionalProperties' => false, 'properties' => ['title' => ['type' => 'string']], 'required' => ['title']];
+
+        $result = app(\App\Services\AiCompletionService::class)->jsonWithUsage('recipe_translator', [], 'en', $schema);
+
+        $this->assertSame(['title' => 'Mansaf'], $result['data']);
+        Http::assertSent(fn ($request) => $request['response_format']['type'] === 'json_schema'
+            && $request['response_format']['json_schema']['strict'] === true
+            && $request['response_format']['json_schema']['schema'] === $schema);
+    }
 }

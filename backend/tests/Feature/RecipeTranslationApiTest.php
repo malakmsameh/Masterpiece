@@ -10,6 +10,7 @@ use App\Models\Recipe;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeTranslation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class RecipeTranslationApiTest extends TestCase
@@ -62,6 +63,37 @@ class RecipeTranslationApiTest extends TestCase
     public function test_admin_translation_endpoints_require_admin_authentication(): void
     {
         $this->getJson('/api/admin/recipes/1/translations')->assertUnauthorized();
+    }
+
+    public function test_translation_generation_uses_groq_strict_schema_and_returns_an_unsaved_review_proposal(): void
+    {
+        config(['services.groq.api_key' => 'test-secret', 'services.groq.model' => 'openai/gpt-oss-120b', 'services.groq.base_url' => 'https://api.groq.com/openai/v1']);
+        $category = Category::create(['name' => 'Main', 'name_ar' => 'طبق رئيسي', 'description' => '', 'description_ar' => '']);
+        $ingredient = Ingredient::create(['name' => 'rice', 'name_ar' => 'أرز', 'default_unit' => 'cup']);
+        $recipe = Recipe::create([
+            'category_id' => $category->id, 'title' => 'Rice dish', 'title_ar' => 'طبق أرز',
+            'description' => 'A rice dish', 'description_ar' => 'طبق من الأرز', 'instructions' => 'Cook the rice.', 'instructions_ar' => 'اطبخ الأرز.',
+            'preparation_time' => 10, 'cooking_time' => 20, 'servings' => 2, 'status' => 'draft',
+        ]);
+        $line = RecipeIngredient::create(['recipe_id' => $recipe->id, 'ingredient_id' => $ingredient->id, 'quantity' => 2, 'unit' => 'cup']);
+        RecipeTranslation::create([
+            'recipe_id' => $recipe->id, 'locale' => 'en', 'title' => 'Rice dish', 'description' => 'A rice dish',
+            'instructions' => 'Cook the rice.', 'status' => 'needs_review', 'content_source' => 'original', 'source_locale' => 'en',
+        ]);
+        $translationContent = json_encode([
+            'title' => 'طبق أرز', 'description' => 'طبق من الأرز', 'instructions' => 'اطبخ الأرز.', 'nutrition_note' => '',
+            'ingredient_units' => [['recipe_ingredient_id' => $line->id, 'unit_label' => 'كوب', 'notes' => '']],
+        ], JSON_UNESCAPED_UNICODE);
+        Http::fake(['api.groq.com/*' => Http::response(['choices' => [['message' => ['content' => $translationContent]]]], 200)]);
+        $admin = Admin::create(['name' => 'Translator', 'email' => 'schema-translator@example.test', 'password' => 'password', 'is_active' => true]);
+        $this->actingAs($admin, 'sanctum');
+
+        $this->postJson("/api/admin/recipes/{$recipe->id}/translations/ar/generate?locale=ar", ['source_locale' => 'en'])
+            ->assertOk()->assertJsonPath('saved', false)->assertJsonPath('proposal.ingredient_units.0.recipe_ingredient_id', $line->id);
+        $this->assertDatabaseMissing('recipe_translations', ['recipe_id' => $recipe->id, 'locale' => 'ar']);
+        Http::assertSent(fn ($request) => $request['response_format']['type'] === 'json_schema'
+            && $request['response_format']['json_schema']['strict'] === true
+            && $request['response_format']['json_schema']['schema']['properties']['ingredient_units']['items']['properties']['recipe_ingredient_id']['type'] === 'integer');
     }
 
     public function test_admin_taxonomy_api_returns_only_the_selected_name_and_updates_one_locale(): void
@@ -144,6 +176,10 @@ class RecipeTranslationApiTest extends TestCase
 
         $this->getJson('/api/admin/recipes?locale=en&search=Translation-only%20title')->assertOk()
             ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);
+        $this->getJson('/api/admin/recipes?locale=en&search=عنوان%20للمراجعة')->assertOk()->assertJsonPath('total', 0);
+        $this->getJson('/api/admin/recipes?locale=en&search=عنوان%20للمراجعة&search_all_locales=1')->assertOk()
+            ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id)
+            ->assertJsonPath('data.0.title', 'Legacy title')->assertJsonMissingPath('data.0.title_ar');
         $this->getJson('/api/admin/recipes?translation_locale=ar&translation_status=pending_review')->assertOk()
             ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);
         $this->getJson('/api/admin/recipes?translation_locale=en&translation_status=approved')->assertOk()

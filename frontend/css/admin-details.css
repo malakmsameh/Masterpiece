@@ -29,6 +29,17 @@
 .translation-tabs { display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border-color,#e8e1d7); }
 .translation-tabs [role="tab"] { padding:10px 14px; border:0; border-bottom:3px solid transparent; background:transparent; color:inherit; cursor:pointer; }
 .translation-tabs [aria-selected="true"] { border-bottom-color:var(--primary-color,#244b3b); color:var(--primary-color,#244b3b); font-weight:700; }
+.translation-tabs [role="tab"] { display:inline-flex; align-items:center; gap:8px; min-height:44px; border-radius:10px 10px 0 0; }
+.translation-tabs .status-badge { font-size:.68rem; }
+.translation-management { overflow:hidden; }
+.translation-management .detail-title { margin-bottom:12px; }
+.translation-management .translation-editor > label { min-width:0; }
+.translation-management .translation-editor .input-field { width:100%; min-width:0; box-sizing:border-box; }
+.translation-management .translation-editor textarea { min-height:104px; resize:vertical; }
+.translation-lines { margin-block:8px; }
+.translation-line { background:var(--bg-cream,#f7f1e6); }
+.translation-line > strong { overflow-wrap:anywhere; }
+.translation-management .action-links button { min-height:42px; }
 .translation-legacy { padding:16px 0; overflow-wrap:anywhere; }
 .translation-legacy pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
 .admin-recipe-thumb { display:block; width:82px; height:58px; object-fit:cover; border-radius:9px; background:#eee9df; }

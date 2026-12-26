@@ -35,7 +35,29 @@ class RecipeTranslationController extends Controller
             'source_unit_label' => $sourceUnits->get($line->id)?->unit_label,
             'source_note' => $line->{$noteField},
         ])->values()->all();
-        $proposal = $ai->json('recipe_translator', [
+        $lineSchema = [
+            'type' => 'object',
+            'additionalProperties' => false,
+            'properties' => [
+                'recipe_ingredient_id' => ['type' => 'integer'],
+                'unit_label' => ['type' => 'string'],
+                'notes' => ['type' => 'string'],
+            ],
+            'required' => ['recipe_ingredient_id', 'unit_label', 'notes'],
+        ];
+        $schema = [
+            'type' => 'object',
+            'additionalProperties' => false,
+            'properties' => [
+                'title' => ['type' => 'string'],
+                'description' => ['type' => 'string'],
+                'instructions' => ['type' => 'string'],
+                'nutrition_note' => ['type' => 'string'],
+                'ingredient_units' => ['type' => 'array', 'items' => $lineSchema],
+            ],
+            'required' => ['title', 'description', 'instructions', 'nutrition_note', 'ingredient_units'],
+        ];
+        $completion = $ai->jsonWithUsage('recipe_translator', [
             'source_locale' => $sourceLocale,
             'target_locale' => $locale,
             'source_recipe' => [
@@ -52,15 +74,22 @@ class RecipeTranslationController extends Controller
                 'title' => 'string', 'description' => 'string', 'instructions' => 'string', 'nutrition_note' => 'string',
                 'ingredient_units' => [['recipe_ingredient_id' => 'integer copied exactly', 'unit_label' => 'string', 'notes' => 'string']],
             ],
-        ], $locale);
+        ], $locale, $schema);
+        $proposal = $completion['data'];
 
         if (! is_array($proposal) || ! $this->validTranslationProposal($proposal, $lines)) {
-            return response()->json(['message' => 'The translator returned an incomplete or malformed result. No translation was saved; try generating again.'], 502);
+            $message = $locale === 'ar'
+                ? 'تعذر إنشاء ترجمة مكتملة. لم يُحفظ أي محتوى؛ حاول مرة أخرى أو حرّر الترجمة يدوياً.'
+                : 'The translator could not create a complete result. Nothing was saved; try again or edit the translation manually.';
+            return response()->json(['message' => $message, 'failure_code' => $completion['failure_code']], 502);
         }
         $sourceFreeText = $source->title.' '.$source->description.' '.$source->instructions.' '.$source->nutrition_note.' '.collect($lines)->pluck('source_note')->implode(' ').' '.collect($lines)->pluck('source_unit_label')->implode(' ');
         $targetFreeText = $proposal['title'].' '.$proposal['description'].' '.$proposal['instructions'].' '.$proposal['nutrition_note'].' '.collect($proposal['ingredient_units'])->pluck('notes')->implode(' ').' '.collect($proposal['ingredient_units'])->pluck('unit_label')->implode(' ');
         if (! $this->sameNumericTokens($sourceFreeText, $targetFreeText)) {
-            return response()->json(['message' => 'The generated translation changed numeric details. Nothing was saved; regenerate or translate it manually.'], 422);
+            $message = $locale === 'ar'
+                ? 'غيّرت الترجمة تفاصيل رقمية. لم يُحفظ شيء؛ حاول مجدداً أو حرّر الترجمة يدوياً.'
+                : 'The generated translation changed numeric details. Nothing was saved; regenerate or edit it manually.';
+            return response()->json(['message' => $message], 422);
         }
 
         return response()->json(['source_locale' => $sourceLocale, 'target_locale' => $locale, 'proposal' => $proposal, 'saved' => false, 'message' => 'Review and edit this translation, then save it as a draft. It is not approved or public.']);

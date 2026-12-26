@@ -22,7 +22,7 @@
 .sidebar-exit:hover { text-decoration: underline; }
 
 /* --- MAIN CONTENT --- */
-.main-content { flex: 1; padding: 32px 40px; background: var(--bg-cream); overflow-y: auto; }
+.main-content { flex: 1; min-width:0; padding: 32px 40px; background: var(--bg-cream); overflow-y: auto; }
 
 /* --- ADMIN SPECIFIC --- */
 .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
@@ -115,3 +115,31 @@ tr:hover { background: #FAFAFA; }
     .admin-recipes-table th,
     .admin-recipes-table td { padding: 12px 14px; }
 }
+
+/* Give the management table a deliberate column rhythm instead of squeezing text/actions. */
+.main-content .table-container:has(.admin-recipes-table) { overflow-x:auto; overscroll-behavior-inline:contain; }
+.admin-recipes-table { min-width:1280px; table-layout:fixed; }
+.admin-recipes-table th:nth-child(1),.admin-recipes-table td:nth-child(1){width:96px}
+.admin-recipes-table th:nth-child(2),.admin-recipes-table td:nth-child(2){width:205px}
+.admin-recipes-table th:nth-child(3),.admin-recipes-table td:nth-child(3){width:135px}
+.admin-recipes-table th:nth-child(4),.admin-recipes-table td:nth-child(4){width:145px}
+.admin-recipes-table th:nth-child(5),.admin-recipes-table td:nth-child(5){width:150px}
+.admin-recipes-table th:nth-child(6),.admin-recipes-table td:nth-child(6){width:90px}
+.admin-recipes-table th:nth-child(7),.admin-recipes-table td:nth-child(7){width:110px}
+.admin-recipes-table th:nth-child(8),.admin-recipes-table td:nth-child(8){width:205px}
+.admin-recipes-table th:nth-child(9),.admin-recipes-table td:nth-child(9){width:235px}
+.admin-recipes-table td { overflow-wrap:anywhere; }
+.admin-recipes-table .action-links { flex-wrap:nowrap; }
+.admin-recipes-table .action-links button { white-space:nowrap; }
+.admin-recipes-table th:last-child,.admin-recipes-table td:last-child { position:sticky; inset-inline-end:0; z-index:2; background:var(--bg-white,#fffdf9); box-shadow:-8px 0 12px -12px rgba(32,48,39,.75); }
+.admin-recipes-table tbody tr:nth-child(odd) td:last-child { background:#eee9df; }
+.admin-recipes-table tbody tr:nth-child(even) td:last-child { background:#fffdf9; }
+.filter-bar { flex-wrap:wrap; align-items:center; }
+.filter-bar #recipeSearch { flex:1 1 230px; min-width:200px; }
+.filter-bar select { flex:1 1 145px; width:auto; min-width:0; }
+.filter-bar > button { flex:0 0 auto; }
+.recipe-search-all-label { flex:1 1 100%; }
+.recipe-search-all-label { display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:4px; color:var(--text-muted); font-size:.85rem; }
+.recipe-search-all-label input { width:18px; height:18px; accent-color:var(--accent-green); }
+@media(max-width:1024px){.recipe-search-all-label{grid-column:1/-1}}
+@media(max-width:480px){.admin-recipes-table{min-width:1220px}.admin-recipes-table .action-links{flex-wrap:wrap}}

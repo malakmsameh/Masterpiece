@@ -23,6 +23,7 @@ class RecipeController extends Controller
         $titleField = $locale === 'ar' ? 'title_ar' : 'title';
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
+            'search_all_locales' => ['sometimes', 'boolean'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'in:draft,published'],
             'source_type' => ['nullable', 'in:admin,ai'],
@@ -42,9 +43,17 @@ class RecipeController extends Controller
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(fn ($builder) => $builder
-                ->where($titleField, 'like', "%{$search}%")
-                ->orWhereHas('translations', fn ($translations) => $translations->where('locale', $locale)->where('title', 'like', "%{$search}%")));
+            $query->where(function ($builder) use ($titleField, $search, $filters): void {
+                $builder->where($titleField, 'like', "%{$search}%");
+                if ($filters['search_all_locales'] ?? false) {
+                    $otherTitleField = $titleField === 'title' ? 'title_ar' : 'title';
+                    $builder->orWhere($otherTitleField, 'like', "%{$search}%")
+                        ->orWhereHas('translations', fn ($translations) => $translations->where('title', 'like', "%{$search}%"));
+                } else {
+                    $locale = $titleField === 'title_ar' ? 'ar' : 'en';
+                    $builder->orWhereHas('translations', fn ($translations) => $translations->where('locale', $locale)->where('title', 'like', "%{$search}%"));
+                }
+            });
         }
 
         foreach (['category_id', 'status', 'difficulty', 'source_type'] as $filter) {
