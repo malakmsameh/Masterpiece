@@ -10,6 +10,8 @@
     const tokenKey = 'sahtein_admin_token';
     function token() { return sessionStorage.getItem(tokenKey); }
     async function request(path, options = {}) {
+        const locale = window.SahteinLang?.getLanguage?.() || 'ar';
+        if (/^\/admin\/(?!login(?:\?|$))/.test(path) && !/[?&]locale=/.test(path)) path += `${path.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`;
         const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
         if (token()) headers.Authorization = 'Bearer ' + token();
         let response;

@@ -26,7 +26,7 @@
     const page = (name) => `${/\/pages\//.test(location.pathname) ? '' : 'pages/'}${name}`;
     const backendBase = String(api?.base || '').replace(/\/api\/?$/, '');
     const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-    const localized = (row, key) => window.SahteinLang?.value(row, key) || row?.[key] || row?.[`${key}_ar`] || '';
+    const localized = (row, key) => window.SahteinLang?.value(row, key) ?? '';
     const tr = (value) => window.SahteinLang?.t(value) || value;
 
     function scrollToLatest() {

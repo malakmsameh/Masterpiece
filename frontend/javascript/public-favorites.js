@@ -3,7 +3,7 @@
     const grid = document.getElementById('favoritesGrid');
     if (!grid) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const api = window.SahteinApi;
     const empty = document.getElementById('favoritesEmpty');
     const count = document.getElementById('favoritesCount');

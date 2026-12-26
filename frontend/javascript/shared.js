@@ -29,7 +29,7 @@
         request: async function (path, options) {
             const config = options || {};
             const locale = window.SahteinLang?.getLanguage?.() || window.SahteinLang?.locale || 'ar';
-            if (/^\/(?:recipes(?:\/|\?|$)|categories(?:\?|$)|lookups(?:\?|$)|recipe-assistant(?:\/|\?|$)|user\/(?:favorites|meal-plans|food-logs|recipe-assistant\/conversations)(?:\/|\?|$))/.test(path) && !/[?&]locale=/.test(path)) {
+            if (/^\/(?:recipes(?:\/|\?|$)|categories(?:\?|$)|lookups(?:\?|$)|recipe-assistant(?:\/|\?|$)|user\/(?:favorites|meal-plans|food-logs|disliked-ingredients|preferences|recipe-assistant\/conversations)(?:\/|\?|$))/.test(path) && !/[?&]locale=/.test(path)) {
                 path += `${path.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`;
             }
             const headers = Object.assign({ Accept: 'application/json' }, config.headers || {});

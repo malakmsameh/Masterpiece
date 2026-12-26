@@ -4,7 +4,7 @@
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const siteBase = apiBase.replace(/\/api\/?$/, '');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const tr = value => window.SahteinLang?.t(value) || value;
     const imageUrl = value => /^https?:\/\//i.test(value || '') ? value : `${siteBase}${value?.startsWith('/') ? value : `/${value || ''}`}`;
     const grid = document.getElementById('publicRecipeGrid');

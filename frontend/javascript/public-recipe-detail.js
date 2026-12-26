@@ -4,7 +4,7 @@
     const siteBase = apiBase.replace(/\/api\/?$/, '');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const tr = value => window.SahteinLang?.t(value) || value;
-    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const display = value => value == null || value === '' ? '—' : esc(value);
     const host = document.getElementById('publicRecipeDetail');
     if (!host) return;

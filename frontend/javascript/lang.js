@@ -229,6 +229,9 @@
             loadDictionary(language, generation);
         }
         window.dispatchEvent(new CustomEvent('tabkha:language-changed', { detail: { language } }));
+        // Reload page data through locale-scoped API queries. This prevents already
+        // rendered cards, forms, and dynamic messages from retaining the old locale.
+        window.location.reload();
     }
 
     setDocumentDirection();
@@ -236,9 +239,18 @@
     window.SahteinLang = {
         t: value => activeLanguage === 'ar' ? textFor(value) : value,
         value: (row, field = 'name') => {
-            if (!row) return '';
-            if (activeLanguage === 'ar') return row[`${field}_ar`] || row[field] || '';
-            return row[field] || '';
+            if (!row || typeof row !== 'object') return '';
+            const otherLocale = activeLanguage === 'ar' ? 'en' : 'ar';
+            const localizedKey = activeLanguage === 'ar' ? `${field}_ar` : field;
+            const otherKey = activeLanguage === 'ar' ? field : `${field}_ar`;
+            if (row.locale && row.locale !== activeLanguage) return '';
+            if (row.locale === activeLanguage) return row[field] ?? '';
+            if (Object.prototype.hasOwnProperty.call(row, localizedKey)) return row[localizedKey] ?? '';
+            // Locale-scoped API payloads use a canonical field such as `name`.
+            // If the row carries a sibling locale field, it is bilingual legacy data,
+            // so a missing selected locale must stay missing instead of falling back.
+            if (Object.prototype.hasOwnProperty.call(row, otherKey)) return '';
+            return row[field] ?? '';
         },
         isArabic: () => activeLanguage === 'ar',
         localize,

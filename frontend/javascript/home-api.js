@@ -6,7 +6,7 @@
     const cuisines = document.getElementById('homeCuisineGrid');
     if (!recipeGrid && !cuisines) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const siteBase = api.base.replace(/\/api\/?$/, '');
     const imageUrl = value => /^https?:\/\//i.test(value || '') ? value : `${siteBase}${value?.startsWith('/') ? value : `/${value || ''}`}`;
 

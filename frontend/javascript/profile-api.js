@@ -78,8 +78,8 @@
         const preferences = value(preferencesResult);
         renderSavedCount({...favorites, plans:plans.total||0});
         const select=$('dislikedIngredients');
-        if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
-        const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||item.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
+        if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
+        const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
         fillSelect('userAllergies',lookups.allergies||[],(preferences.allergies||[]).map(item=>item.id));
         fillSelect('userDietaryPreferences',lookups.dietary_preferences||[],(preferences.dietary_preferences||[]).map(item=>item.id));
     }

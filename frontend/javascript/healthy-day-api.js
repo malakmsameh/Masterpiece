@@ -3,7 +3,7 @@
     const api = window.SahteinApi;
     const recipesHost = document.getElementById('healthyDayRecipes');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) || row?.[field] || row?.[`${field}_ar`] || '';
+    const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const foodForm = document.getElementById('foodLogForm');
     let recipeChoices = [];
     let activeFastStartedAt = null;

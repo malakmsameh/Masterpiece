@@ -12,7 +12,7 @@
     form.elements.end_date.value = dateInput(end);
     let recipes = [], mealTypes = [];
     const showMessage = (text, error = false) => { $('mealPlannerMessage').textContent = text; $('mealPlannerMessage').style.color = error ? '#b42318' : ''; };
-    const recipeLabel = row => window.SahteinLang?.value(row, 'title') || row.title || row.title_ar || '';
+    const recipeLabel = row => window.SahteinLang?.value(row, 'title') ?? '';
     function addRow() {
         const wrap = document.createElement('div'); wrap.className = 'planned-meal-row';
         const opts = recipes.map(r => `<option value="${r.id}">${esc(recipeLabel(r))}</option>`).join('');
