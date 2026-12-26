@@ -12,8 +12,8 @@ class StoreTagRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('tags', 'slug')],
             'color' => ['nullable', 'string', 'max:20'],
             'is_active' => ['sometimes', 'boolean'],

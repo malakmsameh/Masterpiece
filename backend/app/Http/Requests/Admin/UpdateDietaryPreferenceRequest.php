@@ -14,11 +14,10 @@ class UpdateDietaryPreferenceRequest extends FormRequest
         $preference = $this->route('dietary_preference');
 
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'name_ar' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('dietary_preferences', 'slug')->ignore($preference?->id)],
             'description' => ['sometimes', 'nullable', 'string', 'max:15000'],
-            'description_ar' => ['sometimes', 'nullable', 'string', 'max:15000'],
             'icon' => ['sometimes', 'nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
         ];

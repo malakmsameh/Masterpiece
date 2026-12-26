@@ -6,12 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Ingredient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\RecipeLocale;
 
 class UserDislikedIngredientController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        return response()->json(['ingredients' => $request->user()->dislikedIngredients()->orderBy('name')->get(['ingredients.id', 'name', 'name_ar'])]);
+        $locale = RecipeLocale::fromRequest($request);
+        $field = $locale === 'ar' ? 'name_ar' : 'name';
+        $rows = $request->user()->dislikedIngredients()->orderBy($field)->get(['ingredients.id', 'name', 'name_ar']);
+        return response()->json(['locale' => $locale, 'ingredients' => $rows->map(fn ($row) => ['id' => $row->id, 'name' => $row->{$field}, 'locale' => $locale])]);
     }
 
     public function sync(Request $request): JsonResponse
@@ -24,6 +28,6 @@ class UserDislikedIngredientController extends Controller
     public function destroy(Request $request, Ingredient $ingredient): JsonResponse
     {
         $request->user()->dislikedIngredients()->detach($ingredient->id);
-        return response()->json(['message' => 'Disliked ingredient removed.']);
+        return response()->json(['message' => RecipeLocale::fromRequest($request) === 'ar' ? 'تمت إزالة المكوّن من قائمة المكونات غير المرغوبة.' : 'Disliked ingredient removed.']);
     }
 }

@@ -14,8 +14,8 @@ class StoreIngredientRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
             'calories_per_100g' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'protein_per_100g' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'carbohydrates_per_100g' => ['required', 'numeric', 'min:0', 'max:999999.99'],

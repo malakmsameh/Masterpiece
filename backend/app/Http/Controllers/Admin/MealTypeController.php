@@ -8,17 +8,17 @@ use App\Http\Requests\Admin\UpdateMealTypeRequest;
 use App\Models\MealType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\RecipeLocale;
 
 class MealTypeController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'is_active' => ['nullable', 'boolean']]);
+        $locale=RecipeLocale::fromRequest($request);$nameField=$locale==='ar'?'name_ar':'name';$filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'is_active' => ['nullable', 'boolean']]);
         $query = MealType::query()->withCount('recipes');
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('name_ar', 'like', "%{$search}%")
+            $query->where(fn ($q) => $q->where($nameField, 'like', "%{$search}%")
                 ->orWhere('slug', 'like', "%{$search}%"));
         }
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {
@@ -30,20 +30,21 @@ class MealTypeController extends Controller
 
     public function store(StoreMealTypeRequest $request): JsonResponse
     {
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);$data[$locale==='ar'?'name_ar':'name']=$data['name'];$data[$locale==='ar'?'name':'name_ar']='';
         return response()->json([
             'message' => 'Meal type created successfully.',
-            'meal_type' => MealType::create($request->validated()),
+            'meal_type' => MealType::create($data),
         ], 201);
     }
 
-    public function show(MealType $mealType): JsonResponse
+    public function show(Request $request, MealType $mealType): JsonResponse
     {
         return response()->json(['meal_type' => $mealType->loadCount('recipes')]);
     }
 
     public function update(UpdateMealTypeRequest $request, MealType $mealType): JsonResponse
     {
-        $mealType->update($request->validated());
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);if(array_key_exists('name',$data)&&$locale==='ar'){$data['name_ar']=$data['name'];unset($data['name']);}$mealType->update($data);
 
         return response()->json(['message' => 'Meal type updated successfully.', 'meal_type' => $mealType->fresh()]);
     }

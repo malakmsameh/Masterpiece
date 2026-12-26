@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\RecipeLocale;
 
 class CategoryController extends Controller
 {
@@ -17,6 +18,7 @@ class CategoryController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $locale = RecipeLocale::fromRequest($request); $nameField = $locale === 'ar' ? 'name_ar' : 'name';
         $request->validate([
             'search'   => 'nullable|string|max:255',
         ]);
@@ -24,9 +26,8 @@ class CategoryController extends Controller
         $query = Category::withCount('recipes');
 
         if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('name_ar', 'like', '%' . $request->search . '%');
+            $query->where(function ($q) use ($request, $nameField) {
+                $q->where($nameField, 'like', '%' . $request->search . '%');
             });
         }
 
@@ -40,7 +41,9 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $category = Category::create($request->validated());
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);
+        foreach(['name','description'] as $field){$data[$locale==='ar'?$field.'_ar':$field]=$data[$field];$data[$locale==='ar'?$field:$field.'_ar']='';}
+        $category = Category::create($data);
 
         return response()->json([
             'message'  => 'Category created successfully',
@@ -51,7 +54,7 @@ class CategoryController extends Controller
     /**
      * GET /api/admin/categories/{category}
      */
-    public function show(Category $category): JsonResponse
+    public function show(Request $request, Category $category): JsonResponse
     {
         $category->loadCount('recipes');
 
@@ -63,7 +66,9 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
-        $category->update($request->validated());
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);
+        foreach(['name','description'] as $field){if(array_key_exists($field,$data)&&$locale==='ar'){$data[$field.'_ar']=$data[$field];unset($data[$field]);}}
+        $category->update($data);
 
         return response()->json([
             'message'  => 'Category updated successfully',

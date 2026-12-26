@@ -14,8 +14,8 @@ class UpdateMealTypeRequest extends FormRequest
         $mealType = $this->route('meal_type');
 
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'name_ar' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('meal_types', 'slug')->ignore($mealType?->id)],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['sometimes', 'boolean'],

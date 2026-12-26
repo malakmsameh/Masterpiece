@@ -24,11 +24,9 @@ class StoreCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
-			'name'           => ['required', 'string', 'max:255', 'unique:categories,name'],
-            'name_ar'        => ['required', 'string', 'max:255'],
-            'description'    => ['required', 'string', 'max:5000'],
-            'description_ar' => ['required', 'string', 'max:5000'],
+            'locale' => ['required', 'in:ar,en'],
+			'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:5000'],
             'image'          => ['nullable', 'string', 'max:255'],
         ];
     }

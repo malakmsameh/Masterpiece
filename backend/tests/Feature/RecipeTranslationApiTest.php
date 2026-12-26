@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Admin;
+use App\Models\Tag;
 use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\RecipeIngredient;
@@ -63,6 +64,65 @@ class RecipeTranslationApiTest extends TestCase
         $this->getJson('/api/admin/recipes/1/translations')->assertUnauthorized();
     }
 
+    public function test_admin_taxonomy_api_returns_only_the_selected_name_and_updates_one_locale(): void
+    {
+        $admin = Admin::create(['name'=>'Taxonomy admin','email'=>'taxonomy-admin@example.test','password'=>'password','is_active'=>true]);
+        $tag = Tag::create(['name'=>'Breakfast','name_ar'=>'فطور','slug'=>'breakfast','is_active'=>true]);
+        $this->actingAs($admin,'sanctum');
+
+        $this->getJson('/api/admin/tags?locale=ar')->assertOk()->assertJsonPath('data.0.name','فطور')
+            ->assertJsonPath('data.0.locale','ar')->assertJsonMissingPath('data.0.name_ar');
+        $this->putJson('/api/admin/tags/'.$tag->id, ['locale'=>'ar','name'=>'فطور صباحي','slug'=>'breakfast','is_active'=>true])->assertOk()
+            ->assertJsonPath('tag.name','فطور صباحي')->assertJsonMissingPath('tag.name_ar');
+        $this->assertDatabaseHas('tags',['id'=>$tag->id,'name'=>'Breakfast','name_ar'=>'فطور صباحي']);
+        $this->getJson('/api/admin/tags?locale=en')->assertOk()->assertJsonPath('data.0.name','Breakfast')->assertJsonMissingPath('data.0.name_ar');
+    }
+
+    public function test_admin_translation_content_and_nested_ingredient_labels_are_isolated_by_locale(): void
+    {
+        $category = Category::create(['name'=>'Breakfast','name_ar'=>'فطور','description'=>'Meal','description_ar'=>'وجبة']);
+        $ingredient = Ingredient::create(['name'=>'oats','name_ar'=>'شوفان','default_unit'=>'g']);
+        $recipe = Recipe::create(['category_id'=>$category->id,'title'=>'Oats','title_ar'=>'شوفان','description'=>'','description_ar'=>'','instructions'=>'','instructions_ar'=>'','preparation_time'=>1,'cooking_time'=>1,'servings'=>1,'status'=>'draft']);
+        $line = RecipeIngredient::create(['recipe_id'=>$recipe->id,'ingredient_id'=>$ingredient->id,'quantity'=>1,'unit'=>'g','notes'=>'to taste','notes_ar'=>'حسب الرغبة']);
+        foreach (['en'=>['Oats','Oats description'],'ar'=>['الشوفان','وصف الشوفان']] as $locale=>$text) {
+            $recipe->translations()->create(['locale'=>$locale,'title'=>$text[0],'description'=>$text[1],'instructions'=>$text[1],'status'=>'draft','content_source'=>'manual','source_locale'=>$locale]);
+        }
+        $admin = Admin::create(['name'=>'Locale reviewer','email'=>'locale-reviewer@example.test','password'=>'password','is_active'=>true]);
+        $this->actingAs($admin,'sanctum')->getJson('/api/admin/recipes/'.$recipe->id.'/translations?locale=ar')->assertOk()
+            ->assertJsonPath('translations.0.locale','ar')->assertJsonMissing(['title'=>'Oats'])
+            ->assertJsonPath('ingredient_lines.0.name','شوفان')->assertJsonMissingPath('ingredient_lines.0.name_ar')
+            ->assertJsonPath('ingredient_lines.0.notes','حسب الرغبة')->assertJsonMissingPath('ingredient_lines.0.notes_ar');
+    }
+
+    public function test_admin_recipe_editor_writes_only_the_selected_content_locale(): void
+    {
+        $admin = Admin::create(['name'=>'Recipe editor','email'=>'recipe-editor@example.test','password'=>'password','is_active'=>true]);
+        $category = Category::create(['name'=>'Breakfast','name_ar'=>'فطور','description'=>'','description_ar'=>'']);
+        $ingredient = Ingredient::create(['name'=>'oats','name_ar'=>'شوفان','default_unit'=>'g']);
+        $this->actingAs($admin,'sanctum');
+        $response = $this->postJson('/api/admin/recipes', [
+            'locale'=>'ar','category_id'=>$category->id,'title'=>'وصفة شوفان','description'=>'وصف بالعربية','instructions'=>'اطبخ الشوفان',
+            'preparation_time'=>5,'cooking_time'=>5,'servings'=>1,'ingredients'=>[['ingredient_id'=>$ingredient->id,'quantity'=>50,'unit'=>'g']],
+        ])->assertCreated()->assertJsonPath('recipe.title','وصفة شوفان')->assertJsonMissingPath('recipe.title_ar');
+        $id = $response->json('recipe.id');
+        $this->assertDatabaseHas('recipes',['id'=>$id,'title'=>'','title_ar'=>'وصفة شوفان','description'=>'','description_ar'=>'وصف بالعربية']);
+        $this->patchJson('/api/admin/recipes/'.$id, ['locale'=>'en','title'=>'Oat recipe'])->assertOk()
+            ->assertJsonPath('recipe.title','Oat recipe')->assertJsonMissingPath('recipe.title_ar');
+        $this->assertDatabaseHas('recipes',['id'=>$id,'title'=>'Oat recipe','title_ar'=>'وصفة شوفان']);
+    }
+
+    public function test_admin_reference_lookups_and_search_use_only_the_selected_locale(): void
+    {
+        $admin = Admin::create(['name'=>'Reference admin','email'=>'reference-admin@example.test','password'=>'password','is_active'=>true]);
+        Category::create(['name'=>'Breakfast','name_ar'=>'فطور','description'=>'Morning meal','description_ar'=>'وجبة صباحية']);
+        Ingredient::create(['name'=>'oats','name_ar'=>'شوفان','default_unit'=>'g']);
+        $this->actingAs($admin,'sanctum')->getJson('/api/admin/lookups?locale=ar')->assertOk()
+            ->assertJsonPath('categories.0.name','فطور')->assertJsonMissingPath('categories.0.name_ar')
+            ->assertJsonPath('ingredients.0.name','شوفان')->assertJsonMissingPath('ingredients.0.name_ar');
+        $this->getJson('/api/admin/categories?locale=ar&search=Breakfast')->assertOk()->assertJsonCount(0,'data');
+        $this->getJson('/api/admin/categories?locale=ar&search=فطور')->assertOk()->assertJsonCount(1,'data')->assertJsonPath('data.0.name','فطور');
+    }
+
     public function test_admin_recipe_list_searches_translation_titles_and_filters_translation_review_state(): void
     {
         $category = Category::create(['name' => 'Breakfast', 'name_ar' => 'فطور', 'description' => '', 'description_ar' => '']);
@@ -82,7 +142,7 @@ class RecipeTranslationApiTest extends TestCase
         $admin = Admin::create(['name' => 'Recipe reviewer', 'email' => 'recipe-reviewer@example.test', 'password' => 'password', 'is_active' => true]);
         $this->actingAs($admin, 'sanctum');
 
-        $this->getJson('/api/admin/recipes?search=Translation-only%20title')->assertOk()
+        $this->getJson('/api/admin/recipes?locale=en&search=Translation-only%20title')->assertOk()
             ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);
         $this->getJson('/api/admin/recipes?translation_locale=ar&translation_status=pending_review')->assertOk()
             ->assertJsonPath('total', 1)->assertJsonPath('data.0.id', $recipe->id);

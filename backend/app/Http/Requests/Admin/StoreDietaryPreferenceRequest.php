@@ -12,11 +12,10 @@ class StoreDietaryPreferenceRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('dietary_preferences', 'slug')],
             'description' => ['nullable', 'string', 'max:15000'],
-            'description_ar' => ['nullable', 'string', 'max:15000'],
             'icon' => ['nullable', 'string', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
         ];

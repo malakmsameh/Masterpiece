@@ -8,12 +8,13 @@ use App\Http\Requests\Admin\UpdateIngredientRequest;
 use App\Models\Ingredient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\RecipeLocale;
 
 class IngredientController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $filters = $request->validate([
+        $locale=RecipeLocale::fromRequest($request);$nameField=$locale==='ar'?'name_ar':'name';$filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'min_calories' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
             'max_calories' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
@@ -23,9 +24,7 @@ class IngredientController extends Controller
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(fn ($builder) => $builder
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('name_ar', 'like', "%{$search}%"));
+            $query->where(fn ($builder) => $builder->where($nameField, 'like', "%{$search}%"));
         }
 
         if (array_key_exists('min_calories', $filters) && $filters['min_calories'] !== null) {
@@ -41,7 +40,7 @@ class IngredientController extends Controller
 
     public function store(StoreIngredientRequest $request): JsonResponse
     {
-        $ingredient = Ingredient::create($request->validated());
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);$data[$locale==='ar'?'name_ar':'name']=$data['name'];$data[$locale==='ar'?'name':'name_ar']='';$ingredient = Ingredient::create($data);
 
         return response()->json([
             'message' => 'Ingredient created successfully.',
@@ -49,14 +48,14 @@ class IngredientController extends Controller
         ], 201);
     }
 
-    public function show(Ingredient $ingredient): JsonResponse
+    public function show(Request $request, Ingredient $ingredient): JsonResponse
     {
         return response()->json(['ingredient' => $ingredient->loadCount('recipeIngredients')]);
     }
 
     public function update(UpdateIngredientRequest $request, Ingredient $ingredient): JsonResponse
     {
-        $ingredient->update($request->validated());
+        $data=$request->validated();$locale=$data['locale'];unset($data['locale']);if(array_key_exists('name',$data)&&$locale==='ar'){$data['name_ar']=$data['name'];unset($data['name']);}$ingredient->update($data);
 
         return response()->json([
             'message' => 'Ingredient updated successfully.',

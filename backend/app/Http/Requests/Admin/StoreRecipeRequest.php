@@ -14,13 +14,11 @@ class StoreRecipeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:255'],
-            'title_ar' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:15000'],
-            'description_ar' => ['required', 'string', 'max:15000'],
             'instructions' => ['required', 'string', 'max:15000'],
-            'instructions_ar' => ['required', 'string', 'max:15000'],
             'image' => ['nullable', 'string', 'max:255'],
             'source_url' => ['nullable', 'url', 'max:2048'],
             'video_url' => ['nullable', 'url', 'max:2048'],

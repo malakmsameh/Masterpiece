@@ -18,11 +18,12 @@ class RecipeAssistantController extends Controller
     public function search(Request $request, GroqChatService $groq, RecipeTranslationService $presenter): JsonResponse
     {
         $locale = RecipeLocale::fromRequest($request);
+        $nameField = $locale === 'ar' ? 'name_ar' : 'name';
         $data = $request->validate(['message' => ['required', 'string', 'max:1000']]);
         $message = $this->normalize($data['message']);
-        $ingredients = Ingredient::query()->orderBy('name')->get(['id', 'name', 'name_ar', 'default_unit']);
-        $matchesMessage = function (Ingredient $ingredient) use ($message): bool {
-            foreach ([$ingredient->name, $ingredient->name_ar] as $label) {
+        $ingredients = Ingredient::query()->orderBy($nameField)->get(['id', 'name', 'name_ar', 'default_unit']);
+        $matchesMessage = function (Ingredient $ingredient) use ($message, $nameField): bool {
+            foreach ([$ingredient->{$nameField}] as $label) {
                 $label = $this->normalize((string) $label);
                 if ($label === '') continue;
                 $variants = [$label, $label.'s', $label.'es'];
@@ -35,13 +36,13 @@ class RecipeAssistantController extends Controller
             }
             return false;
         };
-        $candidates = $ingredients->filter($matchesMessage)->sortByDesc(fn (Ingredient $ingredient) => max(mb_strlen($this->normalize((string) $ingredient->name)), mb_strlen($this->normalize((string) $ingredient->name_ar))))->values();
+        $candidates = $ingredients->filter($matchesMessage)->sortByDesc(fn (Ingredient $ingredient) => mb_strlen($this->normalize((string) $ingredient->{$nameField})))->values();
         $matched = collect();
         foreach ($candidates as $candidate) {
-            $labels = array_filter([$this->normalize((string) $candidate->name), $this->normalize((string) $candidate->name_ar)]);
-            $overlaps = $matched->contains(function (Ingredient $existing) use ($labels): bool {
+            $labels = array_filter([$this->normalize((string) $candidate->{$nameField})]);
+            $overlaps = $matched->contains(function (Ingredient $existing) use ($labels, $nameField): bool {
                 foreach ($labels as $label) {
-                    foreach ([$this->normalize((string) $existing->name), $this->normalize((string) $existing->name_ar)] as $existingLabel) {
+                    foreach ([$this->normalize((string) $existing->{$nameField})] as $existingLabel) {
                         if ($existingLabel !== '' && ($existingLabel === $label || str_contains($existingLabel, $label) || str_contains($label, $existingLabel))) return true;
                     }
                 }
@@ -52,27 +53,27 @@ class RecipeAssistantController extends Controller
 
         $remaining = $message;
         foreach ($matched as $ingredient) {
-            foreach ([$ingredient->name, $ingredient->name_ar] as $label) {
+            foreach ([$ingredient->{$nameField}] as $label) {
                 $label = $this->normalize((string) $label);
                 if ($label !== '') $remaining = str_replace($label, ' ', $remaining);
             }
         }
-        $requestedMealTypes = MealType::query()->get(['id','name','name_ar','slug'])->filter(function (MealType $mealType) use ($message): bool {
-            foreach ([$mealType->name, $mealType->name_ar, $mealType->slug] as $label) {
+        $requestedMealTypes = MealType::query()->get(['id','name','name_ar','slug'])->filter(function (MealType $mealType) use ($message, $nameField): bool {
+            foreach ([$mealType->{$nameField}, $mealType->slug] as $label) {
                 $label = $this->normalize((string)$label);
                 if ($label !== '' && str_contains(' '.$message.' ', ' '.$label.' ')) return true;
             }
             return false;
         })->values();
         foreach ($requestedMealTypes as $mealType) {
-            foreach ([$mealType->name, $mealType->name_ar, $mealType->slug] as $label) {
+            foreach ([$mealType->{$nameField}, $mealType->slug] as $label) {
                 $label = $this->normalize((string)$label);
                 if ($label !== '') $remaining = str_replace($label, ' ', $remaining);
             }
         }
         $allergyPrefixes = ['allergic to', 'allergy to', 'allergies to', 'intolerant to'];
-        $allergyIngredients = $matched->filter(function (Ingredient $ingredient) use ($message, $allergyPrefixes): bool {
-            foreach ([$ingredient->name, $ingredient->name_ar] as $label) {
+        $allergyIngredients = $matched->filter(function (Ingredient $ingredient) use ($message, $allergyPrefixes, $nameField): bool {
+            foreach ([$ingredient->{$nameField}] as $label) {
                 $label = $this->normalize((string) $label);
                 if ($label === '') continue;
                 $variants = [$label, $label.'s', $label.'es'];
@@ -101,31 +102,30 @@ class RecipeAssistantController extends Controller
             ->whereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved'))
             ->with(['translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->with('ingredientUnits'), 'category', 'ingredients.ingredient', 'mealTypes', 'dietaryPreferences', 'tags']);
         if ($ingredientIds !== [] || $terms !== [] || $requestedMealTypes->isNotEmpty() || $calorieMax !== null || $calorieMin !== null || $proteinMin !== null) {
-            $titleOrMealSearch = function ($searchQuery) use ($terms, $locale): void {
+            $titleOrMealSearch = function ($searchQuery) use ($terms, $locale, $nameField): void {
                 foreach ($terms as $term) {
                     $searchQuery->orWhereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->where('title', 'like', '%'.$term.'%'));
                 }
                 if ($terms !== []) {
-                    $searchQuery->orWhereHas('mealTypes', function ($mealQuery) use ($terms): void {
-                        $mealQuery->where(function ($nameQuery) use ($terms): void {
+                    $searchQuery->orWhereHas('mealTypes', function ($mealQuery) use ($terms, $nameField): void {
+                        $mealQuery->where(function ($nameQuery) use ($terms, $nameField): void {
                             foreach ($terms as $term) {
-                                $nameQuery->orWhere('name', 'like', '%'.$term.'%')
-                                    ->orWhere('name_ar', 'like', '%'.$term.'%')
+                                $nameQuery->orWhere($nameField, 'like', '%'.$term.'%')
                                     ->orWhere('slug', 'like', '%'.$term.'%');
                             }
                         });
                     });
-                    $searchQuery->orWhereHas('category', function ($categoryQuery) use ($terms): void {
-                        $categoryQuery->where(function ($nameQuery) use ($terms): void {
-                            foreach ($terms as $term) $nameQuery->orWhere('name','like','%'.$term.'%')->orWhere('name_ar','like','%'.$term.'%');
+                    $searchQuery->orWhereHas('category', function ($categoryQuery) use ($terms, $nameField): void {
+                        $categoryQuery->where(function ($nameQuery) use ($terms, $nameField): void {
+                            foreach ($terms as $term) $nameQuery->orWhere($nameField,'like','%'.$term.'%');
                         });
-                    })->orWhereHas('tags', function ($tagQuery) use ($terms): void {
-                        $tagQuery->where(function ($nameQuery) use ($terms): void {
-                            foreach ($terms as $term) $nameQuery->orWhere('name','like','%'.$term.'%')->orWhere('name_ar','like','%'.$term.'%');
+                    })->orWhereHas('tags', function ($tagQuery) use ($terms, $nameField): void {
+                        $tagQuery->where(function ($nameQuery) use ($terms, $nameField): void {
+                            foreach ($terms as $term) $nameQuery->orWhere($nameField,'like','%'.$term.'%');
                         });
-                    })->orWhereHas('dietaryPreferences', function ($dietQuery) use ($terms): void {
-                        $dietQuery->where(function ($nameQuery) use ($terms): void {
-                            foreach ($terms as $term) $nameQuery->orWhere('name','like','%'.$term.'%')->orWhere('name_ar','like','%'.$term.'%');
+                    })->orWhereHas('dietaryPreferences', function ($dietQuery) use ($terms, $nameField): void {
+                        $dietQuery->where(function ($nameQuery) use ($terms, $nameField): void {
+                            foreach ($terms as $term) $nameQuery->orWhere($nameField,'like','%'.$term.'%');
                         });
                     });
                 }
@@ -168,10 +168,10 @@ class RecipeAssistantController extends Controller
             'locale' => $locale,
             'matched_ingredients' => $matched->reject(fn (Ingredient $ingredient) => in_array($ingredient->id, $allergyIds, true))->map(fn (Ingredient $ingredient) => [
                 'id' => $ingredient->id,
-                'name' => $locale === 'ar' ? $ingredient->name_ar : $ingredient->name,
+                'name' => $ingredient->{$nameField},
                 'default_unit' => $ingredient->default_unit,
             ])->values(),
-            'excluded_allergens' => $allergyIngredients->map(fn (Ingredient $ingredient) => $locale === 'ar' ? $ingredient->name_ar : $ingredient->name)->values(),
+            'excluded_allergens' => $allergyIngredients->map(fn (Ingredient $ingredient) => $ingredient->{$nameField})->values(),
             'search_phrase' => $phrase,
         ];
         return response()->json([...$response, ...$this->assistantReply(

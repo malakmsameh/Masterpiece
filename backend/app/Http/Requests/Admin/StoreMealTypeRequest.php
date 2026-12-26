@@ -12,8 +12,8 @@ class StoreMealTypeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['required', 'string', 'max:255'],
-            'name_ar' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('meal_types', 'slug')],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['sometimes', 'boolean'],

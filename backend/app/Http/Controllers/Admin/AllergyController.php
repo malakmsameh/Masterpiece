@@ -8,41 +8,54 @@ use App\Http\Requests\Admin\UpdateAllergyRequest;
 use App\Models\Allergy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Support\RecipeLocale;
 
 class AllergyController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $locale = RecipeLocale::fromRequest($request);
+        $nameField = $locale === 'ar' ? 'name_ar' : 'name';
+        $descriptionField = $locale === 'ar' ? 'description_ar' : 'description';
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'is_active' => ['nullable', 'boolean']]);
         $query = Allergy::query()->withCount('users');
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
-                ->orWhere('name_ar', 'like', "%{$search}%")
+            $query->where(fn ($q) => $q->where($nameField, 'like', "%{$search}%")
                 ->orWhere('slug', 'like', "%{$search}%"));
         }
         if (array_key_exists('is_active', $filters) && $filters['is_active'] !== null) {
             $query->where('is_active', $filters['is_active']);
         }
 
-        return response()->json($query->orderByDesc('id')->paginate(10)->withQueryString());
+        $page = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $page->getCollection()->transform(fn (Allergy $allergy) => ['id'=>$allergy->id,'name'=>$allergy->{$nameField},'description'=>$allergy->{$descriptionField},'locale'=>$locale,'slug'=>$allergy->slug,'icon'=>$allergy->icon,'is_active'=>$allergy->is_active,'users_count'=>$allergy->users_count]);
+        return response()->json($page);
     }
 
     public function store(StoreAllergyRequest $request): JsonResponse
     {
-        return response()->json(['message' => 'Allergy created successfully.', 'allergy' => Allergy::create($request->validated())], 201);
+        $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
+        $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; $data[$locale === 'ar' ? 'name' : 'name_ar'] = ''; unset($data['name']);
+        if (array_key_exists('description',$data)) { $data[$locale === 'ar' ? 'description_ar' : 'description'] = $data['description']; if ($locale === 'ar') unset($data['description']); }
+        return response()->json(['message' => $locale === 'ar' ? 'تم إنشاء سجل الحساسية.' : 'Allergy created successfully.', 'allergy' => Allergy::create($data)], 201);
     }
 
-    public function show(Allergy $allergy): JsonResponse
+    public function show(Request $request, Allergy $allergy): JsonResponse
     {
-        return response()->json(['allergy' => $allergy->loadCount('users')]);
+        $locale = RecipeLocale::fromRequest($request); $allergy->loadCount('users');
+        return response()->json(['allergy'=>['id'=>$allergy->id,'name'=>$allergy->{$locale === 'ar' ? 'name_ar' : 'name'},'description'=>$allergy->{$locale === 'ar' ? 'description_ar' : 'description'},'locale'=>$locale,'slug'=>$allergy->slug,'icon'=>$allergy->icon,'is_active'=>$allergy->is_active,'users_count'=>$allergy->users_count]]);
     }
 
     public function update(UpdateAllergyRequest $request, Allergy $allergy): JsonResponse
     {
-        $allergy->update($request->validated());
+        $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
+        if (array_key_exists('name',$data)) { $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; unset($data['name']); }
+        if (array_key_exists('description',$data)) { if ($locale === 'ar') { $data['description_ar'] = $data['description']; unset($data['description']); } }
+        $allergy->update($data);
 
-        return response()->json(['message' => 'Allergy updated successfully.', 'allergy' => $allergy->fresh()]);
+        $allergy = $allergy->fresh();
+        return response()->json(['message' => $locale === 'ar' ? 'تم تحديث سجل الحساسية.' : 'Allergy updated successfully.', 'allergy'=>['id'=>$allergy->id,'name'=>$allergy->{$locale === 'ar' ? 'name_ar' : 'name'},'description'=>$allergy->{$locale === 'ar' ? 'description_ar' : 'description'},'locale'=>$locale,'slug'=>$allergy->slug,'icon'=>$allergy->icon,'is_active'=>$allergy->is_active]]);
     }
 
     public function destroy(Allergy $allergy): JsonResponse

@@ -14,8 +14,8 @@ class UpdateIngredientRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'name_ar' => ['sometimes', 'required', 'string', 'max:255'],
             'calories_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
             'protein_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
             'carbohydrates_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],

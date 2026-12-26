@@ -27,13 +27,9 @@ class UpdateCategoryRequest extends FormRequest
 		/** @var \App\Models\Category|null $category */
         $category = $this->route('category');
         return [
-            //
-			'name' => ['sometimes','required','string','max:255',
-                Rule::unique('categories', 'name')->ignore($category?->id),
-            ],
-            'name_ar'        => ['sometimes', 'required', 'string', 'max:255'],
-            'description'    => ['sometimes', 'required', 'string', 'max:5000'],
-            'description_ar' => ['sometimes', 'required', 'string', 'max:5000'],
+            'locale' => ['required', 'in:ar,en'],
+			'name' => ['sometimes','required','string','max:255', Rule::unique('categories', $this->input('locale') === 'ar' ? 'name_ar' : 'name')->ignore($category?->id)],
+            'description' => ['sometimes', 'required', 'string', 'max:5000'],
             'image'          => ['sometimes', 'nullable', 'string', 'max:255'],
         ];
     }

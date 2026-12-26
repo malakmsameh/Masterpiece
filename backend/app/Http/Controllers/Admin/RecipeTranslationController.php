@@ -66,31 +66,29 @@ class RecipeTranslationController extends Controller
         return response()->json(['source_locale' => $sourceLocale, 'target_locale' => $locale, 'proposal' => $proposal, 'saved' => false, 'message' => 'Review and edit this translation, then save it as a draft. It is not approved or public.']);
     }
 
-    public function index(Recipe $recipe): JsonResponse
+    public function index(Request $request, Recipe $recipe): JsonResponse
     {
-        $translations = $recipe->translations()->with(['reviewer:id,name', 'createdByAdmin:id,name', 'ingredientUnits'])->get();
-        $lines = $recipe->ingredients()->with('ingredient')->orderBy('id')->get()->map(function (RecipeIngredient $line) use ($translations): array {
-            $unitLabels = [];
-            foreach ($translations as $translation) {
-                $unitLabels[$translation->locale] = $translation->ingredientUnits
-                    ->firstWhere('recipe_ingredient_id', $line->id)?->unit_label;
-            }
-
+        $locale = $request->validate(['locale' => ['required', 'in:ar,en']])['locale'];
+        $translations = $recipe->translations()->where('locale', $locale)->with(['reviewer:id,name', 'createdByAdmin:id,name', 'ingredientUnits'])->get();
+        $translation = $translations->first();
+        $nameField = $locale === 'ar' ? 'name_ar' : 'name';
+        $noteField = $locale === 'ar' ? 'notes_ar' : 'notes';
+        $lines = $recipe->ingredients()->with('ingredient')->orderBy('id')->get()->map(function (RecipeIngredient $line) use ($translation, $nameField, $noteField): array {
             return [
                 'id' => $line->id,
                 'ingredient_id' => $line->ingredient_id,
-                'name' => $line->ingredient?->name,
-                'name_ar' => $line->ingredient?->name_ar,
+                'name' => $line->ingredient?->{$nameField},
                 'quantity' => $line->quantity,
                 'quantity_grams' => $line->quantity_grams,
                 'unit' => $line->unit,
-                'notes' => $line->notes,
-                'notes_ar' => $line->notes_ar,
-                'unit_labels' => $unitLabels,
+                'notes' => $line->{$noteField},
+                'unit_label' => $translation?->ingredientUnits->firstWhere('recipe_ingredient_id', $line->id)?->unit_label,
             ];
         })->values();
 
-        return response()->json(['recipe_id' => $recipe->id, 'translations' => $translations, 'ingredient_lines' => $lines]);
+        $sourceLocale = $locale === 'ar' ? 'en' : 'ar';
+        $sourceId = $recipe->translations()->where('locale', $sourceLocale)->value('id');
+        return response()->json(['recipe_id' => $recipe->id, 'locale' => $locale, 'translations' => $translations, 'ingredient_lines' => $lines, 'source_translation_id' => $sourceId]);
     }
 
     public function update(Request $request, Recipe $recipe, string $locale, RecipeTranslationService $service): JsonResponse

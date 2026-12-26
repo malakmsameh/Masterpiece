@@ -14,8 +14,8 @@ class UpdateTagRequest extends FormRequest
         $tag = $this->route('tag');
 
         return [
+            'locale' => ['required', 'in:ar,en'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'name_ar' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('tags', 'slug')->ignore($tag?->id)],
             'color' => ['sometimes', 'nullable', 'string', 'max:20'],
             'is_active' => ['sometimes', 'boolean'],

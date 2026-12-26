@@ -13,11 +13,14 @@ use App\Services\RecipeTranslationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Support\RecipeLocale;
 
 class RecipeController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        $locale = RecipeLocale::fromRequest($request);
+        $titleField = $locale === 'ar' ? 'title_ar' : 'title';
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
@@ -40,9 +43,8 @@ class RecipeController extends Controller
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(fn ($builder) => $builder
-                ->where('title', 'like', "%{$search}%")
-                ->orWhere('title_ar', 'like', "%{$search}%")
-                ->orWhereHas('translations', fn ($translations) => $translations->where('title', 'like', "%{$search}%")));
+                ->where($titleField, 'like', "%{$search}%")
+                ->orWhereHas('translations', fn ($translations) => $translations->where('locale', $locale)->where('title', 'like', "%{$search}%")));
         }
 
         foreach (['category_id', 'status', 'difficulty', 'source_type'] as $filter) {
@@ -86,6 +88,12 @@ class RecipeController extends Controller
     public function store(StoreRecipeRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $locale = $data['locale'];
+        unset($data['locale']);
+        foreach (['title', 'description', 'instructions'] as $field) {
+            $data[$locale === 'ar' ? $field.'_ar' : $field] = $data[$field];
+            $data[$locale === 'ar' ? $field : $field.'_ar'] = '';
+        }
         $ingredients = $data['ingredients'];
         $tagIds = $data['tag_ids'] ?? [];
         $mealTypeIds = $data['meal_type_ids'] ?? [];
@@ -124,14 +132,22 @@ class RecipeController extends Controller
     public function update(UpdateRecipeRequest $request, Recipe $recipe): JsonResponse
     {
         $data = $request->validated();
+        $locale = $data['locale'];
+        unset($data['locale']);
+        foreach (['title', 'description', 'instructions'] as $field) {
+            if (array_key_exists($field, $data) && $locale === 'ar') {
+                $data[$field.'_ar'] = $data[$field];
+                unset($data[$field]);
+            }
+        }
         $ingredients = $data['ingredients'] ?? null;
         $tagIds = $data['tag_ids'] ?? null;
         $mealTypeIds = $data['meal_type_ids'] ?? null;
         $dietaryPreferenceIds = $data['dietary_preference_ids'] ?? null;
         unset($data['ingredients'], $data['tag_ids'], $data['meal_type_ids'], $data['dietary_preference_ids']);
 
-        $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $recipe): Recipe {
-            $textFields = ['title', 'title_ar', 'description', 'description_ar', 'instructions', 'instructions_ar'];
+        $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $recipe, $locale): Recipe {
+            $textFields = $locale === 'ar' ? ['title_ar', 'description_ar', 'instructions_ar'] : ['title', 'description', 'instructions'];
             $legacyContentChanged = false;
             foreach ($textFields as $field) {
                 if (array_key_exists($field, $data) && $recipe->{$field} !== $data[$field]) $legacyContentChanged = true;
@@ -156,6 +172,10 @@ class RecipeController extends Controller
 
             if ($legacyContentChanged) {
                 $changedTranslations = $recipe->translations()
+                    ->where(function ($translations) use ($locale, $textFields, $ingredients): void {
+                        if ($ingredients !== null) $translations->whereIn('locale', ['ar', 'en']);
+                        else $translations->where(function ($matching) use ($locale) { $matching->where('locale', $locale)->orWhere('source_locale', $locale); });
+                    })
                     ->whereIn('status', ['approved', 'pending_review'])
                     ->get();
                 foreach ($changedTranslations as $translation) {

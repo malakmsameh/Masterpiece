@@ -14,13 +14,11 @@ class UpdateRecipeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'locale' => ['required', 'in:ar,en'],
             'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
             'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'title_ar' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'required', 'string', 'max:15000'],
-            'description_ar' => ['sometimes', 'required', 'string', 'max:15000'],
             'instructions' => ['sometimes', 'required', 'string', 'max:15000'],
-            'instructions_ar' => ['sometimes', 'required', 'string', 'max:15000'],
             'image' => ['sometimes', 'nullable', 'string', 'max:255'],
             'source_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
             'video_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
