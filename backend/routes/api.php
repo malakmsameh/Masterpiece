@@ -54,6 +54,7 @@ Route::middleware(AiGeneratorGuestIdentity::class)->group(function () {
 
 Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::get('/user', [UserAuthController::class, 'me']);
+    Route::post('/user/nutrition-goals/preview', \App\Http\Controllers\Api\NutritionGoalController::class)->middleware('throttle:20,1');
     Route::get('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'conversations']);
     Route::post('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'createConversation']);
     Route::get('/user/recipe-assistant/conversations/{conversation}', [RecipeAssistantController::class, 'showConversation']);

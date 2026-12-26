@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Services\AiCompletionService;
 use App\Services\AiGenerationQuotaService;
+use App\Services\GeneratedRecipeNutrition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class AiRecipeGeneratorController extends Controller
         return response()->json(['quota' => $this->publicQuota($usage, $locale)]);
     }
 
-    public function generate(Request $request, AiCompletionService $ai, AiGenerationQuotaService $quotas): JsonResponse
+    public function generate(Request $request, AiCompletionService $ai, AiGenerationQuotaService $quotas, GeneratedRecipeNutrition $nutrition): JsonResponse
     {
         if (in_array($request->input('locale'), ['ar', 'en'], true)) app()->setLocale($request->input('locale'));
         $data = $request->validate([
@@ -80,6 +81,7 @@ class AiRecipeGeneratorController extends Controller
             'dietary_preferences' => array_values($data['dietary_preferences'] ?? []),
             'maximum_total_time_minutes' => $data['max_time'] ?? null,
             'locale' => $locale,
+            'measurement_guidance' => 'Prefer numeric gram weights where meaningful. Specify the food state, such as cooked chickpeas. Do not estimate nutrition.',
             'existing_categories' => $categories->map(fn ($category) => ['id' => (int) $category->id, 'name' => $category->{$nameField}])->values()->all(),
             'required_json_schema' => [
                 'title' => 'string', 'description' => 'string', 'category_id' => 'integer from existing_categories',
@@ -134,7 +136,8 @@ class AiRecipeGeneratorController extends Controller
                 'ingredients' => $normalizedIngredients->all(),
                 'available_ingredients' => $normalizedIngredients->where('availability', 'available')->values()->all(),
                 'additional_ingredients' => $normalizedIngredients->where('availability', 'additional')->values()->all(),
-                'instructions' => array_values($proposal['instructions']), 'nutrition' => null,
+                'instructions' => array_values($proposal['instructions']),
+                'nutrition' => $nutrition->estimate($normalizedIngredients->all(), (int) $proposal['servings']),
                 'publication_status' => 'generated_preview', 'is_ai_generated' => true,
             ];
             $quotas->record($request, $mode, 'success', $completion);
@@ -142,7 +145,9 @@ class AiRecipeGeneratorController extends Controller
 
             return response()->json([
                 'locale' => $locale, 'mode' => $mode, 'recipe' => $recipe, 'quota' => $this->publicQuota($quota, $locale),
-                'message' => $this->t($locale, 'AI-generated suggestion. Nutrition is not available; this preview is not saved or published.'),
+                'message' => $recipe['nutrition'] === null
+                    ? $this->t($locale, 'AI-generated suggestion. Nutrition is not available; this preview is not saved or published.')
+                    : ($locale === 'ar' ? 'معاينة مقترحة غير منشورة. القيم الغذائية تقديرية.' : 'Unpublished AI preview with estimated nutrition.'),
             ]);
         } catch (\Throwable $exception) {
             $quotas->record($request, $mode, 'failure', ['provider' => config('ai.provider'), 'model' => config('services.groq.model'), 'failure_code' => 'generation_error']);

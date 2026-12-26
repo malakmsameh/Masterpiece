@@ -132,11 +132,8 @@
 
     function render(recipeData) {
         recipe = recipeData;
-        const plan = document.getElementById('planRecipeLink');
-        if (plan) {
-            const destination = `meal-planner.html?recipe_id=${encodeURIComponent(recipe.id)}`;
-            plan.href = window.SahteinApi?.token() ? destination : `login.html?return=${encodeURIComponent(destination)}`;
-        }
+        renderPortionPreview();
+        updatePlanLink();
         document.title = `${recipe.title} | Tabkha`;
         let descriptionMeta = document.querySelector('meta[name="description"]');
         if (!descriptionMeta) { descriptionMeta = document.createElement('meta'); descriptionMeta.name = 'description'; document.head.append(descriptionMeta); }
@@ -163,8 +160,81 @@
             renderMethod();
         }
         const links = document.getElementById('recipeLinks');
-        if (links) links.innerHTML = /^https?:\/\//i.test(recipe.video_url||'') ? `<a class="btn btn-outline" href="${esc(recipe.video_url)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube"></i> Watch recipe video</a>` : '';
+        if (links) {
+            const tutorial = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(recipe.video_url || '');
+            const ar = recipe.locale === 'ar';
+            const heading = ar ? 'شاهد طريقة التحضير' : 'Watch how to cook';
+            const label = ar ? 'فيديو لطريقة تحضير مشابهة على يوتيوب' : 'Related cooking tutorial on YouTube';
+            links.hidden = !tutorial;
+            links.innerHTML = tutorial ? `<h2 id="recipeTutorialTitle">${heading}</h2><a class="btn btn-outline" href="${esc(recipe.video_url)}" rel="noreferrer">${label}</a>` : '';
+        }
         populateIngredientChoices();
+    }
+
+    function updatePlanLink(portions) {
+        const plan = document.getElementById('planRecipeLink');
+        if (!plan) return;
+        const params = new URLSearchParams({recipe_id: recipe.id});
+        if (portions != null) params.set('servings', portions);
+        const destination = `meal-planner.html?${params}`;
+        plan.href = window.SahteinApi?.token() ? destination : `login.html?return=${encodeURIComponent(destination)}`;
+    }
+
+    function renderPortionPreview() {
+        const anchor = document.getElementById('recipeServings');
+        document.getElementById('recipePortionPreview')?.remove();
+        const original = Number(recipe.servings);
+        if (!anchor || !Number.isInteger(original) || original < 1 || original > 100) return;
+
+        const ar = recipe.locale === 'ar';
+        const form = document.createElement('form');
+        form.id = 'recipePortionPreview';
+        form.className = 'add-ingredient-panel notranslate';
+        form.innerHTML = `<label for="portionCount">${ar ? 'حصص الوصفة الأصلية' : 'Original recipe portions'}</label>
+            <div class="customizer-fields"><input id="portionCount" type="number" min="0.25" max="100" step="0.25" value="${original}" required>
+            <button type="submit" class="btn btn-outline">${ar ? 'معاينة الكمية' : 'Preview portions'}</button></div>
+            <p class="text-muted text-sm">${ar ? 'المعاينة تقدّر كمية التقديم. اتّبع الطريقة الأصلية واضبط التوابل حسب المذاق.' : 'Preview the amount to serve. Follow the original method and adjust seasoning to taste.'}</p>
+            <p role="status"></p><ul hidden></ul>`;
+        anchor.after(form);
+        form.querySelector('input').addEventListener('input', () => {
+            updatePlanLink();
+            form.querySelector('[role="status"]').textContent = '';
+            form.querySelector('ul').hidden = true;
+        });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const count = Number(form.querySelector('input').value);
+            const button = form.querySelector('button');
+            const status = form.querySelector('[role="status"]');
+            const list = form.querySelector('ul');
+            const current = recipe;
+            button.disabled = true;
+            list.hidden = true;
+            status.textContent = ar ? 'جارٍ الحساب…' : 'Calculating…';
+            try {
+                const response = await fetch(`${apiBase}/recipes/${encodeURIComponent(id)}?locale=${current.locale}&portions=${count}`, {headers: {Accept: 'application/json'}});
+                if (!response.ok) throw new Error();
+                const { portion } = await response.json();
+                if (!form.isConnected || Number(form.querySelector('input').value) !== count) return;
+                updatePlanLink(portion.servings);
+                const totals = portion.nutrition.portion;
+                const format = new Intl.NumberFormat(current.locale, {maximumFractionDigits: 2});
+                const show = value => value == null ? '—' : format.format(value);
+                const labels = ar ? ['سعرة', 'بروتين (غ)', 'كربوهيدرات (غ)', 'دهون (غ)'] : ['kcal', 'protein (g)', 'carbs (g)', 'fat (g)'];
+                status.textContent = (ar ? 'إجمالي الحصص المحددة: ' : 'Selected portion total: ') +
+                    ['calories', 'protein', 'carbs', 'fat'].map((key, index) => `${show(totals[key])} ${labels[index]}`).join(' · ');
+                list.replaceChildren(...current.ingredients.map(item => {
+                    const line = document.createElement('li');
+                    line.textContent = `${item.name || '—'}: ${item.quantity_grams > 0 ? show(item.quantity_grams * portion.servings / original) + (ar ? ' غ' : ' g') : '—'}`;
+                    return line;
+                }));
+                list.hidden = false;
+            } catch {
+                status.textContent = ar ? 'تعذّر حساب الحصص الآن.' : 'Could not calculate portions right now.';
+            } finally {
+                button.disabled = false;
+            }
+        });
     }
 
     function populateIngredientChoices() {

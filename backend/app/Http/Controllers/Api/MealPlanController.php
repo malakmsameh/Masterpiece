@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\MealPlan;
 use App\Models\PlannedMeal;
 use App\Models\Recipe;
+use App\Services\RecipeNutrition;
 use App\Services\RecipeTranslationService;
 use App\Support\RecipeLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class MealPlanController extends Controller
@@ -30,8 +32,11 @@ class MealPlanController extends Controller
         $meals = $data['meals'] ?? [];
         $this->assertRecipesAvailable($meals, $locale);
         unset($data['meals']);
-        $plan = $request->user()->mealPlans()->create($data);
-        foreach ($meals as $meal) $plan->meals()->create($meal);
+        $plan = DB::transaction(function () use ($request, $data, $meals) {
+            $plan = $request->user()->mealPlans()->create($data);
+            $plan->meals()->createMany($meals);
+            return $plan;
+        });
         return response()->json(['meal_plan' => $this->localizedPlan($plan->load(['meals.recipe', 'meals.mealType']), $locale, $presenter)], 201);
     }
 
@@ -49,11 +54,14 @@ class MealPlanController extends Controller
         $meals = $data['meals'] ?? null;
         if ($meals !== null) $this->assertRecipesAvailable($meals, $locale);
         unset($data['meals']);
-        $mealPlan->update($data);
-        if ($meals !== null) {
-            $mealPlan->meals()->delete();
-            foreach ($meals as $meal) $mealPlan->meals()->create($meal);
-        }
+        DB::transaction(function () use ($mealPlan, $data, $meals) {
+            MealPlan::query()->whereKey($mealPlan->id)->lockForUpdate()->firstOrFail();
+            $mealPlan->update($data);
+            if ($meals !== null) {
+                $mealPlan->meals()->delete();
+                $mealPlan->meals()->createMany($meals);
+            }
+        });
         return response()->json(['meal_plan' => $this->localizedPlan($mealPlan->fresh()->load(['meals.recipe', 'meals.mealType']), $locale, $presenter)]);
     }
 
@@ -102,14 +110,19 @@ class MealPlanController extends Controller
     private function localizedPlan(MealPlan $plan, string $locale, RecipeTranslationService $presenter): array
     {
         $nameField = $locale === 'ar' ? 'name_ar' : 'name';
+        $nutrition = app(RecipeNutrition::class);
         $payload = $plan->toArray();
-        $payload['meals'] = $plan->meals->map(function ($meal) use ($locale, $nameField, $presenter): array {
+        $payload['meals'] = $plan->meals->map(function ($meal) use ($locale, $nameField, $presenter, $nutrition): array {
             $row = $meal->toArray();
+            $row['portion_nutrition'] = null;
             $recipe = $meal->recipe;
             $translation = $recipe?->translations()->where('locale', $locale)->where('status', 'approved')->with('ingredientUnits')->first();
             if ($recipe && $translation && $recipe->status === 'published') {
                 $recipe->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
                 $row['recipe'] = $presenter->publicPayload($recipe, $translation);
+                if ($recipe->servings > 0 && $meal->servings >= 0.25 && $meal->servings <= 100) {
+                    $row['portion_nutrition'] = $nutrition->calculate($recipe, $meal->servings)['portion'];
+                }
             } else {
                 $row['recipe'] = null;
             }

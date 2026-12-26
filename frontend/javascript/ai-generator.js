@@ -152,7 +152,15 @@
         }
         resultHost.append(ingredientsSection);
         resultHost.append(element('p', 'AI ingredient quantities are estimates; user-entered available amounts are shown separately. Check labels and ingredients for allergies.'));
-        resultHost.append(element('p', 'Nutrition information is not available. This preview is not saved or published.'));
+        if (recipe.nutrition) {
+            const ar = window.SahteinLang?.isArabic();
+            const n = recipe.nutrition;
+            resultHost.append(element('p', ar
+                ? `التغذية التقديرية لكل حصة: ${n.calories} سعرة · بروتين ${n.protein} غ · كربوهيدرات ${n.carbs} غ · دهون ${n.fat} غ. هذه معاينة غير محفوظة.`
+                : `Estimated per serving: ${n.calories} kcal · ${n.protein} g protein · ${n.carbs} g carbs · ${n.fat} g fat. This preview is unsaved.`));
+        } else {
+            resultHost.append(element('p', 'Nutrition information is not available. This preview is not saved or published.'));
+        }
         resultHost.append(element('h3', 'Instructions'));
         const instructions = document.createElement('ol');
         recipe.instructions.forEach(step => instructions.append(element('li', step)));

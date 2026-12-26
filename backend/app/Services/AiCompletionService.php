@@ -64,10 +64,15 @@ class AiCompletionService
                     ? ['type' => 'json_schema', 'json_schema' => ['name' => 'tabkha_'.$feature, 'strict' => true, 'schema' => $schema]]
                     : ['type' => 'json_object'];
             }
-            $response = Http::acceptJson()->withToken($key)
+            $request = Http::acceptJson()->withToken($key)
                 ->connectTimeout(config('ai.connect_timeout', 5))
-                ->timeout(config('ai.timeout', 24))
-                ->post(rtrim((string) config('services.groq.base_url'), '/').'/chat/completions', $payload);
+                ->timeout(config('ai.timeout', 24));
+            // Wamp PHP can have no usable CA bundle even when Windows trusts the chain.
+            if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA') &&
+                ! is_readable((string) ini_get('curl.cainfo'))) {
+                $request = $request->withOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);
+            }
+            $response = $request->post(rtrim((string) config('services.groq.base_url'), '/').'/chat/completions', $payload);
             if (! $response->successful()) {
                 Log::warning('AI provider returned an unsuccessful response.', ['provider' => 'groq', 'status' => $response->status(), 'feature' => $feature]);
                 return ['content' => null, 'usage' => [...$emptyUsage, 'failure_code' => 'provider_http_'.$response->status()]];

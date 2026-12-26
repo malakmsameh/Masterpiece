@@ -2,6 +2,19 @@
 
 /* Interface copy for the existing static frontend. Recipe content remains database-backed. */
 return [
+    'Main navigation' => 'التنقل الرئيسي',
+    'Recipes from the Middle Eastern kitchen, for whatever is on the table tonight.' => 'وصفات من مطابخ الشرق الأوسط، لكل ما تشتهيه على مائدة اليوم.',
+    'Try hummus or lentils' => 'جرّب الحمص أو العدس',
+    'Browse all recipes' => 'تصفّح جميع الوصفات',
+    'Start with what you have.' => 'ابدأ بما لديك.',
+    'Tell AI Chef what’s in your kitchen and find recipes you can make with it.' => 'أخبر مساعد الطبخ بما لديك في المطبخ، ليقترح وصفات يمكنك تحضيرها.',
+    'Your kitchen' => 'مطبخك',
+    'Make room for good food.' => 'اجعل للطعام الطيب مكاناً في يومك.',
+    'Put the week’s meals in one place.' => 'رتّب وجبات الأسبوع في مكان واحد.',
+    'Find practical ideas for everyday meals.' => 'اكتشف أفكاراً عملية لوجبات كل يوم.',
+    'Set a schedule and follow your progress.' => 'حدّد جدولك وتابع تقدّمك.',
+    'Recipes could not be loaded.' => 'تعذّر تحميل الوصفات.',
+    'Cuisines could not be loaded.' => 'تعذّر تحميل المطابخ.',
     'The Middle Eastern kitchen' => 'من مطابخ الشرق الأوسط',
     'The taste' => 'نكهة',
     'of home.' => 'البيت.',

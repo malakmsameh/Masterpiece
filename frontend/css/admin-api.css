@@ -19,7 +19,7 @@
 .modal-content textarea.input-field,.admin-entity-form textarea.input-field { min-height:96px; resize:vertical; }
 .modal-content .input-field:focus,.admin-entity-form .input-field:focus { outline:3px solid rgba(67,104,82,.18); border-color:#436852; }
 .admin-entity-form .api-form-field { font-weight:600; color:#405047; }
-.modal-actions { position:sticky; bottom:0; padding-top:14px; background:linear-gradient(transparent,#fffdf9 18%); }
+.modal-actions { position:sticky; inset-block-end:0; padding-block-start:14px; background:var(--bg-white); }
 .modal-close { justify-self:end; width:38px; height:38px; border:1px solid #e5ddd1; border-radius:50%; background:#fff; color:#5e665f; font-size:1.25rem; cursor:pointer; }
 .modal-close:hover { background:#f2eee7; color:#263b31; }
 .modal-open { overflow:hidden; }
@@ -64,7 +64,8 @@
 .category-card p { color:#706a61; }
 .api-recipe-fields { max-height:none; overflow:visible; margin:18px 0; padding:0; }
 .api-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.api-form-field { display:flex; flex-direction:column; gap:6px; font-size:.9rem; }
+.api-form-field { display:flex; flex-direction:column; min-inline-size:0; gap:6px; font-size:.9rem; }
+.api-form-field .input-field,.api-ingredient-row .input-field { min-inline-size:0; max-inline-size:100%; }
 .api-form-field textarea { min-height:80px; resize:vertical; }
 .api-checkbox-groups { display:grid; gap:10px; margin-top:12px; }
 .api-checkbox-groups fieldset { display:flex; flex-wrap:wrap; gap:10px; border:1px solid #e4ddd3; border-radius:8px; }
@@ -88,9 +89,15 @@
 .tax-main .action-links button[data-tax-delete] { border-color:#d8aaa0; background:#f8e9e5; color:#913f32; }
 .tax-main .action-links button[data-tax-delete]:hover { background:#efd2cb; }
 .tax-main .admin-header { align-items:flex-start; gap:20px; flex-wrap:wrap; }
-@media(max-width:640px){.api-form-grid{grid-template-columns:1fr}.api-pagination{flex-wrap:wrap}}
-@media(max-width:640px){.modal-overlay{padding:10px}.modal-content,.admin-entity-form.modal-content{border-radius:16px;padding:18px}.modal-actions{flex-direction:column-reverse}.modal-actions .btn{width:100%}}
-@media(max-width:700px){.api-ingredient-row{grid-template-columns:1fr 1fr}.api-ingredient-row select{grid-column:1/-1}}
+@media(max-width:640px){
+  .api-form-grid { grid-template-columns:minmax(0,1fr); }
+  .api-pagination { flex-wrap:wrap; }
+  .modal-overlay { padding:10px; }
+  .modal-content,.admin-entity-form.modal-content { border-radius:16px; padding:18px; }
+  .modal-actions { flex-wrap:wrap; }
+  .modal-actions .btn { flex:1 1 auto; min-height:44px; }
+}
+@media(max-width:700px){.api-ingredient-row{grid-template-columns:repeat(2,minmax(0,1fr))}.api-ingredient-row select{grid-column:1/-1}}
 @media(max-width:768px){
   .admin-chart-grid { grid-template-columns:1fr; }
   .admin-chart-wide { grid-column:auto; }

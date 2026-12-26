@@ -97,6 +97,7 @@
         const target = raw.split('/').pop();
         if (target === here) {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         }
     });
 
@@ -145,6 +146,7 @@
         const collapsedMenu = window.matchMedia('(max-width: 1199px)');
         if (navLinks) {
             navLinks.id ||= 'siteNavigation';
+            navLinks.setAttribute('aria-label', translated('Main navigation'));
             toggle.setAttribute('aria-controls', navLinks.id);
         }
 
@@ -152,7 +154,7 @@
             if (!navLinks || navLinks.querySelector(`[data-menu-account-link="${action}"]`)) return;
             const link = document.createElement('a');
             link.href = href;
-            link.dataset.action = action;
+            if (action !== 'sign-in') link.dataset.action = action;
             link.dataset.menuAccountLink = action;
             if (requiresLogin) link.dataset.requiresLogin = 'true';
             link.textContent = translated(label);
@@ -201,6 +203,7 @@
 
         function refreshToggleLabel() {
             toggle.setAttribute('aria-label', translated('Toggle menu'));
+            navLinks?.setAttribute('aria-label', translated('Main navigation'));
         }
         refreshToggleLabel();
 

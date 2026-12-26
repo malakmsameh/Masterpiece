@@ -115,6 +115,19 @@ html[lang="ar"] .brand-lockup > .brand-ar { display: block; }
 .site-header .nav-links a { font-size: clamp(.78rem,.94vw,.95rem); color: var(--text-main); font-weight: 650; }
 .site-header .nav-links a.active { color: var(--accent-green); }
 .site-header .nav-links { gap: clamp(10px,1.1vw,18px); }
+@media (min-width:1200px) {
+    .site-header .nav-links a:hover { color: var(--accent-orange); }
+    .site-header .nav-links [data-menu-account-link="sign-in"] {
+        color: var(--accent-green);
+        text-decoration: underline;
+        text-underline-offset: .24em;
+    }
+    .site-header .nav-links [data-menu-account-link="sign-out"] {
+        border-inline-start: 1px solid var(--border-color);
+        padding-inline-start: 10px;
+        color: var(--text-muted);
+    }
+}
 .announcement { background: var(--forest); color: var(--cream); }
 .announcement a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .page-header { padding-block: clamp(28px,5vw,64px) clamp(20px,3vw,35px); }
@@ -343,6 +356,7 @@ body:has(.recipe-filter-dialog[open]) { overflow: hidden; }
 .meal-agenda-day time strong { color: var(--accent-green); font-size: .92rem; }
 .meal-agenda-day time[aria-current="date"] { border-inline-start: 2px solid var(--terracotta); padding-inline-start: 6px; }
 .meal-agenda-day li { margin-block: 6px; border-radius: 6px; background: var(--accent-green-light); padding: 5px 7px; font-size: .83rem; }
+.meal-agenda-photo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; margin-block-end: 4px; }
 .meal-agenda-empty { color: var(--text-muted); font-size: .83rem; }
 p.meal-agenda-empty { padding: clamp(14px,3vw,24px); }
 .fasting-section, .water-card, .preferences-card, .meal-planner-panel, .meal-planner-saved {
@@ -578,10 +592,48 @@ html[data-theme="dark"] .auth-form-message { color: var(--accent-orange); }
 .ai-generator-page .generated-recipe { border-block-start: 3px solid var(--terracotta); }
 
 @media (max-width:1199px) {
+    html:has(.site-header) { scrollbar-gutter: stable; }
     .header-inner { padding-inline: clamp(14px,3vw,34px); }
-    .site-header .nav-links { gap: 0; }
-    .site-header.nav-open .nav-links { max-height: min(66dvh,570px); padding-inline: 4px; }
-    .site-header .nav-links a { font-size: .95rem; padding-inline: 10px; }
+    .site-header .header-inner { position: relative; }
+    .site-header.nav-open .header-inner { height: 72px !important; align-content: center; }
+    .site-header .nav-links {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline: 0;
+        visibility: hidden;
+        transition: none;
+    }
+    .site-header.nav-open .nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        align-items: stretch;
+        gap: 2px 16px;
+        max-height: min(70dvh, calc(100dvh - 82px));
+        margin: 0;
+        padding: 10px clamp(14px,3vw,34px) 16px;
+        border-block-end: 1px solid var(--border-color);
+        box-shadow: 0 12px 20px rgb(24 56 44 / .12);
+        visibility: visible;
+        position: absolute;
+    }
+    .site-header .nav-links a {
+        display: flex;
+        align-items: center;
+        justify-content: start;
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: .94rem;
+        line-height: 1.45;
+        border: 0;
+        border-block-end: 1px solid var(--border-color);
+    }
+    .site-header .nav-links a.active { background: var(--accent-green-light); }
+    .site-header .nav-links a[data-menu-account-link] { color: var(--text-muted); }
+    .site-header .nav-links a:focus-visible { outline-offset: -2px; }
+}
+@media (max-width:540px) {
+    .site-header.nav-open .nav-links { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
     .account-shell,.admin-entry-shell { grid-template-columns: 1fr; }

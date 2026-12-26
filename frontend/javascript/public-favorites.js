@@ -19,7 +19,7 @@
     function draw(payload) {
         const recipes = payload.data || [];
         grid.innerHTML = recipes.map(recipe => {
-            const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy">` : '';
+            const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy" onerror="this.closest('.card-img-wrap').classList.add('image-missing');this.remove()">` : '';
             const category = localeValue(recipe.category) || 'Tabkha recipe';
             const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                 ? 'Nutrition unverified'

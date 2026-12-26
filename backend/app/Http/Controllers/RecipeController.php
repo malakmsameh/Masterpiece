@@ -104,6 +104,16 @@ class RecipeController extends Controller
 
         $recipe->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
 
-        return response()->json(['recipe' => $presenter->publicPayload($recipe, $translation)]);
+        $response = ['recipe' => $presenter->publicPayload($recipe, $translation)];
+        $options = $request->validate(['portions' => ['sometimes', 'required', 'numeric', 'min:0.25', 'max:100']]);
+        if (isset($options['portions'])) {
+            $portions = (float) $options['portions'];
+            $response['portion'] = [
+                'servings' => $portions,
+                'nutrition' => app(\App\Services\RecipeNutrition::class)->calculate($recipe, $portions),
+            ];
+        }
+
+        return response()->json($response);
     }
 }

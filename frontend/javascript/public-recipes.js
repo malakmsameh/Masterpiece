@@ -12,6 +12,8 @@
 
     const state = { page: 1, lastPage: 1 };
     const search = document.getElementById('recipeSearch');
+    const initialQuery = new URLSearchParams(window.location.search).get('search');
+    if (search && initialQuery) search.value = initialQuery.trim().slice(0, 255);
     const category = document.getElementById('recipeCategoryFilter');
     const dietary = document.getElementById('recipeDietFilter');
     const meal = document.getElementById('recipeMealFilter');

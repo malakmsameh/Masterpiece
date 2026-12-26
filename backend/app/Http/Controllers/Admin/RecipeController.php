@@ -109,7 +109,7 @@ class RecipeController extends Controller
         $dietaryPreferenceIds = $data['dietary_preference_ids'] ?? [];
         unset($data['ingredients'], $data['tag_ids'], $data['meal_type_ids'], $data['dietary_preference_ids']);
 
-        $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $request): Recipe {
+        $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $request, $locale): Recipe {
             $recipe = Recipe::create([
                 ...$data,
                 'admin_id' => $request->user()->id,
@@ -119,7 +119,7 @@ class RecipeController extends Controller
             $recipe->tags()->sync($tagIds);
             $recipe->mealTypes()->sync($mealTypeIds);
             $recipe->dietaryPreferences()->sync($dietaryPreferenceIds);
-            $this->createLegacyDraftTranslations($recipe, (int) $request->user()->id);
+            $this->createLegacyDraftTranslations($recipe, (int) $request->user()->id, $locale);
 
             return $recipe->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
         });
@@ -255,7 +255,7 @@ class RecipeController extends Controller
         return $changed;
     }
 
-    private function createLegacyDraftTranslations(Recipe $recipe, int $adminId): void
+    private function createLegacyDraftTranslations(Recipe $recipe, int $adminId, string $originalLocale): void
     {
         $service = app(RecipeTranslationService::class);
         foreach ([
@@ -278,7 +278,7 @@ class RecipeController extends Controller
                 RecipeIngredientTranslation::query()->create([
                     'recipe_translation_id' => $translation->id,
                     'recipe_ingredient_id' => $line->id,
-                    'unit_label' => $locale === 'en' ? $line->unit : null,
+                    'unit_label' => $locale === $originalLocale ? $line->unit : null,
                 ]);
             }
 

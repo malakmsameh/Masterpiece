@@ -35,7 +35,7 @@ class TagController extends Controller
     public function store(StoreTagRequest $request): JsonResponse
     {
         $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
-        $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; $data[$locale === 'ar' ? 'name' : 'name_ar'] = ''; unset($data['name']);
+        $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; $data[$locale === 'ar' ? 'name' : 'name_ar'] = '';
         return response()->json(['message' => $locale === 'ar' ? 'تم إنشاء الوسم.' : 'Tag created successfully.', 'tag' => Tag::create($data)], 201);
     }
 
@@ -48,7 +48,10 @@ class TagController extends Controller
     public function update(UpdateTagRequest $request, Tag $tag): JsonResponse
     {
         $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
-        if (array_key_exists('name', $data)) { $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; unset($data['name']); }
+        if ($locale === 'ar' && array_key_exists('name', $data)) {
+            $data['name_ar'] = $data['name'];
+            unset($data['name']);
+        }
         $tag->update($data);
 
         $tag = $tag->fresh();

@@ -36,7 +36,7 @@ class AllergyController extends Controller
     public function store(StoreAllergyRequest $request): JsonResponse
     {
         $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
-        $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; $data[$locale === 'ar' ? 'name' : 'name_ar'] = ''; unset($data['name']);
+        $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; $data[$locale === 'ar' ? 'name' : 'name_ar'] = '';
         if (array_key_exists('description',$data)) { $data[$locale === 'ar' ? 'description_ar' : 'description'] = $data['description']; if ($locale === 'ar') unset($data['description']); }
         return response()->json(['message' => $locale === 'ar' ? 'تم إنشاء سجل الحساسية.' : 'Allergy created successfully.', 'allergy' => Allergy::create($data)], 201);
     }
@@ -50,7 +50,10 @@ class AllergyController extends Controller
     public function update(UpdateAllergyRequest $request, Allergy $allergy): JsonResponse
     {
         $data = $request->validated(); $locale = $data['locale']; unset($data['locale']);
-        if (array_key_exists('name',$data)) { $data[$locale === 'ar' ? 'name_ar' : 'name'] = $data['name']; unset($data['name']); }
+        if ($locale === 'ar' && array_key_exists('name', $data)) {
+            $data['name_ar'] = $data['name'];
+            unset($data['name']);
+        }
         if (array_key_exists('description',$data)) { if ($locale === 'ar') { $data['description_ar'] = $data['description']; unset($data['description']); } }
         $allergy->update($data);
 
