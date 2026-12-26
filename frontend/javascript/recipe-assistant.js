@@ -39,7 +39,10 @@
         bubble.textContent = typeof content === 'string' && content.trim() && !['null', 'undefined'].includes(content.trim().toLowerCase())
             ? (tr(content) || content)
             : 'I could not load this message.';
-        if (loading) bubble.setAttribute('aria-busy', 'true');
+        if (loading) {
+            bubble.setAttribute('aria-busy', 'true');
+            bubble.classList.add('brand-working');
+        }
         ui.thread.append(bubble);
         scrollToLatest();
         return bubble;
@@ -194,13 +197,22 @@
                 addMessage('assistant', 'This request took too long. Your message may not have been saved. Please try again.');
             } else {
                 addMessage('assistant', error.message || 'The chat service is unavailable. Please try again shortly.');
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'btn btn-sm btn-outline assistant-retry';
+                retry.textContent = tr('Edit and retry');
+                retry.addEventListener('click', () => {
+                    ui.input.value = query;
+                    ui.input.focus();
+                });
+                ui.thread.append(retry);
             }
             ui.status.textContent = '';
         } finally {
             state.busy = false;
             ui.send.disabled = false;
             ui.newChat.disabled = false;
-            ui.input.focus();
+            if (!root.querySelector('#recipeAssistantPopover').hidden && root.contains(document.activeElement)) ui.input.focus();
             scrollToLatest();
         }
     }

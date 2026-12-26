@@ -18,6 +18,24 @@
     const minCalories = document.getElementById('recipeMinCalories');
     const maxCalories = document.getElementById('recipeMaxCalories');
     const meta = document.getElementById('recipesMeta');
+    const filterDialog = document.getElementById('recipeFilterDialog');
+    const filters = document.getElementById('recipeFilters');
+    const mobileFilters = window.matchMedia('(max-width: 900px)');
+    if (filterDialog && filters) {
+        const position = document.createComment('Recipe filters position');
+        filters.before(position);
+        function placeFilters() {
+            if (mobileFilters.matches) filterDialog.append(filters);
+            else {
+                if (filterDialog.open) filterDialog.close();
+                position.after(filters);
+            }
+        }
+        placeFilters();
+        mobileFilters.addEventListener('change', placeFilters);
+        document.getElementById('openRecipeFilters').addEventListener('click', () => filterDialog.showModal());
+        document.getElementById('closeRecipeFilters').addEventListener('click', () => filterDialog.close());
+    }
 
     function renderPager(page) {
         const host = document.getElementById('recipePagination');
@@ -39,7 +57,7 @@
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
             return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge">${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span>${totalTime} <bdi>${esc(tr('minutes'))}</bdi></span><span class="notranslate">${esc(recipe.difficulty || '—')}</span></div></div></a>`;
-        }).join('') || `<p class="recipe-empty">${esc(tr('No published recipes match these filters yet. Imported drafts appear here after an admin reviews and publishes them.'))}</p>`;
+        }).join('') || `<p class="recipe-empty">${esc(tr('No recipes match your search. Try a different term or clear the filters.'))}</p>`;
         const from = page.from || 0;
         const to = page.to || 0;
         if (meta) meta.innerHTML = `<span><bdi>${page.total || 0}</bdi> ${esc(tr('published recipes'))}</span><span>${esc(tr('Showing'))} <bdi>${from}–${to}</bdi> ${esc(tr('of'))} <bdi>${page.total || 0}</bdi></span>`;
@@ -85,7 +103,11 @@
 
     document.getElementById('recipeSearchBtn')?.addEventListener('click', () => { state.page = 1; loadRecipes(); });
     search?.addEventListener('keydown', event => { if (event.key === 'Enter') { state.page = 1; loadRecipes(); } });
-    document.getElementById('applyRecipeFilters')?.addEventListener('click', () => { state.page = 1; loadRecipes(); });
+    document.getElementById('applyRecipeFilters')?.addEventListener('click', () => {
+        state.page = 1;
+        if (filterDialog?.open) filterDialog.close();
+        loadRecipes();
+    });
     document.getElementById('clearRecipeFilters')?.addEventListener('click', () => { [category, dietary, meal, minCalories, maxCalories, search].forEach(input => { if (input) input.value = ''; }); state.page = 1; loadRecipes(); });
     document.getElementById('recipePagination')?.addEventListener('click', event => { const button = event.target.closest('[data-page]'); if (button && !button.disabled) { state.page = Number(button.dataset.page); loadRecipes(); window.scrollTo({ top: grid.offsetTop - 120, behavior: 'smooth' }); } });
 

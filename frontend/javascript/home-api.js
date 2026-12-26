@@ -29,8 +29,12 @@
                 api.request('/lookups?groups=categories')
             ]);
             const data = recipes.data || [];
-            if (recipeGrid) recipeGrid.innerHTML = data.slice(0, 4).map(card).join('') || '<p class="recipe-empty">No published recipes yet.</p>';
-            if (extraGrid) extraGrid.innerHTML = data.slice(4, 7).map(card).join('');
+            if (recipeGrid) recipeGrid.innerHTML = data.slice(0, 3).map(card).join('') || '<p class="recipe-empty">No published recipes yet.</p>';
+            if (extraGrid) {
+                const more = data.slice(3, 7);
+                extraGrid.innerHTML = more.map(card).join('');
+                extraGrid.closest('section').hidden = more.length === 0;
+            }
             if (cuisines) cuisines.innerHTML = (lookups.categories || []).map((category, index) =>
                 `<a href="pages/recipes.html?category_id=${category.id}" class="cuisine-item"><span class="num">${String(index + 1).padStart(2, '0')}</span> ${esc(localeValue(category))} <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span></a>`
             ).join('') || '<p class="recipe-empty">No cuisines have been added yet.</p>';

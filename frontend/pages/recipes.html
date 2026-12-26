@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
     <link rel="stylesheet" href="../css/recipes.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
 </head>
 <body><a class="skip-to-content" href="#main-content">Skip to content</a>
     <!-- Announcement bar -->
@@ -25,7 +27,7 @@
     <header class="site-header">
         <div class="container header-inner">
             <!-- Go up to root for index.html -->
-            <a href="../index.html" class="logo">tabkha<span>.</span></a>
+            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -33,7 +35,7 @@
                 <a href="meal-planner.html">Meal Planner</a>
                 <a href="community.html">Community</a>
                 <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Recipe</a>
+                <a href="ai-recipe.html">AI Chef</a>
             </nav>
             <div class="header-actions">
                 <button type="button" class="icon-btn" title="Sign in to save favorites"
@@ -55,7 +57,7 @@
 
     <section class="container" style="padding-bottom: 40px;">
         <div class="recipes-layout">
-            <aside class="filter-sidebar" aria-label="Recipe filters">
+            <aside class="filter-sidebar" id="recipeFilters" aria-label="Recipe filters">
                 <div class="filter-group"><label for="recipeCategoryFilter"><h4>Cuisine</h4></label><select id="recipeCategoryFilter" class="input-field"><option value="">Loading cuisines…</option></select></div>
                 <div class="filter-group"><label for="recipeDietFilter"><h4>Dietary preference</h4></label><select id="recipeDietFilter" class="input-field"><option value="">Loading preferences…</option></select></div>
                 <div class="filter-group"><label for="recipeMealFilter"><h4>Meal type</h4></label><select id="recipeMealFilter" class="input-field"><option value="">Loading meal types…</option></select></div>
@@ -63,12 +65,21 @@
                 <button class="btn btn-primary" id="applyRecipeFilters" type="button" style="width:100%;margin-bottom:8px">Apply filters</button>
                 <button class="btn btn-outline" id="clearRecipeFilters" type="button" style="width:100%">Clear all filters</button>
             </aside>
+            <dialog class="recipe-filter-dialog" id="recipeFilterDialog" aria-labelledby="recipeFilterTitle">
+                <header class="filter-dialog-header">
+                    <h2 id="recipeFilterTitle">Recipe filters</h2>
+                    <button type="button" id="closeRecipeFilters" aria-label="Close filters"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </header>
+            </dialog>
 
             <main id="main-content">
                 <div class="search-bar">
-                    <input type="search" id="recipeSearch" class="input-field" placeholder="Search by recipe name">
+                    <input type="search" id="recipeSearch" class="input-field" placeholder="Search by recipe name" aria-label="Search by recipe name">
                     <button class="btn btn-primary" id="recipeSearchBtn" type="button"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
                 </div>
+                <button class="btn btn-outline recipe-filter-toggle" id="openRecipeFilters" type="button" aria-haspopup="dialog" aria-controls="recipeFilterDialog">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i> Recipe filters
+                </button>
 
                 <div class="recipes-meta" id="recipesMeta" aria-live="polite"><span>Loading recipes…</span></div>
 
@@ -83,7 +94,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -110,7 +121,6 @@
             </div>
             <div class="footer-bottom">
                 <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
-                <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>

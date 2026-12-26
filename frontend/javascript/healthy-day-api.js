@@ -8,7 +8,23 @@
     let recipeChoices = [];
     let activeFastStartedAt = null;
     let dailyWaterTargetMl = 2000;
+    let calorieTarget = null;
+    let loggedCalories = null;
+    const t = label => window.SahteinLang?.t(label) || label;
     const localDateTime = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:00`; };
+
+    function updateCalorieProgress() {
+        const progress = document.getElementById('dailyCalorieProgress');
+        const value = document.getElementById('dailyCalorieProgressText');
+        if (!progress || loggedCalories === null) return;
+        const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
+        progress.hidden = !calorieTarget;
+        progress.max = calorieTarget || 1;
+        progress.value = loggedCalories;
+        const total = format.format(Math.round(loggedCalories));
+        const target = calorieTarget ? ` / ${format.format(calorieTarget)}` : '';
+        value.textContent = `${total}${target} ${t('kcal')}`;
+    }
 
     async function loadTargets() {
         const name = document.getElementById('wellnessName');
@@ -21,7 +37,13 @@
             const user = response.user;
             const profile = user.profile || {};
             dailyWaterTargetMl = Number(profile.daily_water_target || 2000);
-            if (name) name.textContent = user.name ? `${user.name}'s targets` : 'Your targets';
+            if (name) {
+                const person = document.createElement('bdi');
+                person.textContent = user.name || '';
+                name.replaceChildren(t(user.name ? 'Hello,' : 'Your targets'), ' ', person);
+            }
+            calorieTarget = Number(profile.daily_calorie_target) || null;
+            updateCalorieProgress();
             document.getElementById('wellnessCalories').textContent = profile.daily_calorie_target || 'Not set';
             document.getElementById('wellnessWater').textContent = profile.daily_water_target || 'Not set';
         } catch (error) {
@@ -104,7 +126,13 @@
         try {
             const {logs=[]}=await api.request(`/user/food-logs?date=${key}`);
             const totals=logs.reduce((sum,row)=>({calories:sum.calories+Number(row.calories),protein:sum.protein+Number(row.protein),carbohydrates:sum.carbohydrates+Number(row.carbohydrates),fat:sum.fat+Number(row.fat)}),{calories:0,protein:0,carbohydrates:0,fat:0});
-            document.getElementById('foodLogTotals').textContent=`${Math.round(totals.calories)} kcal · ${Math.round(totals.protein)} g protein · ${Math.round(totals.carbohydrates)} g carbs · ${Math.round(totals.fat)} g fat`;
+            loggedCalories = totals.calories;
+            updateCalorieProgress();
+            const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
+            document.getElementById('foodLogTotals').innerHTML = [
+                ['calories', 'Calories', 'kcal'], ['protein', 'Protein', 'g'],
+                ['carbohydrates', 'Carbohydrates', 'g'], ['fat', 'Fat', 'g']
+            ].map(([key,label,unit]) => `<div><dt>${esc(t(label))}</dt><dd><bdi>${format.format(Math.round(totals[key]))}</bdi> ${esc(t(unit))}</dd></div>`).join('');
             host.innerHTML=logs.map(log=>`<div class="flex-between" style="padding:14px 18px;border-bottom:1px solid var(--border-color)"><span>${esc(log.recipe?.title||log.notes||'Meal')} · ${esc(log.meal_type?.name||'Meal')} · ${esc(log.servings)} serving(s) · ${Math.round(log.calories)} kcal</span><div class="flex gap-2"><button class="btn btn-outline" data-edit-food="${log.id}">Edit servings</button><button class="btn btn-outline" data-delete-food="${log.id}">Remove</button></div></div>`).join('')||'<p style="padding:18px">No meals logged today yet.</p>';
         } catch(error) { host.innerHTML=`<p style="padding:18px">${esc(error.message)}</p>`; }
     }

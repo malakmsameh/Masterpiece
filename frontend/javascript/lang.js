@@ -84,7 +84,7 @@
                 if (node.nodeValue !== next) node.nodeValue = next;
             });
 
-            const attrs = ['placeholder', 'title', 'aria-label'];
+            const attrs = ['placeholder', 'title', 'aria-label', 'alt'];
             const elements = [root, ...(root.querySelectorAll ? Array.from(root.querySelectorAll('*')) : [])];
             elements.forEach(el => attrs.forEach(attr => {
                 if (!el.hasAttribute(attr)) return;
@@ -135,7 +135,7 @@
     }
 
     function mountControls() {
-        const host = document.querySelector('.header-actions, .admin-header-actions, .admin-header, .sidebar') || document.body;
+        const host = document.querySelector('.header-actions, .account-controls, .admin-header-actions, .admin-header, .sidebar') || document.body;
         let languageButton = document.getElementById('tabkhaLanguageToggle');
         if (!languageButton) {
             languageButton = document.createElement('button');

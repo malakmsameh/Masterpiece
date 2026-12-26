@@ -142,6 +142,11 @@
         }
 
         const navLinks = header.querySelector('.nav-links');
+        const collapsedMenu = window.matchMedia('(max-width: 1199px)');
+        if (navLinks) {
+            navLinks.id ||= 'siteNavigation';
+            toggle.setAttribute('aria-controls', navLinks.id);
+        }
 
         function addMenuLink(action, label, href, requiresLogin) {
             if (!navLinks || navLinks.querySelector(`[data-menu-account-link="${action}"]`)) return;
@@ -176,7 +181,7 @@
         refreshAccountLinks();
 
         function setOpen(isOpen, restoreFocus) {
-            const collapsible = window.innerWidth <= 1600;
+            const collapsible = collapsedMenu.matches;
             const menuOpen = collapsible && isOpen;
             header.classList.toggle('nav-open', menuOpen);
             toggle.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
@@ -203,11 +208,19 @@
 
         toggle.addEventListener('click', function (e) {
             e.stopPropagation();
-            setOpen(!header.classList.contains('nav-open'));
+            const opening = !header.classList.contains('nav-open');
+            setOpen(opening);
+            if (opening) navLinks?.querySelector('a[href]')?.focus({ preventScroll: true });
         });
 
-        header.querySelectorAll('.nav-links a').forEach(function (link) {
-            link.addEventListener('click', function () { setOpen(false); });
+        navLinks?.addEventListener('click', function (event) {
+            if (event.target.closest('a[href]')) setOpen(false, header.classList.contains('nav-open'));
+        });
+
+        header.addEventListener('focusout', function (event) {
+            if (event.relatedTarget && !header.contains(event.relatedTarget) && header.classList.contains('nav-open')) {
+                setOpen(false);
+            }
         });
 
         document.addEventListener('click', function (e) {
@@ -220,9 +233,7 @@
             if (e.key === 'Escape' && header.classList.contains('nav-open')) setOpen(false, true);
         });
 
-        window.addEventListener('resize', function () {
-            if (window.innerWidth > 1600) setOpen(false);
-        });
+        collapsedMenu.addEventListener('change', () => setOpen(false));
 
         window.addEventListener('tabkha:language-ready', refreshAccountLinks);
         window.addEventListener('tabkha:language-ready', refreshToggleLabel);

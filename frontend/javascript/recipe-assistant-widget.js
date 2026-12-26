@@ -3,13 +3,14 @@
     if (document.getElementById('recipeAssistantWidget')) return;
 
     const root = document.createElement('aside');
+    const brandPath = new URL('../assets/brand/', document.currentScript.src);
     root.id = 'recipeAssistantWidget';
     root.className = 'recipe-assistant-widget';
     root.innerHTML = `
         <section class="recipe-assistant-popover" id="recipeAssistantPopover" aria-label="Tabkha recipe assistant" hidden>
             <header class="recipe-assistant-widget-head">
-                <span class="assistant-avatar" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>
-                <div><strong>Tabkha recipe helper</strong><small>Search and compare recipes</small></div>
+                <span class="assistant-avatar" aria-hidden="true"><img src="${brandPath}social-icon.svg" alt="" width="42" height="42"></span>
+                <div><strong>Tabkha AI Chef</strong><small>Search and compare recipes</small></div>
                 <button type="button" class="recipe-assistant-close" data-chat-new aria-label="Start a new chat" title="New chat"><i class="fa-solid fa-plus"></i></button>
                 <button type="button" class="recipe-assistant-close" data-chat-history aria-label="Show recent chats" title="Recent chats"><i class="fa-solid fa-clock-rotate-left"></i></button>
                 <button type="button" class="recipe-assistant-close" data-chat-close aria-label="Close assistant"><i class="fa-solid fa-xmark"></i></button>
@@ -26,8 +27,7 @@
             </form>
         </section>
         <button type="button" class="recipe-pot-toggle" id="recipeAssistantToggle" aria-label="Open recipe assistant" aria-expanded="false" aria-controls="recipeAssistantPopover">
-            <span class="pot-steam steam-one"></span><span class="pot-steam steam-two"></span><span class="pot-steam steam-three"></span>
-            <svg viewBox="0 0 72 64" aria-hidden="true"><path class="pot-lid" d="M17 23h38l-4 7H21z"/><path class="pot-knob" d="M31 18a5 5 0 0 1 10 0v2H31z"/><path class="pot-body" d="M13 31h46v18a8 8 0 0 1-8 8H21a8 8 0 0 1-8-8z"/><path class="pot-handle" d="M13 36H7v10h6m46-10h6v10h-6"/><path class="pot-base" d="M24 59h24"/></svg>
+            <img src="${brandPath}symbol-dark.svg" alt="" width="34" height="34">
             <span class="pot-label">Ask the pot</span>
         </button>`;
     document.body.append(root);
@@ -35,16 +35,72 @@
     const toggle = root.querySelector('#recipeAssistantToggle');
     const popover = root.querySelector('#recipeAssistantPopover');
     const input = root.querySelector('[data-chat-input]');
-    function setOpen(open) {
+    const caption = toggle.querySelector('.pot-label');
+    const compact = window.matchMedia('(max-width: 560px)');
+    const inerted = new Set();
+    let opener = toggle;
+    toggle.dataset.noTranslate = 'true';
+    function updateToggleLabel() {
+        const translate = window.SahteinLang?.t || (text => text);
+        toggle.setAttribute('aria-label', translate(popover.hidden ? 'Open recipe assistant' : 'Close recipe assistant'));
+        caption.textContent = translate('Ask the pot');
+    }
+    function syncModalMode() {
+        const modal = compact.matches && !popover.hidden;
+        document.body.classList.toggle('assistant-modal-open', modal);
+        toggle.inert = modal;
+        if (modal) {
+            popover.setAttribute('role', 'dialog');
+            popover.setAttribute('aria-modal', 'true');
+            for (const child of document.body.children) {
+                if (child !== root && !child.inert) {
+                    child.inert = true;
+                    inerted.add(child);
+                }
+            }
+        } else {
+            popover.removeAttribute('role');
+            popover.removeAttribute('aria-modal');
+            inerted.forEach(child => { child.inert = false; });
+            inerted.clear();
+        }
+    }
+    function setOpen(open, restoreFocus = false) {
         popover.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute('aria-label', open ? 'Close recipe assistant' : 'Open recipe assistant');
         toggle.classList.toggle('is-open', open);
+        updateToggleLabel();
+        syncModalMode();
         if (open) input.focus();
+        else if (restoreFocus) (opener.isConnected ? opener : toggle).focus({ preventScroll: true });
     }
-    toggle.addEventListener('click', () => setOpen(popover.hidden));
-    root.querySelector('[data-chat-close]').addEventListener('click', () => setOpen(false));
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !popover.hidden) setOpen(false); });
+    updateToggleLabel();
+    window.addEventListener('tabkha:language-ready', updateToggleLabel);
+    compact.addEventListener('change', syncModalMode);
+    toggle.addEventListener('click', () => {
+        if (popover.hidden) opener = toggle;
+        setOpen(popover.hidden);
+    });
+    root.querySelector('[data-chat-close]').addEventListener('click', () => setOpen(false, true));
+    document.querySelectorAll('[data-open-assistant]').forEach(button => button.addEventListener('click', () => {
+        opener = button;
+        if (button.dataset.assistantPrompt !== undefined) input.value = button.textContent.trim();
+        setOpen(true);
+    }));
+    document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || popover.hidden) return;
+        if (event.key === 'Escape') {
+            setOpen(false, root.contains(document.activeElement));
+        } else if (event.key === 'Tab' && compact.matches) {
+            const items = [...popover.querySelectorAll('a[href],button:not([disabled]),textarea,[tabindex="0"]')]
+                .filter(element => element.getClientRects().length);
+            const first = items[0], last = items.at(-1);
+            if (document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
+        }
+    });
 
     const assistant = document.createElement('script');
     assistant.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant.js' : 'javascript/recipe-assistant.js') + '?v=20261216-1';

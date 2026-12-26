@@ -21,7 +21,8 @@
 .planned-meal-section-head h3{font-size:1rem;margin-bottom:3px}
 .planned-meal-section-head p{font-size:.8rem;color:var(--text-muted)}
 .planned-meal-row{grid-template-columns:1fr 1.1fr 2fr .7fr auto;border-top:1px solid var(--border-color);padding:14px 0 0;margin-top:12px}
-.planned-meal-row>label{font-size:.76rem;font-weight:600;color:var(--text-muted)}
+.planned-meal-row>label{min-width:0;font-size:.76rem;font-weight:600;color:var(--text-muted)}
+.planned-meal-row .input-field{width:100%;min-width:0}
 .planned-meal-row [data-remove]{height:44px}
 .meal-plan-form-footer{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:7px}
 .meal-plan-form-footer p{max-width:460px;color:var(--text-muted);font-size:.78rem}
@@ -45,4 +46,9 @@
 .meal-plan-empty>span{width:46px;height:46px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--accent-green-light);color:var(--accent-green)}
 .meal-plan-empty h3{font-family:var(--font-serif);font-size:1.2rem;margin-bottom:5px}
 .meal-plan-empty p{color:var(--text-muted);font-size:.87rem}
-@media(max-width:760px){.meal-planner-intro{align-items:flex-start}.meal-planner-panel-head{align-items:flex-start}.meal-plan-form{grid-template-columns:1fr}.meal-plan-name,.planned-meal-section,.meal-plan-form-footer{grid-column:auto}.planned-meal-row{grid-template-columns:1fr 1fr}.planned-meal-row>label:nth-child(3){grid-column:1/-1}.planned-meal-row [data-remove]{grid-column:1/-1}.meal-plan-form-footer{align-items:stretch;flex-direction:column}.meal-plan-form-footer .btn{width:100%;justify-content:center}.meal-plan-card-head{align-items:flex-start;flex-direction:column}.meal-plan-card-actions{justify-content:flex-start}.planned-meal-list li{grid-template-columns:1fr;gap:3px}}
+@media(max-width:900px){
+    .planned-meal-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .planned-meal-row>label:nth-child(3),.planned-meal-row [data-remove]{grid-column:1/-1}
+}
+@media(max-width:760px){.meal-planner-intro{align-items:flex-start}.meal-planner-panel-head{align-items:flex-start}.meal-plan-form{grid-template-columns:1fr}.meal-plan-name,.planned-meal-section,.meal-plan-form-footer{grid-column:auto}.meal-plan-form-footer{align-items:stretch;flex-direction:column}.meal-plan-form-footer .btn{width:100%;justify-content:center}.meal-plan-card-head{align-items:flex-start;flex-direction:column}.meal-plan-card-actions{justify-content:flex-start}.planned-meal-list li{grid-template-columns:1fr;gap:3px}}
+@media(max-width:460px){.planned-meal-row{grid-template-columns:minmax(0,1fr)}}

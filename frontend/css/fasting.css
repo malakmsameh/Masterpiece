@@ -214,24 +214,19 @@
 .fasting-plan-chip span { font-size: 0.68rem; opacity: 0.85; }
 
 /* --- Plan modal --- */
-.fasting-modal-overlay {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0,0,0,0.5);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    padding: 20px;
-}
-.fasting-modal-overlay.active { display: flex; }
+body:has(#fastingPlanModal[open]) { overflow: hidden; }
+.fasting-modal-content::backdrop { background: rgba(0,0,0,0.5); }
 .fasting-modal-content {
     background: var(--bg-white);
-    padding: 28px 32px;
+    color: var(--text-main);
+    border: 0;
+    margin: auto;
+    padding: clamp(16px, 5vw, 32px);
     border-radius: var(--radius-lg);
-    width: 100%;
-    max-width: 480px;
+    width: min(480px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
     box-shadow: var(--shadow-md);
 }
 .fasting-modal-content h3 { margin-bottom: 6px; font-family: var(--font-serif); }
@@ -264,6 +259,7 @@
 }
 .fasting-modal-content .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     justify-content: flex-end;
     margin-top: 24px;

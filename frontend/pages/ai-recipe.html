@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
     <link rel="stylesheet" href="../css/ai-recipe.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
 </head>
 <body><a class="skip-to-content" href="#main-content">Skip to content</a>
     <!-- Announcement bar -->
@@ -24,7 +26,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">tabkha<span>.</span></a>
+            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -32,8 +34,8 @@
                 <a href="meal-planner.html">Meal Planner</a>
                 <a href="community.html">Community</a>
                 <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Recipe</a>
-                <a href="ai-generator.html">AI Recipe Generator</a>
+                <a href="ai-recipe.html">AI Chef</a>
+                <a href="ai-generator.html">Recipe Generator</a>
             </nav>
             <div class="header-actions">
                 <button type="button" class="icon-btn" title="Sign in to save favorites"
@@ -48,13 +50,32 @@
         </div>
     </header>
 
-    <main id="main-content" class="container page-header"><span class="section-label">Recipes from the Tabkha database</span><h1>Your cooking pot assistant.</h1><p class="text-muted">Open the steaming pot in the bottom corner from any page to search recipes, compare two results, and continue with ingredients you have.</p><section class="ai-generator-card"><h2>Want a new recipe idea?</h2><p class="text-muted">Describe a dish or enter the ingredients you have to get an AI-generated recipe suggestion.</p><a class="btn btn-primary" href="ai-generator.html">Open AI Recipe Generator</a></section></main>
+    <main id="main-content" class="container page-header assistant-landing">
+        <div class="assistant-intro">
+            <p class="section-label">Tabkha AI Chef</p>
+            <h1>What’s in your kitchen?</h1>
+            <p class="text-muted">Search Tabkha’s recipe collection, compare recipes, or start with the ingredients you already have.</p>
+            <div class="assistant-intro-actions">
+                <button class="btn btn-primary" type="button" data-open-assistant>Open recipe assistant</button>
+                <a class="btn btn-outline" href="ai-generator.html">Open AI Recipe Generator</a>
+            </div>
+        </div>
+        <section class="assistant-prompts" aria-labelledby="assistantPromptsTitle">
+            <img src="../assets/brand/social-icon.svg" width="54" height="54" alt="">
+            <h2 id="assistantPromptsTitle">Start with a question</h2>
+            <ul>
+                <li><button type="button" data-open-assistant data-assistant-prompt>What can I cook with chickpeas?</button></li>
+                <li><button type="button" data-open-assistant data-assistant-prompt>Find a recipe with eggs and tomatoes.</button></li>
+                <li><button type="button" data-open-assistant data-assistant-prompt>Show me lentil soup recipes.</button></li>
+            </ul>
+        </section>
+    </main>
 
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -82,7 +103,6 @@
             </div>
             <div class="footer-bottom">
                 <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
-                <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>

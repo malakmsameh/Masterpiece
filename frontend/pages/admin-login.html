@@ -1,7 +1,71 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabkha Admin Login</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/shared.css?v=20261220-1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>
-body{min-height:100vh;display:grid;place-items:center;background:#f4f1eb}.login-card{width:min(440px,calc(100% - 32px));background:#fff;padding:36px;border-radius:18px;box-shadow:0 12px 40px #25201818}.login-card h1{margin:0 0 8px}.login-card p{color:#777}.login-card label{display:block;margin:18px 0 7px}.login-card input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px}.login-card button{width:100%;margin-top:22px}.error{color:#b42318;min-height:1.3em}
-</style>    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
-</head><body><a class="skip-to-content" href="#main-content">Skip to content</a><main id="main-content" class="login-card"><a href="../index.html">tabkha<span>.</span></a><h1>Admin sign in</h1><p>Sign in with your administrator account.</p><form id="adminLogin"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><p id="loginError" class="error" role="alert"></p><button class="btn btn-primary" type="submit">Sign in</button></form></main><script src="../javascript/admin-api.js"></script><script>
-document.getElementById('adminLogin').addEventListener('submit',async function(e){e.preventDefault();const error=document.getElementById('loginError');error.textContent='';try{await AdminApi.login(document.getElementById('email').value.trim(),document.getElementById('password').value);const target=new URLSearchParams(location.search).get('return');location.replace(target&&target.startsWith('admin-')?target:'admin-dashboard.html')}catch(err){error.textContent=Object.values(err.errors||{}).flat().join(' ')||err.message}});
-</script><p style="text-align:center;margin-top:16px;color:#666">Regular user? <a href="login.html">User sign in</a></p><script src="../javascript/lang.js?v=20261216-ar2"></script></body></html>
+<html lang="ar" dir="rtl">
+<script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tabkha Admin Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
+</head>
+<body class="admin-entry">
+    <a class="skip-to-content" href="#main-content">Skip to content</a>
+    <main class="admin-entry-shell">
+        <div class="account-visual">
+            <a href="../index.html" class="logo">
+                <span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span>
+            </a>
+            <h2>Admin workspace</h2>
+        </div>
+        <div class="account-form-area" id="main-content" tabindex="-1">
+            <div class="login-card">
+                <div class="account-tools">
+                    <a href="login.html" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> User sign in</a>
+                    <div class="account-controls"></div>
+                </div>
+                <h1 class="account-title">Admin sign in</h1>
+                <p class="text-muted">Sign in with your administrator account.</p>
+                <form id="adminLogin">
+                    <label for="email">Email</label>
+                    <input id="email" class="input-field" type="email" autocomplete="username" dir="ltr" required>
+                    <label for="password">Password</label>
+                    <input id="password" class="input-field" type="password" autocomplete="current-password" required>
+                    <p id="loginError" class="auth-form-message" role="alert"></p>
+                    <button class="btn btn-primary" type="submit">Sign in</button>
+                </form>
+            </div>
+        </div>
+    </main>
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/auth-presentation.js"></script>
+    <script>
+        document.getElementById('adminLogin').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const error = document.getElementById('loginError');
+            const button = form.querySelector('[type="submit"]');
+            error.textContent = '';
+            button.disabled = true;
+            button.classList.add('form-busy');
+            form.setAttribute('aria-busy', 'true');
+            try {
+                await AdminApi.login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+                const target = new URLSearchParams(location.search).get('return');
+                location.replace(target && target.startsWith('admin-') ? target : 'admin-dashboard.html');
+            } catch (failure) {
+                error.textContent = Object.values(failure.errors || {}).flat().join(' ') || failure.message;
+                form.removeAttribute('aria-busy');
+                button.classList.remove('form-busy');
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

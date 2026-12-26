@@ -5,7 +5,7 @@
     document.querySelectorAll('.sidebar-menu').forEach(menu=>{if(menu.querySelector('a[href="admin-ai-settings.html"]'))return;const link=document.createElement('a');link.href='admin-ai-settings.html';link.innerHTML='<i class="fa-solid fa-sliders"></i> AI Settings / Prompts';if(location.pathname.endsWith('/admin-ai-settings.html'))link.classList.add('active');menu.append(link)});
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const localValue = (row, field='name') => window.SahteinLang?.value(row, field) ?? '';
-    const notify = message => window.showToast ? window.showToast(message) : console.error(message);
+    const notify = (message, isError = false) => window.showToast ? window.showToast(message, isError) : console.error(message);
     const t = value => window.SahteinLang?.t?.(value) || value;
     function syncAdminLabels(){
         const search=document.getElementById('recipeSearch');if(search)search.placeholder=t('Search recipes by name...');
@@ -51,7 +51,7 @@
     function activeModals(){return [...document.querySelectorAll('.modal-overlay.active,.tax-modal.open')];}
     function syncModalScrollLock(){
         const active=activeModals();
-        document.body.classList.toggle('modal-open',active.length>0);
+        document.body.classList.toggle('modal-open',active.length>0 || Boolean(document.querySelector('.tabkha-dialog-backdrop')));
         active.forEach(modal=>{
             if(modal.dataset.adminManagedOpen==='true')return;
             modal.dataset.adminManagedOpen='true';
@@ -61,22 +61,32 @@
             dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
             const heading=dialog.querySelector('h1,h2,h3,h4');
             if(heading){if(!heading.id)heading.id=`admin-dialog-title-${managedModals.size}`;dialog.setAttribute('aria-labelledby',heading.id)}
-            const first=dialog.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[tabindex]:not([tabindex="-1"])');
-            modal._adminInitialValues=[...dialog.querySelectorAll('input,textarea,select')].map(control=>({value:control.value,checked:control.type==='checkbox'?control.checked:null}));
-            (first||dialog).focus?.();
+            const first=dialogItems(dialog)[0];
+            modal._adminInitialValues=new Map([...dialog.querySelectorAll('input,textarea,select')]
+                .map(control=>[control, {value:control.value,checked:control.checked}]));
+            if (!first) dialog.tabIndex = -1;
+            (first||dialog).focus();
         });
         [...managedModals].forEach(modal=>{
             if(modal.isConnected&&active.includes(modal))return;
             managedModals.delete(modal);modal.dataset.adminManagedOpen='false';
             if(modal._adminReturnFocus?.isConnected)modal._adminReturnFocus.focus();
             modal._adminReturnFocus=null;
+            modal._adminInitialValues=null;
         });
     }
+    function dialogItems(dialog) {
+        return [...dialog.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')]
+            .filter(item=>item.tabIndex>=0 && !item.matches(':disabled') &&
+                item.getClientRects().length && getComputedStyle(item).visibility==='visible');
+    }
     function modalIsDirty(modal){
+        const initialValues=modal._adminInitialValues;
+        if (!initialValues) return false;
         const controls=[...modal.querySelectorAll('input,textarea,select')];
-        return controls.some((control,index)=>{
-            const initial=modal._adminInitialValues?.[index];
-            return initial&&(initial.value!==control.value||(initial.checked!==null&&initial.checked!==control.checked));
+        return controls.length!==initialValues.size || controls.some(control=>{
+            const initial=initialValues.get(control);
+            return !initial || initial.value!==control.value || initial.checked!==control.checked;
         });
     }
     async function dismissModal(modal){
@@ -90,14 +100,19 @@
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' && event.key !== 'Tab') return;
         const modal = activeModals().at(-1);
-        if (!modal) return;
-        event.preventDefault();
+        if (!modal || document.querySelector('.tabkha-dialog-backdrop')) return;
         if(event.key==='Tab'){
             const dialog=modal.querySelector('.modal-content,.tax-card')||modal;
-            const items=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(item=>item.getClientRects().length);
-            if(items.length){const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}
+            const items=dialogItems(dialog);
+            const first=items[0],last=items.at(-1);
+            const focused=document.activeElement;
+            if (!items.includes(focused) || focused===(event.shiftKey?first:last)) {
+                event.preventDefault();
+                ((event.shiftKey?last:first)||dialog).focus();
+            }
             return;
         }
+        event.preventDefault();
         event.stopImmediatePropagation();
         dismissModal(modal);
     });
@@ -192,7 +207,7 @@
         form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');
         const header=document.createElement('div');header.className='modal-heading-row';
         const heading=document.createElement('h2'); heading.textContent=title;heading.id='adminEntityTitle';form.setAttribute('aria-labelledby',heading.id);
-        const close=document.createElement('button');close.type='button';close.className='modal-close';close.setAttribute('aria-label','Close form');close.textContent='×';close.onclick=()=>overlay.remove();header.append(heading,close);form.append(header);
+        const close=document.createElement('button');close.type='button';close.className='modal-close';close.setAttribute('aria-label','Close form');close.textContent='×';close.onclick=()=>dismissModal(overlay);header.append(heading,close);form.append(header);
         const error=document.createElement('p'); error.className='admin-form-error'; error.setAttribute('role','alert'); form.append(error);
         fields.forEach(field=>{
             const label=document.createElement('label'); label.className='api-form-field'; label.textContent=field.label;
@@ -209,12 +224,11 @@
             form.append(label);
         });
         const actions=document.createElement('div'); actions.className='modal-actions';
-        const cancel=document.createElement('button'); cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancel';cancel.onclick=()=>overlay.remove();
+        const cancel=document.createElement('button'); cancel.type='button';cancel.className='btn btn-outline';cancel.textContent='Cancel';cancel.onclick=()=>dismissModal(overlay);
         const submit=document.createElement('button');submit.type='submit';submit.className='btn btn-primary';submit.textContent='Save';
         actions.append(cancel,submit);form.append(actions);overlay.append(form);document.body.append(overlay);syncModalScrollLock();
         const nameInput=form.elements.namedItem('name'),slugInput=form.elements.namedItem('slug');
         if(nameInput&&slugInput){nameInput.addEventListener('input',()=>{if(!slugInput.dataset.edited)slugInput.value=nameInput.value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')});slugInput.addEventListener('input',()=>{slugInput.dataset.edited='1'})}
-        overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.remove()});
         form.addEventListener('submit',async event=>{event.preventDefault();error.textContent='';submit.disabled=true;try{const payload={locale:window.SahteinLang?.getLanguage?.()||'ar'};for(const field of fields){const input=form.elements.namedItem(field.name);payload[field.name]=field.type==='checkbox'?input.checked:field.type==='number'?Number(input.value):input.value.trim()}await save(payload);overlay.remove()}catch(err){error.textContent=Object.values(err.errors||{}).flat().join(' ')||err.message;submit.disabled=false}});
         form.querySelector('input,textarea')?.focus();
     }
@@ -290,20 +304,71 @@
     let recipeLookups=null, editingRecipe=null;
     function field(name,label,type='text',required=true){const attr=required?'required':'';const control=type==='textarea'?`<textarea data-recipe-field="${name}" class="input-field" ${attr}></textarea>`:`<input data-recipe-field="${name}" type="${type}" class="input-field" ${type==='number'?'step="any" min="0"':''} ${attr}>`;return `<label class="api-form-field">${label}${control}</label>`}
     let recipeLookupLocale=null;
-    async function prepareRecipeEditor(){const locale=window.SahteinLang?.getLanguage?.()||'ar';if(!recipeLookups||recipeLookupLocale!==locale){recipeLookups=await api.get(`/admin/lookups?locale=${locale}`);recipeLookupLocale=locale}const modal=document.getElementById('recipeModal'),content=modal?.querySelector('.modal-content');if(!content)return;const actions=content.querySelector('.modal-actions');content.querySelectorAll('.input-group').forEach(el=>el.hidden=true);const t=value=>window.SahteinLang?.t?.(value)||value;const intro=content.querySelector('p');if(intro)intro.textContent=t('Recipe fields use the currently selected language. Switch languages to edit the other version.');content.querySelector('.api-recipe-fields')?.remove();const holder=document.createElement('div');holder.className='api-recipe-fields';const rtl=locale==='ar'?'rtl':'ltr';holder.innerHTML=`<div class="api-form-grid"><label class="api-form-field">${t('Category')}<select data-recipe-field="category_id" class="input-field" required>${recipeLookups.categories.map(x=>`<option value="${x.id}">${esc(x.name||t('Translation unavailable'))}</option>`).join('')}</select></label>${field('title',t(locale==='ar'?'Recipe title (Arabic)':'Recipe title (English)'))}${field('description',t(locale==='ar'?'Description (Arabic)':'Description (English)'),'textarea')}${field('instructions',t(locale==='ar'?'Instructions (Arabic)':'Instructions (English)'),'textarea')}${field('preparation_time',t('Prep minutes'),'number')}${field('cooking_time',t('Cook minutes'),'number')}${field('servings',t('Servings'),'number')}${field('calories_per_serving',t('Calories per serving'),'number',false)}${field('protein_per_serving',t('Protein per serving'),'number',false)}${field('carbs_per_serving',t('Carbohydrates per serving'),'number',false)}${field('fat_per_serving',t('Fat per serving'),'number',false)}${field('fiber_per_serving',t('Fiber per serving'),'number',false)}${field('source_url',t('Source URL (optional)'),'url',false)}${field('video_url',t('Recipe video URL (optional)'),'url',false)}<label class="api-form-field">${t('Difficulty')}<select data-recipe-field="difficulty" class="input-field"><option>easy</option><option>medium</option><option>hard</option></select></label><label class="api-form-field">${t('Status')}<select data-recipe-field="status" class="input-field"><option>draft</option><option>published</option></select></label><div class="api-ingredients-editor"><h4>${t('Ingredients')}</h4><div id="apiIngredientRows"></div><button type="button" class="btn btn-sm btn-outline" id="apiAddIngredient">${t('Add ingredient')}</button></div></div><div class="api-checkbox-groups">${[['tag_ids','Tags',recipeLookups.tags],['meal_type_ids','Meal types',recipeLookups.meal_types],['dietary_preference_ids','Dietary preferences',recipeLookups.dietary_preferences]].map(([key,title,list])=>`<fieldset><legend>${t(title)}</legend>${(list||[]).map(x=>`<label><input type="checkbox" data-recipe-list="${key}" value="${x.id}"> ${esc(x.name||t('Translation unavailable'))}</label>`).join(' ')}</fieldset>`).join('')}</div>`;holder.querySelectorAll('input,textarea').forEach(el=>el.setAttribute('dir',rtl));content.insertBefore(holder,actions);document.getElementById('apiAddIngredient').onclick=()=>appendIngredientRow();appendIngredientRow();}
-    function appendIngredientRow(value={}){const holder=document.getElementById('apiIngredientRows');if(!holder||!recipeLookups)return;const t=value=>window.SahteinLang?.t?.(value)||value;const row=document.createElement('div');row.className='api-ingredient-row';row.innerHTML=`<select class="input-field" data-ingredient-id required>${recipeLookups.ingredients.map(x=>`<option value="${x.id}" data-unit="${esc(x.default_unit)}">${esc(x.name||t('Translation unavailable'))}</option>`).join('')}</select><input class="input-field" data-ingredient-quantity type="number" min="0.001" step="any" placeholder="${t('Quantity')}" required><input class="input-field" data-ingredient-unit placeholder="${t('Unit')}" required><button type="button" class="btn btn-sm btn-outline" aria-label="${t('Remove ingredient')}">${t('Remove')}</button>`;const select=row.querySelector('[data-ingredient-id]'),quantity=row.querySelector('[data-ingredient-quantity]'),unit=row.querySelector('[data-ingredient-unit]');if(value.ingredient_id)select.value=value.ingredient_id;quantity.value=value.quantity??1;unit.value=value.unit??select.selectedOptions[0]?.dataset.unit??'g';select.onchange=()=>{if(!value.unit)unit.value=select.selectedOptions[0]?.dataset.unit||'g'};row.querySelector('button').onclick=()=>{if(holder.children.length>1)row.remove()};holder.append(row);}
+    async function prepareRecipeEditor(){const locale=window.SahteinLang?.getLanguage?.()||'ar';if(!recipeLookups||recipeLookupLocale!==locale){recipeLookups=await api.get(`/admin/lookups?locale=${locale}`);recipeLookupLocale=locale}const modal=document.getElementById('recipeModal'),content=modal?.querySelector('.modal-content');if(!content)return;const actions=content.querySelector('.modal-actions');content.querySelectorAll('.input-group').forEach(el=>el.hidden=true);const t=value=>window.SahteinLang?.t?.(value)||value;const intro=content.querySelector('p');if(intro)intro.textContent=t('Recipe fields use the currently selected language. Switch languages to edit the other version.');content.querySelector('.api-recipe-fields')?.remove();const holder=document.createElement('div');holder.className='api-recipe-fields';const rtl=locale==='ar'?'rtl':'ltr';holder.innerHTML=`<div class="api-form-grid"><label class="api-form-field">${t('Category')}<select data-recipe-field="category_id" class="input-field" required><option value="" disabled>${t('Choose a category')}</option>${recipeLookups.categories.map(x=>`<option value="${x.id}">${esc(x.name||t('Translation unavailable'))}</option>`).join('')}</select></label>${field('title',t(locale==='ar'?'Recipe title (Arabic)':'Recipe title (English)'))}${field('description',t(locale==='ar'?'Description (Arabic)':'Description (English)'),'textarea')}${field('instructions',t(locale==='ar'?'Instructions (Arabic)':'Instructions (English)'),'textarea')}${field('preparation_time',t('Prep minutes'),'number')}${field('cooking_time',t('Cook minutes'),'number')}${field('servings',t('Servings'),'number')}${field('calories_per_serving',t('Calories per serving'),'number',false)}${field('protein_per_serving',t('Protein per serving'),'number',false)}${field('carbs_per_serving',t('Carbohydrates per serving'),'number',false)}${field('fat_per_serving',t('Fat per serving'),'number',false)}${field('fiber_per_serving',t('Fiber per serving'),'number',false)}${field('source_url',t('Source URL (optional)'),'url',false)}${field('video_url',t('Recipe video URL (optional)'),'url',false)}<label class="api-form-field">${t('Difficulty')}<select data-recipe-field="difficulty" class="input-field"><option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option></select></label><label class="api-form-field">${t('Status')}<select data-recipe-field="status" class="input-field"><option value="draft">draft</option><option value="published">published</option></select></label><div class="api-ingredients-editor"><h4>${t('Ingredients')}</h4><div id="apiIngredientRows"></div><button type="button" class="btn btn-sm btn-outline" id="apiAddIngredient">${t('Add ingredient')}</button></div></div><div class="api-checkbox-groups">${[['tag_ids','Tags',recipeLookups.tags],['meal_type_ids','Meal types',recipeLookups.meal_types],['dietary_preference_ids','Dietary preferences',recipeLookups.dietary_preferences]].map(([key,title,list])=>`<fieldset><legend>${t(title)}</legend>${(list||[]).map(x=>`<label><input type="checkbox" data-recipe-list="${key}" value="${x.id}"> ${esc(x.name||t('Translation unavailable'))}</label>`).join(' ')}</fieldset>`).join('')}</div>`;holder.querySelectorAll('input,textarea').forEach(el=>el.setAttribute('dir',rtl));content.insertBefore(holder,actions);document.getElementById('apiAddIngredient').onclick=()=>appendIngredientRow();appendIngredientRow();}
+    function appendIngredientRow(value={}){const holder=document.getElementById('apiIngredientRows');if(!holder||!recipeLookups)return;const t=value=>window.SahteinLang?.t?.(value)||value;const row=document.createElement('div');row.className='api-ingredient-row';row.innerHTML=`<select class="input-field" data-ingredient-id aria-label="${t('Ingredient')}" required>${recipeLookups.ingredients.map(x=>`<option value="${x.id}" data-unit="${esc(x.default_unit)}">${esc(x.name||t('Translation unavailable'))}</option>`).join('')}</select><input class="input-field" data-ingredient-quantity type="number" min="0.001" step="any" placeholder="${t('Quantity')}" aria-label="${t('Quantity')}" required><input class="input-field" data-ingredient-unit placeholder="${t('Unit')}" aria-label="${t('Unit')}" required><button type="button" class="btn btn-sm btn-outline" aria-label="${t('Remove ingredient')}">${t('Remove')}</button>`;const select=row.querySelector('[data-ingredient-id]'),quantity=row.querySelector('[data-ingredient-quantity]'),unit=row.querySelector('[data-ingredient-unit]');if(value.ingredient_id)select.value=value.ingredient_id;quantity.value=value.quantity??1;unit.value=value.unit??select.selectedOptions[0]?.dataset.unit??'g';select.onchange=()=>{if(!value.unit)unit.value=select.selectedOptions[0]?.dataset.unit||'g'};row.querySelector('button').onclick=()=>{if(holder.children.length>1)row.remove()};holder.append(row);}
     function showRecipeModal(recipe=null){editingRecipe=recipe?.id||null;prepareRecipeEditor().then(()=>{const modal=document.getElementById('recipeModal');modal.classList.add('active');const val={...recipe};document.querySelectorAll('[data-recipe-field]').forEach(el=>{const k=el.dataset.recipeField;el.value=val[k]??({status:'draft',difficulty:'medium'}[k]||'')});const rows=document.getElementById('apiIngredientRows');rows.innerHTML='';(recipe?.ingredients?.length?recipe.ingredients:[{}]).forEach(item=>appendIngredientRow(item));document.querySelectorAll('[data-recipe-list]').forEach(el=>{const rel={tag_ids:recipe?.tags,meal_type_ids:recipe?.meal_types,dietary_preference_ids:recipe?.dietary_preferences}[el.dataset.recipeList]||[];el.checked=rel.some(x=>String(x.id)===el.value)});document.getElementById('recipeModalTitle').textContent=recipe?'Edit Recipe':'Add New Recipe'}).catch(err=>notify(err.message));}
     async function saveRecipe(){const payload={locale:window.SahteinLang?.getLanguage?.()||'ar'};document.querySelectorAll('[data-recipe-field]').forEach(el=>{let v=el.value;const k=el.dataset.recipeField;if(['category_id','preparation_time','cooking_time','servings'].includes(k))v=Number(v);else if(['calories_per_serving','protein_per_serving','carbs_per_serving','fat_per_serving','fiber_per_serving'].includes(k))v=v===''?null:Number(v);else if(['source_url','video_url'].includes(k))v=v.trim()||null;payload[k]=v});payload.ingredients=[...document.querySelectorAll('.api-ingredient-row')].map(row=>({ingredient_id:Number(row.querySelector('[data-ingredient-id]').value),quantity:Number(row.querySelector('[data-ingredient-quantity]').value),unit:row.querySelector('[data-ingredient-unit]').value.trim()}));for(const key of ['tag_ids','meal_type_ids','dietary_preference_ids'])payload[key]=[...document.querySelectorAll(`[data-recipe-list="${key}"]:checked`)].map(el=>Number(el.value));try{if(editingRecipe)await api.put(`/admin/recipes/${editingRecipe}`,payload);else await api.post('/admin/recipes',payload);document.getElementById('recipeModal').classList.remove('active');notify('Recipe saved.');await recipes()}catch(err){notify(Object.values(err.errors||{}).flat().join(' ')||err.message)}}
-    function drawChart(id,type,labels,values,colors){const canvas=document.getElementById(id);if(!canvas||!window.Chart)return;new Chart(canvas,{type,data:{labels,datasets:[{data:values,backgroundColor:colors,borderColor:colors,borderWidth:2,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.min(window.devicePixelRatio||1,2),resizeDelay:100,animation:false,plugins:{legend:{display:type==='doughnut',position:'bottom'}},scales:type==='doughnut'?{}:{y:{beginAtZero:true,ticks:{precision:0}}}}});}
+    function drawChart(id, type, labels, values, colors) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const wrapper = canvas.parentElement;
+        if (!values.some(value => Number(value) > 0)) {
+            const empty = document.createElement('p');
+            empty.className = 'admin-chart-empty';
+            empty.textContent = t('No recipe data for this chart yet.');
+            wrapper.replaceWith(empty);
+            return;
+        }
+        const textColor = getComputedStyle(canvas).getPropertyValue('--text-muted').trim();
+        const ruleColor = getComputedStyle(canvas).getPropertyValue('--border-color').trim();
+        const direction = document.documentElement.dir;
+        const details = document.createElement('details');
+        details.className = 'admin-chart-values';
+        const rows = labels.map((label, index) => `<li><span dir="auto">${esc(label)}</span><bdi>${esc(values[index])}</bdi></li>`).join('');
+        details.innerHTML = `<summary>${esc(t('Chart values'))}</summary><ul>${rows}</ul>`;
+        wrapper.after(details);
+        if (!window.Chart) {
+            wrapper.hidden = true;
+            details.open = true;
+            return;
+        }
+        const circular = type === 'doughnut';
+        canvas.setAttribute('role', 'img');
+        new Chart(canvas, {
+            type,
+            data: { labels, datasets: [{
+                data: values,
+                backgroundColor: circular ? colors : colors[0],
+                borderColor: circular ? ruleColor : colors[0],
+                borderWidth: 2,
+                borderRadius: type === 'bar' ? 4 : 0,
+                tension: .3
+            }] },
+            options: {
+                responsive: true, maintainAspectRatio: false, resizeDelay: 100, animation: false,
+                color: textColor,
+                plugins: { legend: { display: circular, position: 'bottom', rtl: direction === 'rtl' } },
+                scales: circular ? {} : {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: ruleColor } }
+                }
+            }
+        });
+    }
     async function dashboard(){
         const [d, activity]=await Promise.all([api.get('/admin/dashboard'),api.get('/admin/activity')]);
         document.querySelectorAll('[data-stat]').forEach(el=>{const key=el.dataset.stat;if(key in (d.stats||{}))el.textContent=d.stats[key]});
         const table=document.getElementById('recipesReviewTable');
         if(table){const body=table.querySelector('tbody');body.innerHTML=(d.recent_recipes||[]).map(r=>`<tr><td><strong>${esc(r.title)}</strong></td><td>${esc(r.category?.name||'')}</td><td>${esc(r.status)}</td><td>${r.created_at?new Date(r.created_at).toLocaleDateString():''}</td><td class="action-links"><a class="btn btn-sm btn-outline" href="admin-recipe-detail.html?id=${encodeURIComponent(r.id)}">View</a></td></tr>`).join('')||'<tr><td colspan="5">No recipes yet.</td></tr>';addApiControls(table)}
         const charts=d.charts||{};
-        drawChart('recipeStatusChart','doughnut',(charts.recipes_by_status||[]).map(x=>x.status),(charts.recipes_by_status||[]).map(x=>x.total),['#244b3b','#dc6947','#e8b779']);
-        drawChart('recipeCategoryChart','bar',(charts.recipes_by_category||[]).map(x=>x.name),(charts.recipes_by_category||[]).map(x=>x.recipes_count),['#55715e','#dc6947','#e8b779','#82947b','#c29462','#8e7763']);
-        drawChart('recipeDailyChart','line',(charts.recipes_by_day||[]).map(x=>new Date(x.day+'T00:00:00').toLocaleDateString(undefined,{weekday:'short'})),(charts.recipes_by_day||[]).map(x=>x.total),['#244b3b']);
+        const palette = getComputedStyle(document.documentElement);
+        const herb = palette.getPropertyValue('--accent-green').trim();
+        const terracotta = palette.getPropertyValue('--terracotta').trim();
+        const olive = palette.getPropertyValue('--olive').trim();
+        const locale = window.SahteinLang?.getLanguage() || 'ar';
+        drawChart('recipeStatusChart','doughnut',(charts.recipes_by_status||[]).map(x=>t(x.status)),(charts.recipes_by_status||[]).map(x=>x.total),[herb,terracotta,olive]);
+        drawChart('recipeCategoryChart','bar',(charts.recipes_by_category||[]).map(x=>localValue(x)||t('Translation unavailable')),(charts.recipes_by_category||[]).map(x=>x.recipes_count),[herb]);
+        drawChart('recipeDailyChart','line',(charts.recipes_by_day||[]).map(x=>new Date(x.day+'T00:00:00').toLocaleDateString(locale,{weekday:'short'})),(charts.recipes_by_day||[]).map(x=>x.total),[herb]);
         const activityList=document.getElementById('adminActivityList');
         if(activityList){const rows=activity.activities||[];activityList.innerHTML=rows.map(item=>`<li class="activity-item"><span class="activity-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><div class="activity-body">${esc(item.description)}<span>${item.created_at?new Date(item.created_at).toLocaleString():''}</span></div></li>`).join('')||'<li>No activity recorded in the last 7 days.</li>';}
     }
@@ -332,21 +397,21 @@
     async function taxonomies(){const t=value=>window.SahteinLang?.t?.(value)||value;const params=new URLSearchParams({page:String(currentPage)});const search=document.getElementById('taxSearch')?.value.trim(),status=document.getElementById('taxStatus')?.value;if(search)params.set('search',search);if(status!=='')params.set('is_active',status);const d=await api.get(`/admin/${taxType}?${params}`);const table=document.getElementById('taxTable');if(!table)return;const isTag=taxType==='tags';const labels={name:t('Name'),slug:t('Slug'),count:t(isTag?'Recipes':'Users'),status:t('Status'),actions:t('Actions')};document.getElementById('taxTitle').innerHTML=`${t(isTag?'Recipe tags':'Allergies')} (<span id="taxCount">${d.total}</span>)`;document.getElementById('taxHead').innerHTML=`<th>${labels.name}</th><th>${labels.slug}</th><th>${labels.count}</th><th>${labels.status}</th><th>${labels.actions}</th>`;table.querySelector('tbody').innerHTML=d.data.map(x=>`<tr><td data-label="${esc(labels.name)}" dir="auto">${esc(x.name||t('Translation unavailable'))}</td><td data-label="${esc(labels.slug)}"><bdi>${esc(x.slug)}</bdi></td><td data-label="${esc(labels.count)}"><bdi>${isTag?(x.recipes_count||0):(x.users_count||0)}</bdi></td><td data-label="${esc(labels.status)}"><span class="status-badge ${x.is_active?'status-active':'status-draft'}">${t(x.is_active?'Active':'Inactive')}</span></td><td data-label="${esc(labels.actions)}" class="action-links"><button data-tax-edit="${x.id}">${t('Edit')}</button><button class="delete" data-tax-delete="${x.id}">${t('Delete')}</button></td></tr>`).join('')||`<tr><td colspan="5">${t('No entries found.')}</td></tr>`;addApiControls(table);pager(table.closest('.table-container'),d);}
     function taxFormSetup(item=null){taxEditId=item?.id||null;const form=document.getElementById('taxForm');form.reset();form.elements.is_active.checked=item?Boolean(item.is_active):true;form.elements.name.value=item?.name||'';form.elements.slug.value=item?.slug||'';const language=window.SahteinLang?.getLanguage?.()||'ar';document.getElementById('taxNameLabel').firstChild.textContent=t(language==='ar'?'Name (Arabic)':'Name (English)');form.elements.name.dir=language==='ar'?'rtl':'ltr';const extraLabel=document.getElementById('taxExtraLabel');extraLabel.firstChild.textContent=t(taxType==='tags'?'Color (optional)':'Icon (optional)');extraLabel.querySelector('input').name=taxType==='tags'?'color':'icon';extraLabel.querySelector('input').value=item?.[taxType==='tags'?'color':'icon']||'';document.getElementById('taxDescriptionEn').hidden=taxType==='tags';document.getElementById('taxDescriptionEn').firstChild.textContent=t(language==='ar'?'Description (Arabic)':'Description (English)');form.elements.description.value=item?.description||'';form.elements.description.dir=language==='ar'?'rtl':'ltr';document.getElementById('taxFormTitle').textContent=t(item?(taxType==='tags'?'Edit recipe tag':'Edit allergy'):(taxType==='tags'?'Add recipe tag':'Add allergy'));document.getElementById('taxModal').classList.add('open');}
     const taxSlug=value=>value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    document.getElementById('taxSearchBtn')?.addEventListener('click',()=>{currentPage=1;taxonomies()});document.getElementById('taxStatus')?.addEventListener('change',()=>{currentPage=1;taxonomies()});document.getElementById('taxSearch')?.addEventListener('input',()=>{clearTimeout(window._taxTimer);window._taxTimer=setTimeout(()=>{currentPage=1;taxonomies()},250)});document.querySelectorAll('[data-tax-type]').forEach(btn=>btn.addEventListener('click',()=>{taxType=btn.dataset.taxType;currentPage=1;document.querySelectorAll('[data-tax-type]').forEach(x=>x.classList.toggle('active',x===btn));taxonomies()}));document.getElementById('taxAdd')?.addEventListener('click',()=>taxFormSetup());document.getElementById('taxCancel')?.addEventListener('click',()=>document.getElementById('taxModal').classList.remove('open'));document.getElementById('taxClose')?.addEventListener('click',()=>document.getElementById('taxModal').classList.remove('open'));document.getElementById('taxModal')?.addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open')});document.querySelector('#taxForm [name="name"]')?.addEventListener('input',e=>{if(!taxEditId)document.querySelector('#taxForm [name="slug"]').value=taxSlug(e.target.value)});document.getElementById('taxForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,locale=window.SahteinLang?.getLanguage?.()||'ar',body={locale,name:f.elements.name.value.trim(),slug:f.elements.slug.value.trim(),is_active:f.elements.is_active.checked};const extraInput=document.querySelector('#taxExtraLabel input'),extra=extraInput?.name;if(extra&&extraInput.value.trim())body[extra]=extraInput.value.trim();if(taxType==='allergies')body.description=f.elements.description.value;try{if(taxEditId)await api.put(`/admin/${taxType}/${taxEditId}`,body);else await api.post(`/admin/${taxType}`,body);document.getElementById('taxModal').classList.remove('open');await taxonomies();notify('Saved successfully.')}catch(err){notify(Object.values(err.errors||{}).flat().join(' ')||err.message)}});
-    document.addEventListener('click',async e=>{const t=e.target.closest('[data-user-status],[data-ai-status],[data-tax-edit],[data-tax-delete],[data-entity-delete],[data-entity-edit],[data-ingredient-delete],[data-ingredient-edit],[data-recipe-delete],[data-recipe-view],[data-recipe-edit],[data-user-view]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();try{
-        if(t.dataset.userStatus){await api.patch(`/admin/users/${t.dataset.id}/status`,{status:t.dataset.userStatus});notify('User status updated.');await users();}
-        else if(t.dataset.aiStatus){await api.patch(`/admin/recipes/${t.dataset.id}`,{status:t.dataset.aiStatus});await aiRecipes();}
-        else if(t.dataset.taxEdit){const result=await api.get(`/admin/${taxType}/${t.dataset.taxEdit}`);taxFormSetup(result[taxType==='tags'?'tag':'allergy']);}
-        else if(t.dataset.taxDelete){openConfirmModal('Delete this entry?','This entry will be removed if no records depend on it.',async()=>{await api.delete(`/admin/${taxType}/${t.dataset.taxDelete}`);await taxonomies()})}
-        else if(t.dataset.userView){location.href=`admin-user-detail.html?id=${encodeURIComponent(t.dataset.userView)}`}
-        else if(t.dataset.recipeView){location.href=`admin-recipe-detail.html?id=${encodeURIComponent(t.dataset.recipeView)}`}
-        else if(t.dataset.entityDelete){openConfirmModal('Delete this entry?','This entry will be removed if no recipes depend on it.',async()=>{await api.delete(`/admin/${t.dataset.endpoint}/${t.dataset.entityDelete}`);await categories()})}
-        else if(t.dataset.entityEdit){const endpoint=t.dataset.endpoint,id=t.dataset.entityEdit;const obj=await api.get(`/admin/${endpoint}/${id}`);const item=obj.category||obj.meal_type||obj.dietary_preference;openEntityForm({title:`Edit ${endpoint==='meal-types'?'meal type':endpoint==='dietary-preferences'?'dietary preference':'category'}`,fields:categoryFields(endpoint,item),initial:item,save:async payload=>{await api.put(`/admin/${endpoint}/${id}`,payload);await categories()}})}
-        else if(t.dataset.ingredientDelete){openConfirmModal('Delete ingredient?','This ingredient cannot be deleted while recipes or substitutions use it.',async()=>{await api.delete(`/admin/ingredients/${t.dataset.ingredientDelete}`);await ingredients()})}
-        else if(t.dataset.ingredientEdit){const d=await api.get(`/admin/ingredients/${t.dataset.ingredientEdit}`);const x=d.ingredient;openEntityForm({title:t('Edit ingredient'),fields:ingredientFields(),initial:x,save:async payload=>{await api.put(`/admin/ingredients/${x.id}`,payload);await ingredients()}})}
-        else if(t.dataset.recipeDelete){openConfirmModal('Delete recipe?','This recipe will be removed from the site.',async()=>{await api.delete(`/admin/recipes/${t.dataset.recipeDelete}`);await recipes()})}
-        else if(t.dataset.recipeEdit){const data=await api.get(`/admin/recipes/${t.dataset.recipeEdit}`);showRecipeModal(data.recipe)}
-    }catch(err){notify(Object.values(err.errors||{}).flat().join(' ')||err.message)}
+    document.getElementById('taxSearchBtn')?.addEventListener('click',()=>{currentPage=1;taxonomies()});document.getElementById('taxStatus')?.addEventListener('change',()=>{currentPage=1;taxonomies()});document.getElementById('taxSearch')?.addEventListener('input',()=>{clearTimeout(window._taxTimer);window._taxTimer=setTimeout(()=>{currentPage=1;taxonomies()},250)});document.querySelectorAll('[data-tax-type]').forEach(btn=>btn.addEventListener('click',()=>{taxType=btn.dataset.taxType;currentPage=1;document.querySelectorAll('[data-tax-type]').forEach(x=>x.classList.toggle('active',x===btn));taxonomies()}));document.getElementById('taxAdd')?.addEventListener('click',()=>taxFormSetup());for (const id of ['taxCancel','taxClose']) document.getElementById(id)?.addEventListener('click',()=>dismissModal(document.getElementById('taxModal')));document.querySelector('#taxForm [name="name"]')?.addEventListener('input',e=>{if(!taxEditId)document.querySelector('#taxForm [name="slug"]').value=taxSlug(e.target.value)});document.getElementById('taxForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,locale=window.SahteinLang?.getLanguage?.()||'ar',body={locale,name:f.elements.name.value.trim(),slug:f.elements.slug.value.trim(),is_active:f.elements.is_active.checked};const extraInput=document.querySelector('#taxExtraLabel input'),extra=extraInput?.name;if(extra&&extraInput.value.trim())body[extra]=extraInput.value.trim();if(taxType==='allergies')body.description=f.elements.description.value;try{if(taxEditId)await api.put(`/admin/${taxType}/${taxEditId}`,body);else await api.post(`/admin/${taxType}`,body);document.getElementById('taxModal').classList.remove('open');await taxonomies();notify('Saved successfully.')}catch(err){notify(Object.values(err.errors||{}).flat().join(' ')||err.message)}});
+    document.addEventListener('click',async e=>{const control=e.target.closest('[data-user-status],[data-ai-status],[data-tax-edit],[data-tax-delete],[data-entity-delete],[data-entity-edit],[data-ingredient-delete],[data-ingredient-edit],[data-recipe-delete],[data-recipe-view],[data-recipe-edit],[data-user-view]');if(!control)return;e.preventDefault();e.stopImmediatePropagation();try{
+        if(control.dataset.userStatus){await api.patch(`/admin/users/${control.dataset.id}/status`,{status:control.dataset.userStatus});notify('User status updated.');await users();}
+        else if(control.dataset.aiStatus){await api.patch(`/admin/recipes/${control.dataset.id}`,{status:control.dataset.aiStatus});await aiRecipes();}
+        else if(control.dataset.taxEdit){const result=await api.get(`/admin/${taxType}/${control.dataset.taxEdit}`);taxFormSetup(result[taxType==='tags'?'tag':'allergy']);}
+        else if(control.dataset.taxDelete){openConfirmModal('Delete this entry?','This entry will be removed if no records depend on it.',async()=>{await api.delete(`/admin/${taxType}/${control.dataset.taxDelete}`);await taxonomies()})}
+        else if(control.dataset.userView){location.href=`admin-user-detail.html?id=${encodeURIComponent(control.dataset.userView)}`}
+        else if(control.dataset.recipeView){location.href=`admin-recipe-detail.html?id=${encodeURIComponent(control.dataset.recipeView)}`}
+        else if(control.dataset.entityDelete){openConfirmModal('Delete this entry?','This entry will be removed if no recipes depend on it.',async()=>{await api.delete(`/admin/${control.dataset.endpoint}/${control.dataset.entityDelete}`);await categories()})}
+        else if(control.dataset.entityEdit){const endpoint=control.dataset.endpoint,id=control.dataset.entityEdit;const obj=await api.get(`/admin/${endpoint}/${id}`);const item=obj.category||obj.meal_type||obj.dietary_preference;openEntityForm({title:`Edit ${endpoint==='meal-types'?'meal type':endpoint==='dietary-preferences'?'dietary preference':'category'}`,fields:categoryFields(endpoint,item),initial:item,save:async payload=>{await api.put(`/admin/${endpoint}/${id}`,payload);await categories()}})}
+        else if(control.dataset.ingredientDelete){openConfirmModal('Delete ingredient?','This ingredient cannot be deleted while recipes or substitutions use it.',async()=>{await api.delete(`/admin/ingredients/${control.dataset.ingredientDelete}`);await ingredients()})}
+        else if(control.dataset.ingredientEdit){const d=await api.get(`/admin/ingredients/${control.dataset.ingredientEdit}`);const x=d.ingredient;openEntityForm({title:t('Edit ingredient'),fields:ingredientFields(),initial:x,save:async payload=>{await api.put(`/admin/ingredients/${x.id}`,payload);await ingredients()}})}
+        else if(control.dataset.recipeDelete){openConfirmModal('Delete recipe?','This recipe will be removed from the site.',async()=>{await api.delete(`/admin/recipes/${control.dataset.recipeDelete}`);await recipes()})}
+        else if(control.dataset.recipeEdit){const data=await api.get(`/admin/recipes/${control.dataset.recipeEdit}`);showRecipeModal(data.recipe)}
+    }catch(err){notify(Object.values(err.errors||{}).flat().join(' ')||err.message,true)}
     },true);
     document.addEventListener('click',e=>{const b=e.target.closest('[data-api-page]');if(b){currentPage=Number(b.dataset.apiPage);load();}},true);
     document.querySelectorAll('[data-action="search-users"],[data-action="filter-ingredients"],[data-action="filter-recipes"]').forEach(b=>b.addEventListener('click',()=>{currentPage=1;load()}));
@@ -367,7 +432,7 @@
         if(action==='add-ingredient'){e.preventDefault();e.stopImmediatePropagation();const fields=ingredientFields().map(field=>['calories_per_100g','protein_per_100g','carbohydrates_per_100g','fat_per_100g','fiber_per_100g'].includes(field.name)?{...field,defaultValue:0}:field);openEntityForm({title:t('Add ingredient'),fields,save:async payload=>{await api.post('/admin/ingredients',payload);currentPage=1;await ingredients();notify(t('Ingredient added successfully.'))}});return;}
         if(action==='open-add-recipe'){e.preventDefault();e.stopImmediatePropagation();showRecipeModal();return;}
         if(action==='save-recipe'){e.preventDefault();e.stopImmediatePropagation();saveRecipe();return;}
-        if(action==='close-recipe-modal'){e.preventDefault();e.stopImmediatePropagation();document.getElementById('recipeModal')?.classList.remove('active');return;}
+        if(action==='close-recipe-modal'){e.preventDefault();e.stopImmediatePropagation();dismissModal(document.getElementById('recipeModal'));return;}
         if(action==='close-delete-modal'){e.preventDefault();e.stopImmediatePropagation();document.getElementById('deleteRecipeModal')?.classList.remove('active');return;}
         if(action==='export-ai-report'||action==='export-users'||action==='export-ingredients'||action==='export-recipes'){e.preventDefault();e.stopImmediatePropagation();const file=location.pathname.split('/').pop();const table=file==='admin-ai-recipes.html'?document.getElementById('aiRecipeTable'):file==='admin-users.html'?document.getElementById('usersTable'):file==='admin-ingredients.html'?document.getElementById('ingredientsTable'):document.getElementById('recipeTableBody')?.closest('table');if(table){const lines=[...table.querySelectorAll('tr')].map(row=>[...row.querySelectorAll('th,td')].map(cell=>'"'+(cell.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='tabkha-'+file.replace('.html','')+'.csv';a.click();URL.revokeObjectURL(a.href)}return;}
     },true);

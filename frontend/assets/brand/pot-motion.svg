@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 132">
+  <style>
+    .sequence { animation:sequence 2350ms step-end both }
+    .final { visibility:hidden; animation:final 2350ms step-end both }
+    .vessel { transform-origin:72px 101px; animation:mix 2350ms ease-in-out both }
+    .lid { transform-origin:110px 64px; animation:lid 2350ms cubic-bezier(.35,.05,.2,1) both }
+    .leaf { transform-origin:69px 47px; animation:steam 2350ms ease-out both }
+    .ingredient, .spoon { opacity:0 }
+    .ingredient {
+      transform-origin:var(--center);
+      animation:drop 610ms cubic-bezier(.4,0,.72,1) var(--delay) both;
+    }
+    .spoon { transform-origin:76px 82px; animation:stir 590ms ease-in-out 1080ms both }
+    @keyframes lid {
+      0%, 8%, 81%, 100% { transform:none }
+      26%, 67% { transform:translate(11px,-23px) rotate(20deg) }
+    }
+    @keyframes drop {
+      0% { opacity:0; transform:translate(-4px,-19px) rotate(-18deg) }
+      22%, 68% { opacity:1 }
+      100% { opacity:0; transform:translate(var(--drift,0px),69px) rotate(27deg) }
+    }
+    @keyframes mix {
+      0%, 50%, 73%, 100% { transform:none }
+      57% { transform:rotate(-2.5deg) }
+      65% { transform:rotate(2deg) }
+    }
+    @keyframes stir {
+      0%, 100% { opacity:0; transform:rotate(-9deg) }
+      17%, 78% { opacity:1 }
+      38% { transform:rotate(15deg) }
+      68% { transform:rotate(-16deg) }
+    }
+    @keyframes steam {
+      0%, 80% { opacity:0; transform:translateY(7px) scale(.84) }
+      97%, 100% { opacity:1; transform:none }
+    }
+    @keyframes sequence { from { visibility:visible } to { visibility:hidden } }
+    @keyframes final { from { visibility:hidden } to { visibility:visible } }
+    @media (prefers-reduced-motion:reduce) {
+      .sequence, .final, .vessel, .lid, .leaf, .ingredient, .spoon { animation:none }
+      .sequence { visibility:hidden }
+      .final { visibility:visible }
+    }
+  </style>
+  <defs><clipPath id="opening"><path d="M0 1h144v75H0z"/></clipPath></defs>
+  <g class="sequence">
+    <g clip-path="url(#opening)">
+      <g class="ingredient" style="--delay:420ms;--center:31px 23px;--drift:15px">
+        <path fill="#BF6548" d="M22 24c0-6 4-9 9-8 5-1 9 3 9 8 0 6-4 10-9 10s-9-4-9-10Z"/>
+        <path fill="#556B2F" d="m30 18-4-3 5 1 3-4-1 5 5 1-6 2Z"/>
+      </g>
+      <g class="ingredient" style="--delay:500ms;--center:69px 20px;--drift:-7px">
+        <path fill="#BF6548" d="M69 15c4-1 7 2 6 5l-9 17c-1 2-3 1-3-1l1-19c0-2 2-3 5-2Z"/>
+        <path fill="none" stroke="#556B2F" stroke-width="1.6" stroke-linecap="round" d="m70 15-1-6m2 6 4-6m-6 6-5-4"/>
+        <path fill="none" stroke="#EDE6D8" stroke-width="1.1" stroke-linecap="round" d="m66 22 4 1m-5 4 3 1"/>
+      </g>
+      <g class="ingredient" style="--delay:565ms;--center:48px 25px;--drift:13px">
+        <path fill="#EDE6D8" stroke="#BF6548" stroke-width="1" d="M48 13c1 5 9 7 9 14 0 4-4 6-9 6s-9-2-9-6c0-6 7-9 9-14Z"/>
+        <path fill="none" stroke="#BF6548" stroke-opacity=".75" stroke-linecap="round" d="M46 21c-3 4-3 7 0 9m4-9c3 4 3 7 0 9"/>
+      </g>
+      <g class="ingredient" style="--delay:615ms;--center:91px 13px;--drift:-18px">
+        <path stroke="#556B2F" stroke-width="1.5" stroke-linecap="round" d="m84 27 12-20"/>
+        <path fill="#556B2F" d="M91 16c0-7 4-11 10-12-1 7-4 11-10 12Zm-3 6c-5-2-7-6-6-11 5 2 8 6 6 11Zm1-1c4-5 9-6 14-4-4 5-9 7-14 4Z"/>
+      </g>
+      <g class="spoon" fill="none" stroke-linecap="round">
+        <path stroke="#A97455" stroke-width="4" d="m76 83 15-48"/>
+        <path stroke="#BF6548" stroke-width="1.7" d="M62 46c-12 4-15 9-10 19m42-17c11 4 12 10 5 17"/>
+      </g>
+    </g>
+    <g class="vessel" fill="#234B3D">
+      <rect x="3" y="73.6" width="137" height="10.85" rx="5.425"/>
+      <path d="M18.4 89.3H124L116.9 113.6C114 123.1 105.1 128 90.2 128H52C37.1 128 28.5 123 25.5 113.6Z"/>
+    </g>
+    <path class="lid" fill="#234B3D" d="M15 68.7C30.7 56.6 47.2 50.1 66 50.1C85.6 50.1 105.8 56.9 127.6 68.7Z"/>
+    <path class="leaf" fill="#BF6548" d="M87 3.4C90 22.3 84.7 38.4 69.3 47.2C54.9 37.3 62.2 23.1 87 3.4Z"/>
+  </g>
+  <g class="final">
+    <g fill="#234B3D">
+      <path d="M15 68.7C30.7 56.6 47.2 50.1 66 50.1C85.6 50.1 105.8 56.9 127.6 68.7Z"/>
+      <rect x="3" y="73.6" width="137" height="10.85" rx="5.425"/>
+      <path d="M18.4 89.3H124L116.9 113.6C114 123.1 105.1 128 90.2 128H52C37.1 128 28.5 123 25.5 113.6Z"/>
+    </g>
+    <path fill="#BF6548" d="M87 3.4C90 22.3 84.7 38.4 69.3 47.2C54.9 37.3 62.2 23.1 87 3.4Z"/>
+  </g>
+</svg>

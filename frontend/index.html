@@ -13,21 +13,16 @@
     <link rel="stylesheet" href="css/shared.css?v=20261220-1">
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+    <link rel="apple-touch-icon" sizes="512x512" href="assets/brand/app-icon.png">
+    <link rel="stylesheet" href="css/tabkha.css">
 </head>
-<body><a class="skip-to-content" href="#main-content">Skip to content</a>
-    <!-- Announcement bar -->
-    <div class="announcement">
-        <strong>GOOD FOOD, GOOD FEELING.</strong>
-        A little joy in every bite.
-        <!-- Fixed path to pages/ -->
-        <a href="pages/ai-recipe.html">Cook with what you have →</a>
-    </div>
-
+<body class="home-page"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <!-- Sticky header -->
     <header class="site-header">
         <div class="container header-inner">
             <!-- Fixed path to root index.html -->
-            <a href="index.html" class="logo">tabkha<span>.</span></a>
+            <a href="index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
             <nav class="nav-links">
                 <a href="index.html" class="active">Home</a>
                 <!-- Fixed paths to pages/ -->
@@ -36,8 +31,8 @@
                 <a href="pages/meal-planner.html">Meal Planner</a>
                 <a href="pages/community.html">Community</a>
                 <a href="pages/nutrition.html">Nutrition</a>
-                <a href="pages/ai-recipe.html">AI Recipe</a>
-                <a href="pages/ai-generator.html">AI Recipe Generator</a>
+                <a href="pages/ai-recipe.html">AI Chef</a>
+                <a href="pages/ai-generator.html">Recipe Generator</a>
             </nav>
             <div class="header-actions">
                 <button type="button" class="icon-btn" title="Sign in to save favorites"
@@ -52,101 +47,48 @@
         </div>
     </header>
 
-    <!-- Hero -->
-    <section class="container hero" id="main-content">
+    <main id="main-content">
+    <section class="container hero" aria-labelledby="homeTitle">
         <div class="hero-text">
-            <span class="eyebrow">Made for the way you eat</span>
-            <h1>
-                Discover the
-                <span class="line2">taste of home.</span>
-            </h1>
-            <p class="hero-lede">
-                Explore the flavors of the Middle East, find meals that feel good,
-                and make something wonderful with what's already in your kitchen.
-            </p>
+            <p class="eyebrow">The Middle Eastern kitchen</p>
+            <h1 id="homeTitle">The taste <span class="line2">of home.</span></h1>
+            <p class="hero-lede">Explore the flavors of the Middle East, find meals that feel good, and make something wonderful with what's already in your kitchen.</p>
             <div class="hero-actions">
-                <a href="pages/recipes.html" class="btn btn-primary">
-                    Explore recipes <i class="fa-solid fa-arrow-right"></i>
-                </a>
-                <button type="button" class="btn btn-outline"
-                        data-requires-login="true" data-action="ai-recipe">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Create with AI
-                </button>
-            </div>
-
-            <div class="hero-social">
-                <div class="avatars">
-                    <span class="av av-1">SA</span>
-                    <span class="av av-2">MA</span>
-                    <span class="av av-3">LN</span>
-                </div>
-                <div>
-                    <div class="stars">★★★★★</div>
-                    <small>Made for food lovers, by food lovers</small>
-                </div>
+                <a href="pages/recipes.html" class="btn btn-primary">Explore recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a href="pages/ai-generator.html" class="btn btn-outline">Create with AI <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></a>
             </div>
         </div>
-
-        <div class="hero-image-wrap">
+        <figure class="hero-image-wrap">
             <div class="hero-image">
-                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80" alt="Middle Eastern food spread">
+                <img src="assets/editorial/levantine-table.webp" width="1200" height="1200" fetchpriority="high" alt="Hummus, flatbread and vegetables on a Levantine table">
             </div>
-
-            <div class="hero-badge">
-                Fresh<br>Ideas
-                <span class="badge-star">✳</span>
-                Every Day
-            </div>
-
-            <div class="hero-overlay-card">
-                <div class="overlay-icon"><i class="fa-solid fa-utensils"></i></div>
-                <div>
-                    <strong>A table worth gathering around</strong>
-                    <span>Fresh ideas. Familiar flavors.</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Craving strip -->
-    <section class="craving-bar-wrap">
-        <div class="container craving-bar">
-            <span class="craving-label">What are you<br>craving today?</span>
-
-            <div class="craving-items">
-                <a href="pages/recipes.html" class="craving-item">
-                    <span class="icon icon-green"><i class="fa-solid fa-utensils"></i></span>
-                    All recipes
-                    <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </a>
-                <span class="craving-divider"></span>
-
-                <a href="pages/recipes.html" class="craving-item">
-                    <span class="icon icon-orange"><i class="fa-solid fa-clock"></i></span>
-                    Quick &amp; easy
-                    <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </a>
-                <span class="craving-divider"></span>
-
-                <a href="pages/healthy-day.html" class="craving-item">
-                    <span class="icon icon-green"><i class="fa-solid fa-leaf"></i></span>
-                    Healthy picks
-                    <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </a>
-                <span class="craving-divider"></span>
-
-                <button type="button" class="craving-item"
-                        data-requires-login="true" data-action="ai-recipe">
-                    <span class="icon icon-orange"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                    Cook with AI
-                    <span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+            <figcaption class="hero-caption">
+                <span>A table worth gathering around</span>
+                <button type="button" class="brand-replay" data-brand-replay aria-label="Play the Tabkha logo animation" aria-controls="tabkhaBrandReveal" aria-expanded="false" hidden>
+                    <span class="brand-symbol" aria-hidden="true"></span>
+                    <span class="brand-replay-label">Play logo animation</span>
                 </button>
-            </div>
-        </div>
+                <span class="brand-reveal" id="tabkhaBrandReveal" data-motion-src="assets/brand/pot-motion.svg" hidden aria-hidden="true">
+                    <span class="brand-lockup" data-no-translate>
+                        <span class="brand-symbol"></span>
+                        <span class="brand-en" lang="en" dir="ltr">Tabkha</span>
+                        <span class="brand-ar" lang="ar" dir="rtl">طبخة</span>
+                    </span>
+                </span>
+            </figcaption>
+        </figure>
     </section>
+    <nav class="craving-bar-wrap" aria-label="Explore Tabkha">
+        <div class="container craving-bar">
+            <a href="pages/recipes.html" class="craving-item"><span class="icon" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>All recipes<span class="arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+            <a href="pages/meal-planner.html" class="craving-item"><span class="icon" aria-hidden="true"><i class="fa-regular fa-calendar"></i></span>Meal Planner<span class="arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+            <a href="pages/healthy-day.html" class="craving-item"><span class="icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></span>Healthy Day<span class="arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+            <a href="pages/ai-recipe.html" class="craving-item"><span class="icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>AI Chef<span class="arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+        </div>
+    </nav>
 
     <!-- Recipes to fall for -->
-    <section class="container section-padding">
+    <section class="container section-padding home-featured">
         <div class="section-heading">
             <div>
                 <span class="section-label">From our kitchen to yours</span>
@@ -170,7 +112,7 @@
             </div>
             <div class="advice-text">
                 <span class="section-label">Today's advice</span>
-                <h2>Eat a little more <em>color.</em></h2>
+                <h2>Add more <em>color to your plate.</em></h2>
                 <p>Half your plate in vegetables and fruit — that's it. It sounds simple because it is. Bright produce brings fiber, vitamins, and the kind of nourishment that keeps you feeling steady through the day.</p>
                 <div class="advice-points">
                     <div class="advice-point">
@@ -195,11 +137,11 @@
     <section class="container ai-promo-wrap">
         <div class="ai-promo">
             <div class="ai-promo-image">
-                <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Cooking companion">
+                <img src="assets/editorial/kitchen-prep.webp" loading="lazy" width="900" height="1350" alt="Fresh herbs and chickpeas being prepared by hand">
             </div>
             <div class="ai-promo-text">
                 <span class="section-label">A little help in the kitchen</span>
-                <h2>Meet your new favorite <em>cooking companion.</em></h2>
+                <h2>Meet <em>your new cooking companion.</em></h2>
                 <p>Tell us what ingredients you have. We'll find the three closest recipes you can make — or help you create a new one that's entirely yours.</p>
                 <div class="ai-promo-steps">
                     <div class="ai-promo-step"><span>01</span> Add your ingredients</div>
@@ -228,30 +170,21 @@
         </div>
     </section>
 
-    <!-- Healthy looks delicious -->
-    <section class="container section-padding" style="padding-top: 0;">
-        <div class="healthy-banner">
-            <div class="section-heading" style="margin-bottom: 0;">
-                <div>
-                    <span class="section-label" style="color: var(--accent-green);">From the recipe collection</span>
-                    <h2>Discover more.</h2>
-                    <p>Browse the published recipes in the Tabkha database.</p>
-                </div>
-                <a href="pages/healthy-day.html" class="explore-link">Your healthy day <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-
-            <div class="healthy-recipe-grid" id="homeMoreRecipes">
-            <p class="recipe-loading">Loading recipes from the database…</p>
+    <section class="container section-padding home-more" hidden>
+        <div class="section-heading">
+            <h2>Discover more.</h2>
+            <a href="pages/recipes.html" class="explore-link">Explore all recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
-        </div>
+        <div class="healthy-recipe-grid" id="homeMoreRecipes"></div>
     </section>
+    </main>
 
     <!-- Footer -->
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
+                    <a href="index.html" class="logo" style="margin-bottom: 16px;"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -279,7 +212,6 @@
             </div>
             <div class="footer-bottom">
                 <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
-                <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>
@@ -289,5 +221,6 @@
     <script src="javascript/shared.js?v=20261220-1"></script>
     <script src="javascript/auth-guard.js?v=20261215-2"></script>
     <script src="javascript/home-api.js"></script>
+    <script src="javascript/brand-motion.js"></script>
 </body>
 </html>

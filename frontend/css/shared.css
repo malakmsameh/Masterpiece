@@ -4,16 +4,31 @@
    ========================================================================= */
 
 :root {
-    --bg-cream: #F6F0E4;
-    --bg-white: #FFFFFF;
-    --text-main: #2C2C2C;
-    --text-muted: #7A7A7A;
-    --accent-green: #2A4B3C;
-    --accent-green-light: #E8F0EA;
-    --accent-orange: #D96C4A;
-    --accent-orange-light: #FDF0EC;
-    --border-color: #E6E2D8;
-    --cream-warm: #F4EDE0;
+    --herb: #234B3D;
+    --terracotta: #BF6548;
+    --forest: #18382C;
+    --olive: #556B2F;
+    --sage: #DDE5D2;
+    --oat: #EDE6D8;
+    --charcoal: #252A24;
+    --cream: #FFF8EB;
+    --warm-white: #FFFCF7;
+    --bg-cream: var(--cream);
+    --bg-white: var(--warm-white);
+    --text-main: var(--charcoal);
+    --text-muted: #5E655B;
+    --accent-green: var(--herb);
+    --accent-green-light: var(--sage);
+    --accent-orange: #9C4933;
+    --accent-orange-light: #F4E3D9;
+    --border-color: #DED5C4;
+    --cream-warm: var(--oat);
+    --action-bg: var(--herb);
+    --action-hover: var(--forest);
+    --action-text: var(--warm-white);
+    --danger: #922F2A;
+    --danger-hover: #742320;
+    --focus: #9C4933;
     --font-serif: 'Playfair Display', serif;
     --font-sans: 'DM Sans', sans-serif;
     --radius-sm: 8px;
@@ -565,7 +580,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* ---- Tablet / mobile: hamburger menu ---- */
-@media (max-width: 1600px) {
+@media (max-width: 1199px) {
     .header-inner {
         flex-direction: row;
         height: 68px;

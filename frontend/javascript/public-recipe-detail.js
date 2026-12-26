@@ -132,11 +132,17 @@
 
     function render(recipeData) {
         recipe = recipeData;
+        const plan = document.getElementById('planRecipeLink');
+        if (plan) {
+            const destination = `meal-planner.html?recipe_id=${encodeURIComponent(recipe.id)}`;
+            plan.href = window.SahteinApi?.token() ? destination : `login.html?return=${encodeURIComponent(destination)}`;
+        }
         document.title = `${recipe.title} | Tabkha`;
         let descriptionMeta = document.querySelector('meta[name="description"]');
         if (!descriptionMeta) { descriptionMeta = document.createElement('meta'); descriptionMeta.name = 'description'; document.head.append(descriptionMeta); }
         descriptionMeta.content = recipe.description || recipe.title;
-        const photo = recipe.image ? `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}` : '';
+        const photo = /^https?:\/\//i.test(recipe.image || '') ? recipe.image
+            : recipe.image ? `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}` : '';
         const image = document.getElementById('recipeImage');
         if (image) { image.src = photo; image.alt = recipe.title; image.hidden = !photo; image.onerror = () => { image.hidden = true; image.closest('.recipe-hero-img')?.classList.add('image-missing'); }; image.closest('.recipe-hero-img')?.classList.toggle('image-missing', !photo); }
         const lang = window.SahteinLang;

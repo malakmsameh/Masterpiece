@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
     <link rel="stylesheet" href="../css/nutrition.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
 </head>
 <body><a class="skip-to-content" href="#main-content">Skip to content</a>
     <!-- Announcement bar -->
@@ -24,7 +26,7 @@
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="../index.html" class="logo">tabkha<span>.</span></a>
+            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
             <nav class="nav-links">
                 <a href="../index.html">Home</a>
                 <a href="recipes.html">Recipes</a>
@@ -32,7 +34,7 @@
                 <a href="meal-planner.html">Meal Planner</a>
                 <a href="community.html">Community</a>
                 <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Recipe</a>
+                <a href="ai-recipe.html">AI Chef</a>
             </nav>
             <div class="header-actions">
                 <button type="button" class="icon-btn" title="Sign in to save favorites"
@@ -54,27 +56,21 @@
                 <span class="section-label" style="color: rgba(255,255,255,0.7);">Eat well, feel well</span>
                 <h1>Nutrition that feels <em>like home.</em></h1>
                 <p>Simple, warm, evidence-informed guidance to help you build meals you enjoy — one plate at a time. No extremes, no guilt. Just food that works for you.</p>
-                <button type="button" class="btn btn-primary"
-                        data-requires-login="true" data-action="personalised-plan">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Get a personalised plan
-                </button>
+                <a class="btn btn-primary" href="profile.html">View nutrition targets <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </div>
-            <div class="nutrition-hero-badge">
-                <strong>1,800</strong>
-                <span>average daily kcal target<br>for a balanced adult</span>
-            </div>
+            <img class="nutrition-editorial-image" src="../assets/editorial/kitchen-prep.webp" width="900" height="1350" alt="Fresh herbs and chickpeas being prepared by hand">
         </div>
     </section>
 
     <!-- DISCLAIMER -->
-    <section class="container" id="main-content">
+    <section class="container">
         <div class="disclaimer">
             <strong>Please note:</strong> The information on this page is general nutrition education and is not personalised medical advice. Individual needs vary. If you have a medical condition, are pregnant, or are unsure about your needs, please speak with a qualified healthcare professional or registered dietitian.
         </div>
     </section>
 
     <!-- TIP CARDS -->
-    <section class="container" id="main-content">
+    <section class="container">
         <div class="section-heading-tight">
             <div>
                 <span class="section-label">Small shifts, big difference</span>
@@ -122,7 +118,7 @@
     </section>
 
     <!-- MACRO PILLARS -->
-    <section class="container" id="main-content">
+    <section class="container">
         <div class="section-heading-tight">
             <div>
                 <span class="section-label">The building blocks</span>
@@ -185,25 +181,18 @@
                 <p class="text-muted text-sm">These are general suggestions. Personal needs vary with age, activity, health conditions and goals. For anything specific, please consult a qualified professional.</p>
             </div>
             <aside class="article-sidebar">
-                <span class="section-label" style="color: var(--accent-green);">Want it tailored?</span>
-                <h3>Save this as a starting point.</h3>
-                <p>You can keep the tips that resonate, and get a plan built around your goals, cuisine and daily rhythm.</p>
-                <button type="button" class="btn btn-primary btn-sm"
-                        data-requires-login="true" data-action="save-nutrition-tips">
-                    Save these tips
-                </button>
+                <h3>Put these ideas into practice.</h3>
+                <p>Log a meal today or plan the recipes you want to cook this week.</p>
+                <a class="btn btn-primary btn-sm" href="healthy-day.html">Open your food log</a>
                 <div style="margin-top: 10px;">
-                    <button type="button" class="btn btn-outline btn-sm"
-                            data-requires-login="true" data-action="personalised-plan">
-                        Get a personalised plan <i class="fa-solid fa-arrow-right"></i>
-                    </button>
+                    <a class="btn btn-outline btn-sm" href="meal-planner.html">Open meal planner <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
             </aside>
         </div>
     </section>
 
     <!-- MYTH BUSTING -->
-    <section class="container" id="main-content">
+    <section class="container">
         <div class="section-heading-tight">
             <div>
                 <span class="section-label">Friendly myth-busting</span>
@@ -245,7 +234,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="container" id="main-content">
+    <section class="container">
         <div class="nutrition-cta">
             <div>
                 <h3>Turn advice into a plate you love.</h3>
@@ -265,7 +254,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <a href="../index.html" class="logo" style="margin-bottom: 16px;">tabkha<span>.</span></a>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
                     <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
                 </div>
                 <div>
@@ -292,7 +281,6 @@
             </div>
             <div class="footer-bottom">
                 <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
-                <a href="#">View our privacy policy <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>
     </footer>

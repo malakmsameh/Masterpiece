@@ -53,12 +53,19 @@
     const signinForm = $('signinForm');
     const signupForm = $('signupForm');
 
-    function showForm(name) {
+    function showForm(name, focus = false) {
         tabs.forEach(function (tab) {
-            tab.classList.toggle('active', tab.dataset.tab === name);
+            const active = tab.dataset.tab === name;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-pressed', String(active));
         });
-        if (signinForm) signinForm.classList.toggle('active', name === 'signin');
-        if (signupForm) signupForm.classList.toggle('active', name === 'signup');
+        [signinForm, signupForm].forEach(form => {
+            if (!form) return;
+            const active = form.id === `${name}Form`;
+            form.hidden = !active;
+            form.classList.toggle('active', active);
+            if (active && focus) form.querySelector('input')?.focus();
+        });
     }
 
     tabs.forEach(function (tab) {
@@ -70,7 +77,7 @@
     document.querySelectorAll('[data-switch]').forEach(function (link) {
         link.addEventListener('click', function (e) {
             e.preventDefault();
-            showForm(link.dataset.switch);
+            showForm(link.dataset.switch, true);
         });
     });
     if (new URLSearchParams(window.location.search).get('mode') === 'register') showForm('signup');
@@ -161,12 +168,27 @@
     if (pwInput)   pwInput.addEventListener('input', validatePassword);
     if (pwConfirm) pwConfirm.addEventListener('input', validatePassword);
 
+    function setError(form, message) {
+        const output = form.querySelector('.auth-form-message');
+        if (output) output.textContent = window.SahteinLang?.t(message) || message;
+        else if (message) toast(message, true);
+    }
+
+    function setPending(form, pending) {
+        const button = form.querySelector('[type="submit"]');
+        if (button) {
+            button.disabled = pending;
+            button.classList.toggle('form-busy', pending);
+        }
+        form.setAttribute('aria-busy', String(pending));
+    }
+
     /* ---------- Sign in submit ---------- */
     if (signinForm) {
         signinForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-            const button = signinForm.querySelector('[type="submit"]');
-            if (button) button.disabled = true;
+            setError(signinForm, '');
+            setPending(signinForm, true);
             try {
                 const result = await window.SahteinApi.request('/login', { method: 'POST', body: {
                     email: $('signin-email').value.trim(), password: $('signin-password').value
@@ -174,8 +196,8 @@
                 window.SahteinApi.saveSession(result);
                 window.location.href = getReturnTarget();
             } catch (error) {
-                toast(error.message, true);
-                if (button) button.disabled = false;
+                setPending(signinForm, false);
+                setError(signinForm, error.message);
             }
         });
     }
@@ -184,29 +206,31 @@
     if (signupForm) {
         signupForm.addEventListener('submit', async function (e) {
             e.preventDefault();
+            setError(signupForm, '');
 
             const firstName = ($('signup-firstname') && $('signup-firstname').value.trim()) || '';
             const lastName  = ($('signup-lastname')  && $('signup-lastname').value.trim())  || '';
             const email     = ($('signup-email')     && $('signup-email').value.trim())     || '';
 
             if (!firstName || !lastName || !email) {
-                toast('Please fill in all fields.', true);
+                setError(signupForm, 'Please fill in all fields.');
                 return;
             }
 
             const check = validatePassword();
 
             if (!check.allOk) {
-                toast('Password does not meet the requirements.', true);
+                setError(signupForm, 'Password does not meet the requirements.');
+                pwInput.focus();
                 return;
             }
             if (!check.matches) {
-                toast("Passwords don't match.", true);
+                setError(signupForm, "Passwords don't match.");
+                pwConfirm.focus();
                 return;
             }
 
-            const button = signupForm.querySelector('[type="submit"]');
-            if (button) button.disabled = true;
+            setPending(signupForm, true);
             try {
                 const result = await window.SahteinApi.request('/register', { method: 'POST', body: {
                     name: `${firstName} ${lastName}`.trim(),
@@ -217,8 +241,8 @@
                 window.SahteinApi.saveSession(result);
                 window.location.href = getReturnTarget();
             } catch (error) {
-                toast(error.message, true);
-                if (button) button.disabled = false;
+                setPending(signupForm, false);
+                setError(signupForm, error.message);
             }
         });
     }

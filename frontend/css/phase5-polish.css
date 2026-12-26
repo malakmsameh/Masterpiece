@@ -69,7 +69,7 @@ html[data-theme="dark"] :where(.skip-to-content) { color: #fff; }
     h1, .page-header h1 { font-size: clamp(1.75rem, 7vw, 2.2rem); }
     .recipe-card .card-img-wrap { height: 180px; }
 }
-@media (max-width: 1600px) {
+@media (max-width: 1199px) {
     body.nav-menu-open { overflow: hidden; }
     body.nav-menu-open #recipeAssistantWidget { visibility: hidden; pointer-events: none; }
     .site-header .nav-links { overscroll-behavior: contain; }
@@ -84,7 +84,7 @@ html[data-theme="dark"] :where(.skip-to-content) { color: #fff; }
     .site-header .header-actions .icon-btn[data-action="profile"],
     .site-header .header-actions .icon-btn[data-action="favorites"] { display: none; }
 }
-@media (min-width: 1601px) {
+@media (min-width: 1200px) {
     .site-header .nav-links [data-menu-account-link="profile"],
     .site-header .nav-links [data-menu-account-link="favorites"] { display: none; }
 }

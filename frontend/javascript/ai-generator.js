@@ -196,6 +196,7 @@
         if (mode === 'describe' && document.getElementById('generatorDescription').value.trim().length < 3) { message.textContent = 'Describe the recipe you want.'; return; }
         if (quota?.remaining <= 0) { message.textContent = 'You have reached today’s generation allowance.'; return; }
         button.disabled = true;
+        message.classList.add('brand-working');
         message.textContent = 'Generating your recipe suggestion…';
         resultHost.hidden = true;
         try {
@@ -217,6 +218,7 @@
             message.textContent = error.message || 'The recipe could not be generated. Please try again.';
             if (error.status === 429) await loadQuota();
         } finally {
+            message.classList.remove('brand-working');
             button.disabled = quota?.remaining <= 0;
             window.SahteinLang?.localize?.(document.body);
         }

@@ -13,34 +13,46 @@
     <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
     <link rel="stylesheet" href="../css/login.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
 </head>
-<body><a class="skip-to-content" href="#signinForm">Skip to content</a>
+<body class="account-entry"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <main class="account-shell">
+        <div class="account-visual">
+            <img src="../assets/editorial/kitchen-prep.webp" width="900" height="1350" alt="">
+            <h2>Make yourself at home.</h2>
+            <p>Save the recipes you love and plan what to cook next.</p>
+        </div>
+        <div class="account-form-area" id="main-content" tabindex="-1">
     <div class="auth-card">
-        <a href="../index.html" class="back-link">
-            <i class="fa-solid fa-arrow-left"></i> Back to Tabkha
-        </a>
+        <div class="account-tools">
+            <a href="../index.html" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Tabkha</a>
+            <div class="account-controls"></div>
+        </div>
 
-        <div class="auth-logo">tabkha<span>.</span></div>
-        <p class="auth-subtitle">Good food, good company, good for you.</p>
+        <div class="auth-logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></div>
+        <h1 class="account-title">Your kitchen, your way.</h1>
+        <p class="auth-subtitle">Sign in or create your Tabkha account.</p>
 
         <!-- Tabs: Sign in / Sign up -->
-        <div class="auth-tabs">
-            <div class="auth-tab active" data-tab="signin">Sign in</div>
-            <div class="auth-tab" data-tab="signup">Create account</div>
+        <div class="auth-tabs" role="group" aria-label="Account access">
+            <button type="button" class="auth-tab active" data-tab="signin" aria-pressed="true" aria-controls="signinForm">Sign in</button>
+            <button type="button" class="auth-tab" data-tab="signup" aria-pressed="false" aria-controls="signupForm">Create account</button>
         </div>
 
         <!-- SIGN IN FORM -->
         <form class="auth-form active" id="signinForm" action="../index.html" method="get">
             <div class="input-group">
                 <label for="signin-email">Email address</label>
-                <input type="email" id="signin-email" class="input-field"
+                <input type="email" id="signin-email" class="input-field" autocomplete="username"
                        placeholder="you@example.com" required>
             </div>
             <div class="input-group">
                 <label for="signin-password">Password</label>
-                <input type="password" id="signin-password" class="input-field"
+                <input type="password" id="signin-password" class="input-field" autocomplete="current-password"
                        placeholder="••••••••" required>
             </div>
+            <p class="auth-form-message" role="alert"></p>
             <button type="submit" class="btn-submit">
                 <i class="fa-solid fa-right-to-bracket"></i> Sign in
             </button>
@@ -51,33 +63,33 @@
         </form>
 
         <!-- SIGN UP FORM -->
-        <form class="auth-form" id="signupForm" action="../index.html" method="get">
+        <form class="auth-form" id="signupForm" hidden action="../index.html" method="get">
             <div class="form-row">
                 <div class="input-group">
                     <label for="signup-firstname">First name</label>
-                    <input type="text" id="signup-firstname" class="input-field"
+                    <input type="text" id="signup-firstname" class="input-field" autocomplete="given-name"
                            placeholder="First name" required>
                 </div>
                 <div class="input-group">
                     <label for="signup-lastname">Last name</label>
-                    <input type="text" id="signup-lastname" class="input-field"
+                    <input type="text" id="signup-lastname" class="input-field" autocomplete="family-name"
                            placeholder="Last name" required>
                 </div>
             </div>
             <div class="input-group">
                 <label for="signup-email">Email address</label>
-                <input type="email" id="signup-email" class="input-field"
+                <input type="email" id="signup-email" class="input-field" autocomplete="email"
                        placeholder="you@example.com" required>
             </div>
             <div class="form-row">
                 <div class="input-group">
                     <label for="signup-password">Password</label>
-                    <input type="password" id="signup-password" class="input-field"
+                    <input type="password" id="signup-password" class="input-field" autocomplete="new-password"
                            placeholder="••••••••" required>
                 </div>
                 <div class="input-group">
                     <label for="signup-confirm">Confirm</label>
-                    <input type="password" id="signup-confirm" class="input-field"
+                    <input type="password" id="signup-confirm" class="input-field" autocomplete="new-password"
                            placeholder="••••••••" required>
                 </div>
             </div>
@@ -93,6 +105,7 @@
                 <span>Passwords match.</span>
             </div>
 
+            <p class="auth-form-message" role="alert"></p>
             <button type="submit" class="btn-submit">
                 <i class="fa-solid fa-user-plus"></i> Create account
             </button>
@@ -102,11 +115,14 @@
         </form>
         <p class="form-helper" style="text-align:center;margin:16px auto 0;">Administrator? <a href="admin-login.html">Admin sign in</a></p>
     </div>
-    
+        </div>
+    </main>
+
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
 	 <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
 
+    <script src="../javascript/auth-presentation.js"></script>
     <script src="../javascript/login.js?v=20261220-1"></script>
 </body>
 </html>
