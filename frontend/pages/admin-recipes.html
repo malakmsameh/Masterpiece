@@ -10,19 +10,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-recipes.css?v=admin-locales-2">
     <link rel="stylesheet" href="../css/admin-api.css?v=admin-locales-2">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
-    <link rel="stylesheet" href="../css/admin-sidebar.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-inventory.css?v=2">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js"></script>
-        <main id="main-content" class="main-content">
+        <script src="../javascript/admin-sidebar.js?v=20261227-no-group"></script>
+        <main id="main-content" class="main-content recipe-inventory">
             <div class="admin-header">
                 <div>
                     <span class="section-label">Admin Workspace</span>
@@ -33,10 +34,21 @@
                     <i class="fa-solid fa-plus"></i> Add New Recipe
                 </button>
             </div>
-            <div class="filter-bar">
-                <input type="text" id="recipeSearch" class="input-field" placeholder="Search recipes by name...">
-                <label class="recipe-search-all-label"><input id="recipeSearchAllLocales" type="checkbox" checked> Search recipe titles in Arabic and English</label>
-                <select id="filterCuisine" class="input-field">
+            <section class="recipe-inventory-tools" aria-label="Recipe filters">
+                <div class="recipe-inventory-search">
+                    <label class="inventory-sr" for="recipeSearch">Recipe Name</label>
+                    <div class="inventory-search-box"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="recipeSearch" class="input-field" placeholder="Search recipes by name..." autocomplete="off"></div>
+                    <button type="button" class="btn btn-outline" id="inventoryClear" data-no-translate hidden>Clear filters</button>
+                </div>
+                <div class="recipe-inventory-options">
+                    <label class="recipe-search-all-label"><input id="recipeSearchAllLocales" type="checkbox" checked> Search recipe titles in Arabic and English</label>
+                    <span class="inventory-filter-count" id="inventoryFilterCount" data-no-translate hidden></span>
+                </div>
+                <details class="recipe-inventory-details" id="inventoryFilters">
+                    <summary data-no-translate id="inventoryFilterLabel">More filters</summary>
+                    <div class="recipe-inventory-filters">
+                        <select id="filterCuisine" class="input-field">
                     <option value="">All Cuisines</option>
                 </select>
                 <select id="filterMeal" class="input-field">
@@ -58,34 +70,26 @@
                     <option value="rejected">Rejected</option>
                     <option value="draft">Draft</option>
                 </select>
-                <button type="button" class="btn btn-primary" data-action="filter-recipes">Filter</button>
-            </div>
-            <div class="table-container">
-                <div class="table-header">
-                    <h3 style="font-size: 1.1rem;">All Recipes (<span id="recipeCount">0</span>)</h3>
-                    <div class="flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline" data-action="export-recipes">Export CSV</button>
+
                     </div>
+                </details>
+            </section>
+            <section class="table-container inventory-list" aria-labelledby="inventoryHeading">
+                <div class="table-header">
+                    <h2 id="inventoryHeading"><span>All Recipes</span> <bdi id="recipeCount" aria-live="polite">0</bdi></h2>
+                    <button type="button" class="btn btn-sm btn-outline" data-action="export-recipes" id="inventoryExport"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> <span data-no-translate>Export page CSV</span></button>
                 </div>
-                <table class="admin-recipes-table">
-                    <thead>
-                        <tr>
-                            <th>Photo</th>
-                            <th>Recipe Name</th>
-                            <th>Cuisines</th>
-                            <th>Meal Types</th>
-                            <th>Dietary &amp; Goals</th>
-                            <th>Time</th>
-                            <th>Status</th>
-                            <th>Arabic / English translation status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recipeTableBody">
-                        <!-- Rendered by page-specific JS -->
-                    </tbody>
+                <table role="table" class="recipe-inventory-table" aria-labelledby="inventoryHeading">
+                    <thead role="rowgroup"><tr role="row">
+                        <th scope="col">Recipe Name</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" id="inventoryTranslations" data-no-translate>Translations</th>
+                        <th scope="col">Actions</th>
+                    </tr></thead>
+                    <tbody role="rowgroup" id="recipeTableBody" aria-live="polite"></tbody>
                 </table>
-            </div>
+            </section>
         </main>
     </div>
 
@@ -142,16 +146,10 @@
         </div>
     </div>
 
-    <!-- Toast -->
-    <div class="toast" id="toast">
-        <i class="fa-solid fa-circle-check"></i>
-        <span id="toastMessage">Done!</span>
-    </div>
-
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
     <script src="../javascript/admin-api.js"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js?v=admin-locales-2"></script>
+<script src="../javascript/admin-connect.js?v=20261227-inventory2"></script>
 </body>
 </html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - Recipe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/recipe-detail.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-nav">
+</head>
+<body><a class="skip-to-content" href="#publicRecipeDetail">Skip to content</a>
+    <header class="site-header" data-public-header></header>
+
+    <div id="publicRecipeDetail"><section class="container recipe-hero"><div class="recipe-hero-img"><img id="recipeImage" alt="" hidden></div><div class="recipe-hero-text"><span class="section-label notranslate" id="recipeCategory">Loading recipe…</span><h1 class="notranslate" id="recipeTitle">Loading…</h1><p id="recipeTitleAr" class="detail-ar notranslate" dir="rtl"></p><p class="notranslate" id="recipeDescription"></p><div class="recipe-tags notranslate" id="recipeTags"></div><div class="recipe-meta-bar" id="recipeMeta"></div><div class="recipe-actions"><button type="button" class="btn btn-primary" id="saveFavoriteBtn" data-requires-login="true" data-action="save-favorite"><i class="fa-regular fa-heart"></i> Save to favorites</button><a class="btn btn-outline" id="planRecipeLink" href="meal-planner.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Add to plan</a><button type="button" class="btn btn-outline" id="printRecipeBtn"><i class="fa-solid fa-print"></i> Print recipe</button></div></div></section>
+
+<section class="container" id="recipeLinks" aria-labelledby="recipeTutorialTitle" hidden></section>
+<section class="container"><div class="nutrition-grid" id="recipeNutrition" aria-label="Nutrition per serving"></div></section>
+
+<section class="container recipe-content"><aside class="ingredients-list"><span class="section-label">Everything you need</span><h3>Ingredients</h3><p id="recipeServings" class="text-muted text-sm mb-4"></p><p class="text-muted text-sm">Choose what you will use. Enter grams where a weight is missing to update the estimate.</p><div id="recipeIngredients" class="notranslate"></div><section class="add-ingredient-panel" aria-labelledby="addIngredientTitle"><h4 id="addIngredientTitle">Customize your plate</h4><label for="extraIngredient">Add an ingredient</label><select id="extraIngredient"><option value="">Choose from ingredients</option></select><div class="customizer-fields"><label>Amount (g)<input id="extraIngredientGrams" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g. 5"></label><label>How to use it<input id="extraIngredientInstruction" type="text" maxlength="160" placeholder="e.g. drizzle over the eggs"></label></div><button type="button" class="btn btn-primary" id="addExtraIngredient">Add to recipe</button></section><p id="customizerMessage" class="text-muted text-sm" aria-live="polite"></p></aside><div class="method-steps"><span class="section-label">Make something wonderful</span><h2 class="mb-6" style="font-size:1.8rem">How to make it</h2><div id="recipeMethod" class="notranslate"></div><div id="customCookingSteps" class="custom-cooking-steps" hidden><h3>Your added steps</h3><ol id="customStepList" class="notranslate"></ol></div><div class="kitchen-wisdom"><h4>A little kitchen wisdom</h4><p class="text-muted text-sm notranslate" id="recipeWisdom"></p></div></div></section></div>
+
+<footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="../index.html" class="logo" style="margin-bottom: 16px;"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
+                    <p class="text-muted text-sm">Good food brings us together. Discover, cook, and share with the world.</p>
+                </div>
+                <div>
+                    <h4>Explore</h4>
+                    <div class="footer-links">
+                        <a href="recipes.html">All recipes</a>
+                        <a href="healthy-day.html">Healthy Day</a>
+                        <a href="nutrition.html">Nutrition advice</a>
+                        <a href="ai-recipe.html">AI recipe assistant</a>
+                    </div>
+                </div>
+                <div>
+                    <h4>Your Space</h4>
+                    <div class="footer-links">
+                        <button type="button" data-requires-login="true" data-action="profile">Profile</button>
+                        <button type="button" data-requires-login="true" data-action="favorites">Saved recipes</button>
+                        <button type="button" data-requires-login="true" data-action="meal-planner">Meal planner</button>
+                        <a href="community.html">Community</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 style="font-family: var(--font-serif); font-size: 1.2rem; text-transform: none; letter-spacing: 0;">Made with care, served with joy. <i class="fa-solid fa-star" style="color: var(--accent-orange);"></i></h4>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-nav"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/public-recipe-detail.js?v=20261220-1"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        const $ = function (id) { return document.getElementById(id); };
+
+        function toast(msg, isError) {
+            window.showToast?.(msg, isError);
+        }
+
+        function getUserName() {
+            try {
+                const u = JSON.parse(localStorage.getItem('sahtein_user') || '{}');
+                if (u.firstName) {
+                    return [u.firstName, u.lastName].filter(Boolean).join(' ') || u.firstName;
+                }
+                if (u.username) return '@' + u.username;
+            } catch (e) {}
+            return 'You';
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+
+        /* ---------- Print recipe ---------- */
+        const printBtn = $('printRecipeBtn');
+        if (printBtn) {
+            printBtn.addEventListener('click', function () {
+                window.print();
+            });
+        }
+
+        /* ---------- Save favorite (toggle) ---------- */
+        let saved = false;
+        const recipeId = new URLSearchParams(window.location.search).get('id');
+        const favBtn = $('saveFavoriteBtn');
+        function paintFavorite(animate = false) {
+            if (!favBtn) return;
+            favBtn.setAttribute('aria-pressed', String(saved));
+            favBtn.classList.toggle('favorite-confirmed', animate && saved);
+            favBtn.innerHTML = saved
+                ? '<i class="fa-solid fa-heart" aria-hidden="true"></i> Saved to favorites'
+                : '<i class="fa-regular fa-heart" aria-hidden="true"></i> Save to favorites';
+        }
+        if (favBtn && recipeId && window.SahteinApi?.token()) {
+            window.SahteinApi.request('/user/favorites/' + encodeURIComponent(recipeId))
+                .then(function (result) { saved = Boolean(result.saved); paintFavorite(); })
+                .catch(function () {});
+        }
+        if (favBtn) {
+            favBtn.addEventListener('click', async function () {
+                if (!window.SahteinApi?.token()) return;
+                favBtn.disabled = true;
+                try {
+                    const result = await window.SahteinApi.request('/user/favorites/' + encodeURIComponent(recipeId), { method: saved ? 'DELETE' : 'POST' });
+                    saved = Boolean(result.saved);
+                    paintFavorite(true);
+                    toast(result.message || (saved ? 'Saved to favorites.' : 'Removed from favorites.'));
+                } catch (error) { toast(error.message, true); }
+                finally { favBtn.disabled = false; }
+            });
+        }
+
+        /* ---------- Submit review ---------- */
+        function submitReview() {
+            const ta = $('reviewTextarea');
+            if (!ta) return;
+            const text = ta.value.trim();
+            if (!text) { toast('Please write a review first.', true); ta.focus(); return; }
+            toast('Recipe reviews are not connected yet.', true);
+        }
+
+        /* ---------- Write review → focus the textarea ---------- */
+        function focusReviewBox() {
+            const ta = $('reviewTextarea');
+            if (!ta) return;
+            ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(function () { ta.focus(); }, 250);
+        }
+
+        /* ---------- Global click handler ---------- */
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+
+            switch (btn.dataset.action) {
+                case 'write-review':   e.preventDefault(); focusReviewBox(); break;
+                case 'submit-review':  e.preventDefault(); submitReview(); break;
+
+                // 'save-favorite' is handled by #saveFavoriteBtn directly above
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

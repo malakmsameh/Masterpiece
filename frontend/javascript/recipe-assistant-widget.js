@@ -9,7 +9,7 @@
     root.innerHTML = `
         <section class="recipe-assistant-popover" id="recipeAssistantPopover" aria-label="Tabkha recipe assistant" hidden>
             <header class="recipe-assistant-widget-head">
-                <span class="assistant-avatar" aria-hidden="true"><img src="${brandPath}social-icon.svg" alt="" width="42" height="42"></span>
+                <span class="assistant-avatar" aria-hidden="true"><img src="${brandPath}mini-chef.svg" alt="" width="34" height="34"></span>
                 <div><strong>Tabkha AI Chef</strong><small>Search and compare recipes</small></div>
                 <button type="button" class="recipe-assistant-close" data-chat-new aria-label="Start a new chat" title="New chat"><i class="fa-solid fa-plus"></i></button>
                 <button type="button" class="recipe-assistant-close" data-chat-history aria-label="Show recent chats" title="Recent chats"><i class="fa-solid fa-clock-rotate-left"></i></button>
@@ -27,15 +27,30 @@
             </form>
         </section>
         <button type="button" class="recipe-pot-toggle" id="recipeAssistantToggle" aria-label="Open recipe assistant" aria-expanded="false" aria-controls="recipeAssistantPopover">
-            <img src="${brandPath}symbol-dark.svg" alt="" width="34" height="34">
-            <span class="pot-label">Ask the pot</span>
-        </button>`;
+            <img src="${brandPath}mini-chef.svg" alt="" width="38" height="38">
+        </button>
+        <span class="recipe-pot-thought" data-pot-thought aria-hidden="true" data-no-translate hidden></span>`;
     document.body.append(root);
 
     const toggle = root.querySelector('#recipeAssistantToggle');
     const popover = root.querySelector('#recipeAssistantPopover');
     const input = root.querySelector('[data-chat-input]');
-    const caption = toggle.querySelector('.pot-label');
+    const thought = root.querySelector('[data-pot-thought]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let nextHint, dismissHint;
+    let hintCount = 0;
+    function scheduleHint(delay = 22000) {
+        clearTimeout(nextHint);
+        clearTimeout(dismissHint);
+        thought.hidden = true;
+        if (!popover.hidden || reduceMotion.matches || document.hidden || hintCount >= 3) return;
+        nextHint = setTimeout(() => {
+            if (!popover.hidden || document.hidden || reduceMotion.matches) return;
+            thought.hidden = false;
+            hintCount++;
+            dismissHint = setTimeout(() => scheduleHint(36000), 3400);
+        }, delay);
+    }
     const compact = window.matchMedia('(max-width: 560px)');
     const inerted = new Set();
     let opener = toggle;
@@ -43,7 +58,7 @@
     function updateToggleLabel() {
         const translate = window.SahteinLang?.t || (text => text);
         toggle.setAttribute('aria-label', translate(popover.hidden ? 'Open recipe assistant' : 'Close recipe assistant'));
-        caption.textContent = translate('Ask the pot');
+        thought.textContent = window.SahteinLang?.isArabic() ? 'بدّك مساعدة؟' : 'Need a hand?';
     }
     function syncModalMode() {
         const modal = compact.matches && !popover.hidden;
@@ -71,10 +86,14 @@
         toggle.classList.toggle('is-open', open);
         updateToggleLabel();
         syncModalMode();
+        scheduleHint();
         if (open) input.focus();
         else if (restoreFocus) (opener.isConnected ? opener : toggle).focus({ preventScroll: true });
     }
     updateToggleLabel();
+    scheduleHint(7000);
+    reduceMotion.addEventListener('change', () => scheduleHint());
+    document.addEventListener('visibilitychange', () => scheduleHint());
     window.addEventListener('tabkha:language-ready', updateToggleLabel);
     compact.addEventListener('change', syncModalMode);
     toggle.addEventListener('click', () => {

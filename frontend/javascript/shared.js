@@ -68,10 +68,10 @@
     if (!isAdminScreen && !isAuthScreen && isLoggedIn()) {
         const css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = (/\/pages\//.test(location.pathname) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261216-1';
+        css.href = (/\/pages\//.test(location.pathname) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
         document.head.appendChild(css);
         const widgetScript = document.createElement('script');
-        widgetScript.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261216-1';
+        widgetScript.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261227-mini-chef-avatar';
         widgetScript.defer = true;
         document.body.appendChild(widgetScript);
     }
@@ -98,7 +98,7 @@
         header.innerHTML = `
             <div class="container header-inner">
                 <a href="${home}" class="logo"><span class="brand-lockup" data-no-translate>
-                    <span class="brand-symbol" aria-hidden="true"></span>
+                    <span class="brand-symbol" data-header-brand-motion aria-hidden="true"></span>
                     <span class="brand-en" lang="en" dir="ltr">tabkha</span>
                     <span class="brand-ar" lang="ar" dir="rtl">طبخة</span>
                 </span></a>
@@ -108,6 +108,7 @@
                     <button type="button" class="icon-btn" data-requires-login="true" data-action="profile"><i class="fa-regular fa-user" aria-hidden="true"></i></button>
                 </div>
             </div>`;
+        mountHeaderBrandMotion(home);
         const links = [
             [home, 'Home'],
             [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html']],
@@ -132,6 +133,55 @@
         }
     }
 
+    function mountHeaderBrandMotion(home) {
+        const mark = header.querySelector('[data-header-brand-motion]');
+        const link = mark?.closest('a');
+        if (!link || !window.matchMedia) return;
+        const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const assetPath = home.replace(/index\.html$/, 'assets/brand/');
+        let image = null;
+        let replay = 0;
+        let timeout;
+
+        function settle() {
+            clearTimeout(timeout);
+            image?.remove();
+            image = null;
+            mark.classList.remove('brand-symbol-playing');
+        }
+
+        function play() {
+            if (preference.matches || image) return;
+            const clip = new Image();
+            clip.alt = '';
+            clip.className = 'header-brand-clip';
+            image = clip;
+            clip.addEventListener('load', () => {
+                if (image !== clip) return;
+                mark.classList.add('brand-symbol-playing');
+                clearTimeout(timeout);
+                timeout = setTimeout(settle, 2400);
+            }, { once: true });
+            clip.addEventListener('error', () => { if (image === clip) settle(); }, { once: true });
+            mark.append(clip);
+            const dark = document.documentElement.dataset.theme === 'dark';
+            timeout = setTimeout(settle, 5000);
+            clip.src = assetPath + (dark ? 'pot-motion-dark.svg' : 'pot-motion.svg') + '?play=' + Date.now() + '-' + (++replay);
+        }
+
+        link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') play(); });
+        link.addEventListener('focus', () => { if (link.matches(':focus-visible')) play(); });
+        preference.addEventListener('change', settle);
+        if (currentFile === 'index.html') {
+            let seen = false;
+            try {
+                seen = sessionStorage.getItem('tabkha-header-brand-played') === '1';
+                if (!seen && !preference.matches) sessionStorage.setItem('tabkha-header-brand-played', '1');
+            } catch (_) {}
+            if (!seen) requestAnimationFrame(play);
+        }
+    }
+
     /* ---------- Styled header icon tooltips ---------- */
     function translated(value) {
         return window.SahteinLang?.t?.(value) || value;
@@ -143,6 +193,11 @@
             let label = button.getAttribute('title');
             if (action === 'profile') label = isLoggedIn() ? 'Your profile' : 'Sign in to view profile';
             else if (action === 'favorites') label = isLoggedIn() ? 'Saved recipes' : 'Sign in to save favorites';
+            else if (action === 'sign-out') {
+                label = 'Sign out';
+                const icon = button.querySelector('svg');
+                if (icon) icon.style.transform = document.documentElement.dir === 'rtl' ? 'scaleX(-1)' : '';
+            }
             if (!label) return;
             label = translated(label);
             button.setAttribute('data-tooltip', label);
@@ -197,21 +252,36 @@
         }
 
         function refreshAccountLinks() {
-            if (!navLinks) return;
-            addMenuLink('profile', 'Your profile', `${pages}profile.html`, true);
-            addMenuLink('favorites', 'Saved recipes', `${pages}favorites.html`, true);
-            if (isLoggedIn()) addMenuLink('sign-out', 'Sign out', '#', false);
-            else addMenuLink('sign-in', 'Sign in', `${pages}login.html`, false);
-            navLinks.querySelectorAll('[data-menu-account-link]').forEach(link => {
-                const key = link.dataset.menuAccountLink;
-                const label = key === 'profile' ? 'Your profile' : key === 'favorites' ? 'Saved recipes' : key === 'sign-out' ? 'Sign out' : 'Sign in';
-                link.textContent = translated(label);
-            });
-            const authLink = navLinks.querySelector('[data-menu-account-link="sign-in"]');
-            if (!isLoggedIn() && !authLink) addMenuLink('sign-in', 'Sign in', `${pages}login.html`, false);
-            if (isLoggedIn() && !navLinks.querySelector('[data-menu-account-link="sign-out"]')) addMenuLink('sign-out', 'Sign out', '#', false);
-            const obsoleteAuthLink = navLinks.querySelector(isLoggedIn() ? '[data-menu-account-link="sign-in"]' : '[data-menu-account-link="sign-out"]');
-            obsoleteAuthLink?.remove();
+            const signedIn = isLoggedIn();
+            const actions = header.matches('[data-public-header]') ? header.querySelector('.header-actions') : null;
+            const oldIcon = actions?.querySelector('[data-action="sign-out"]');
+            if (signedIn && actions && !oldIcon) {
+                const logout = document.createElement('button');
+                logout.type = 'button';
+                logout.className = 'icon-btn';
+                logout.dataset.action = 'sign-out';
+                logout.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-5-5 5 5-5 5"/></svg>';
+                const profile = actions.querySelector('[data-action="profile"]');
+                if (profile) profile.after(logout);
+                else actions.append(logout);
+            }
+            if (!signedIn) oldIcon?.remove();
+            if (navLinks) {
+                addMenuLink('profile', 'Your profile', pages+'profile.html', true);
+                addMenuLink('favorites', 'Saved recipes', pages+'favorites.html', true);
+                if (!signedIn) addMenuLink('sign-in', 'Sign in', pages+'login.html', false);
+                else if (!actions) addMenuLink('sign-out', 'Sign out', '#', false);
+                navLinks.querySelectorAll('[data-menu-account-link]').forEach(link => {
+                    const key = link.dataset.menuAccountLink;
+                    if ((key === 'sign-in' && signedIn) || (key === 'sign-out' && (!signedIn || actions))) {
+                        link.remove();
+                        return;
+                    }
+                    const label = key === 'profile' ? 'Your profile' : key === 'favorites' ? 'Saved recipes' : key === 'sign-out' ? 'Sign out' : 'Sign in';
+                    link.textContent = translated(label);
+                });
+            }
+            refreshHeaderLabels();
         }
 
         refreshAccountLinks();

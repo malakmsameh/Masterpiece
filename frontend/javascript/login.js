@@ -239,7 +239,7 @@
                     password_confirmation: pwConfirm.value
                 }});
                 window.SahteinApi.saveSession(result);
-                window.location.href = getReturnTarget();
+                window.location.href = 'planner-setup.html?return=' + encodeURIComponent(getReturnTarget());
             } catch (error) {
                 setPending(signupForm, false);
                 setError(signupForm, error.message);

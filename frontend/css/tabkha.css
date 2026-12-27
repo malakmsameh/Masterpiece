@@ -1,3 +1,32 @@
+/* Locally served Cairo keeps Arabic typography stable across navigation. */
+/* arabic */
+@font-face {
+  font-family: 'Tabkha Cairo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/cairo-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Tabkha Cairo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/cairo-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Tabkha Cairo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/cairo-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Tabkha identity and surface recipes, loaded after the individual screen styles. */
 :root {
     --font-serif: 'Playfair Display', Georgia, serif;
@@ -14,8 +43,8 @@
 }
 
 html[lang="ar"] {
-    --font-serif: 'Cairo', Tahoma, sans-serif;
-    --font-sans: 'Cairo', Tahoma, sans-serif;
+    --font-serif: 'Tabkha Cairo', 'Cairo', Tahoma, sans-serif;
+    --font-sans: 'Tabkha Cairo', 'Cairo', Tahoma, sans-serif;
 }
 
 html[data-theme="dark"] {
@@ -39,7 +68,8 @@ html[data-theme="dark"] {
 
 body, html[data-theme="dark"] body { background: var(--bg-cream); }
 body { line-height: 1.65; }
-html[lang="ar"] :is(h1,h2,h3,h4) { line-height: 1.35; }
+html[lang="ar"] body { font-family: var(--font-sans); }
+html[lang="ar"] :is(h1,h2,h3,h4) { font-family: var(--font-serif); line-height: 1.35; }
 .text-muted { color: var(--text-muted); }
 :is(input,select,textarea) { font-family: var(--font-sans); }
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
@@ -110,6 +140,19 @@ html[lang="ar"] .brand-lockup > .brand-ar { display: block; }
     :is(a,button):is(:hover,:focus-visible) .brand-symbol { transform: translateY(-1px) rotate(-3deg); }
 }
 
+.site-header [data-header-brand-motion] { position: relative; }
+.site-header [data-header-brand-motion].brand-symbol-playing { background: none; transform: none; }
+.site-header .header-brand-clip {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    opacity: 0;
+    pointer-events: none;
+}
+.site-header .brand-symbol-playing > .header-brand-clip { opacity: 1; }
+
 /* Public navigation and editorial surfaces */
 .site-header[data-public-header] { min-block-size: 73px; }
 .site-header[data-public-header] .header-inner {
@@ -128,7 +171,7 @@ html[lang="ar"] .brand-lockup > .brand-ar { display: block; }
 }
 .site-header[data-public-header] .header-actions :is(.icon-btn, .sahtein-theme-toggle):is(:hover, :focus-visible),
 .site-header[data-public-header] .header-actions [aria-current="page"] { background: var(--accent-green-light); }
-.site-header .nav-links a { font-size: clamp(.78rem,.94vw,.95rem); color: var(--text-main); font-weight: 650; }
+.site-header .nav-links a { font-family: var(--font-sans); font-size: clamp(.78rem,.94vw,.95rem); color: var(--text-main); font-weight: 650; }
 .site-header .nav-links a.active { color: var(--accent-green); }
 .site-header .nav-links { gap: clamp(10px,1.1vw,18px); }
 @media (min-width:1200px) {
@@ -237,43 +280,6 @@ html[lang="ar"] .home-page .hero-text h1 .line2 { font-style: normal; font-weigh
     color: var(--text-muted);
     font-size: .78rem;
 }
-.brand-replay {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 2px 6px;
-    color: var(--accent-green);
-    font-size: .75rem;
-}
-.brand-replay .brand-symbol { width: 25px; height: 24px; }
-.brand-replay[hidden] { display: none; }
-.brand-replay:focus-visible, .brand-replay:hover { background: var(--accent-green-light); border-radius: 6px; }
-.brand-reveal {
-    position: absolute;
-    z-index: 2;
-    inset-inline-end: 0;
-    inset-block-end: calc(100% + 10px);
-    display: grid;
-    place-items: center;
-    width: min(100%, 260px);
-    min-height: 102px;
-    padding: 12px;
-    border: 1px solid var(--oat);
-    background: var(--cream);
-    border-radius: 12px;
-    box-shadow: var(--shadow-md);
-    pointer-events: none;
-    --brand-symbol: url('../assets/brand/symbol.svg');
-    --brand-ink: var(--herb);
-}
-.brand-reveal[hidden] { display: none; }
-.brand-reveal .brand-lockup { font-size: clamp(2.35rem, 6vw, 3.4rem); }
-.brand-reveal .brand-symbol:has(img) { background: none; }
-.brand-reveal .brand-symbol img { width: 100%; height: 100%; }
-.brand-reveal.is-loading :is(.brand-en,.brand-ar) { visibility: hidden; }
-.brand-reveal.is-playing :is(.brand-en,.brand-ar) { animation: wordmark-arrive 2350ms ease-out both; }
-@keyframes wordmark-arrive { 0%,86% { opacity: 0; transform: translateY(2px); } 100% { opacity: 1; transform: none; } }
 .home-page .craving-bar-wrap { background: var(--forest); border: 0; margin: 0; padding: 15px 0; }
 .home-page .craving-bar { max-width: 1450px; padding-inline: clamp(18px,3.5vw,62px); display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; }
 .home-page .craving-item {
@@ -615,7 +621,6 @@ html[data-theme="dark"] .auth-form-message { color: var(--accent-orange); }
 .ai-generator-page .generated-recipe { border-block-start: 3px solid var(--terracotta); }
 
 @media (max-width:1199px) {
-    html:has(.site-header) { scrollbar-gutter: stable; }
     .header-inner { padding-inline: clamp(14px,3vw,34px); }
     .site-header .header-inner { position: relative; }
     .site-header.nav-open .header-inner { height: 72px !important; align-content: center; }

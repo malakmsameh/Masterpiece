@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><script>(function(){try{var l=localStorage.getItem('tabkha_language')||localStorage.getItem('sahtein_language')||'ar';document.documentElement.lang=l==='en'?'en':'ar';document.documentElement.dir=l==='en'?'ltr':'rtl'}catch(e){}})();</script>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning preferences | Tabkha</title>
+<link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+<link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+<link rel="stylesheet" href="../css/weekly-planner.css?v=2">
+<link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body class="weekly-setup">
+<main class="container weekly-setup-shell">
+    <div class="weekly-setup-brand"><img src="../assets/brand/symbol.svg" alt="" width="40" height="38"><span data-weekly-copy="feature">Weekly planner</span></div>
+    <h1 data-weekly-copy="setupTitle">Make Tabkha yours</h1>
+    <p class="weekly-lead" data-weekly-copy="setupDesc">Choose what you want from meal planning. You can skip this and change it later.</p>
+    <form id="weeklyPreferencesForm" class="weekly-setup-card" novalidate>
+        <label class="weekly-field"><span data-weekly-copy="goal">Your goal</span><select name="goal" data-weekly-goal required></select></label>
+        <label class="weekly-check"><input name="adult_confirmed" type="checkbox"><span data-weekly-copy="adult">I am 20 or older</span></label>
+        <p class="weekly-secondary" data-weekly-copy="adultRule">Weight goals and calorie targets are available for ages 20+.</p>
+        <details class="weekly-extra">
+            <summary data-weekly-copy="optional">Optional details</summary>
+            <div class="weekly-input-grid">
+                <label class="weekly-field"><span data-weekly-copy="target">Daily calories you already aim for</span><input name="daily_target" type="number" min="800" max="6000" step="1" inputmode="numeric"></label>
+                <label class="weekly-field"><span data-weekly-copy="time">Maximum cooking time in minutes</span><input name="max_minutes" type="number" min="10" max="180" step="1" inputmode="numeric"></label>
+            </div>
+            <fieldset class="weekly-choice-group"><legend data-weekly-copy="diet">Eating preferences</legend><div id="weeklyDiets" class="weekly-choices"></div></fieldset>
+            <fieldset class="weekly-choice-group"><legend data-weekly-copy="allergies">Food allergies</legend><p class="weekly-secondary" data-weekly-copy="allergyNote">If you record an allergy, use the manual planner.</p><div id="weeklyAllergies" class="weekly-choices"></div></fieldset>
+        </details>
+        <p id="weeklySetupStatus" class="weekly-status" role="status"></p>
+        <div class="weekly-actions">
+            <button id="weeklySetupSave" class="btn btn-primary" type="submit" data-weekly-copy="save" disabled>Save preferences</button>
+            <button id="weeklySetupRetry" class="btn btn-outline" type="button" data-weekly-copy="retry" hidden>Retry</button>
+            <a id="weeklySetupSkip" class="btn btn-outline" href="../index.html" data-weekly-copy="skip">Skip for now</a>
+        </div>
+    </form>
+</main>
+<script src="../javascript/lang.js?v=20261216-ar2"></script>
+<script src="../javascript/shared.js?v=20261227-pot"></script>
+<script src="../javascript/auth-guard.js?v=20261227-weekly"></script>
+<script src="../javascript/weekly-planner.js?v=2"></script>
+</body></html>

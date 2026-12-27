@@ -44,9 +44,9 @@
     }
 
     const pageName = currentPage();
-    const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'nutrition.html', 'water.html']);
+    const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'planner-setup.html', 'checkout.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'water.html']);
     if (USER_PAGES.has(pageName) && !isLoggedIn()) {
-        window.location.replace('login.html?return=' + encodeURIComponent(pageName));
+        window.location.replace('login.html?return=' + encodeURIComponent(pageName + location.search + location.hash));
         return;
     }
     if (pageName.startsWith('admin-') && pageName !== 'admin-login.html') {

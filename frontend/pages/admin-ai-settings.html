@@ -6,27 +6,54 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;0,500;0,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/shared.css?v=20261220-1"><link rel="stylesheet" href="../css/admin-dashboard.css"><link rel="stylesheet" href="../css/admin-api.css?v=admin-locales-2"><link rel="stylesheet" href="../css/admin-ai-settings.css?v=admin-locales-2">
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll"><link rel="stylesheet" href="../css/admin-dashboard.css"><link rel="stylesheet" href="../css/admin-api.css?v=admin-locales-2"><link rel="stylesheet" href="../css/admin-ai-settings.css?v=admin-locales-2">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
-    <link rel="stylesheet" href="../css/admin-sidebar.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-refresh.css?v=2">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js"></script>
-        <main id="main-content" class="main-content">
-            <header class="admin-header"><div><span class="section-label">Admin Workspace</span><h1>AI Settings &amp; Prompt Management</h1><p class="text-muted">Edit separate instructions for the chatbot, public generator, admin generator, and recipe translator.</p></div></header>
-            <section class="table-container ai-prompt-card">
-                <label for="promptFeature">AI feature</label><select id="promptFeature" class="input-field"><option value="chatbot">AI Chatbot</option><option value="recipe_generator">Admin AI Recipe Generator</option><option value="public_recipe_generator">Public AI Recipe Generator</option><option value="recipe_translator">AI Recipe Translator</option></select>
-                <p id="promptVersion" class="text-muted" aria-live="polite">Loading active prompt…</p>
-                <form id="promptForm"><label for="promptEditor">Active system prompt</label><textarea id="promptEditor" class="input-field" rows="16" maxlength="12000" required minlength="30"></textarea><p class="text-muted">Protected grounding and safety rules are added by the backend after this editable prompt. Never put credentials or API keys here.</p><div class="ai-prompt-actions"><button id="savePrompt" class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save prompt</button><button id="restoreDefaultPrompt" class="btn btn-outline" type="button">Restore built-in default</button></div></form>
+        <script src="../javascript/admin-sidebar.js?v=20261227-no-group"></script>
+        <main id="main-content" class="main-content ai-settings-main">
+            <header class="admin-header"><div><span class="section-label">Admin Workspace</span><h1 id="aiSettingsTitle" data-no-translate>AI Settings</h1><p class="text-muted">Edit separate instructions for the chatbot, public generator, admin generator, and recipe translator.</p></div></header>
+            <div class="ai-settings-grid">
+                <section class="ai-work-card ai-prompt-card" aria-labelledby="aiEditorHeading">
+                    <div class="ai-work-head">
+                        <h2 id="aiEditorHeading">Prompt editor</h2>
+                        <p id="promptVersion" class="ai-version-pill" data-no-translate aria-live="polite"></p>
+                    </div>
+                    <div class="ai-feature-field">
+                        <label for="promptFeature">AI feature</label>
+                        <select id="promptFeature" class="input-field" disabled><option value="chatbot">AI Chatbot</option><option value="recipe_generator">Admin AI Recipe Generator</option><option value="public_recipe_generator">Public AI Recipe Generator</option><option value="recipe_translator">AI Recipe Translator</option></select>
+                    </div>
+                    <form id="promptForm">
+                        <div class="ai-editor-caption"><label for="promptEditor">Active system prompt</label><small id="promptLength" data-no-translate></small></div>
+                        <textarea id="promptEditor" class="input-field" dir="auto" rows="7" maxlength="12000" required minlength="30" aria-describedby="promptAdvice" disabled></textarea>
+                        <p class="ai-editor-note" id="promptAdvice">Protected grounding and safety rules are added by the backend after this editable prompt. Never put credentials or API keys here.</p>
+                        <div class="ai-prompt-actions">
+                            <button id="savePrompt" class="btn btn-primary" type="submit" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save prompt</button>
+                            <button id="restoreDefaultPrompt" class="btn btn-outline" type="button" disabled>Restore built-in default</button>
+                        </div>
+                        <p class="ai-editor-status" id="promptStatus" role="status" data-no-translate></p>
+                    </form>
+                </section>
+                <section class="ai-work-card ai-history-card" aria-labelledby="aiHistoryHeading">
+                    <div class="ai-work-head"><h2 id="aiHistoryHeading">Prompt history</h2></div>
+                    <p class="text-muted">Restoring a version creates a new active version and keeps the full history.</p>
+                    <div id="promptHistory" class="prompt-history-list" data-no-translate role="region" aria-labelledby="aiHistoryHeading"></div>
+                </section>
+            <section class="ai-work-card ai-usage-card" id="aiUsageStats" aria-labelledby="aiUsageHeading">
+                <div class="ai-work-head"><h2 id="aiUsageHeading">AI generation usage</h2></div>
+                <p class="text-muted">Last 30 days. Estimated cost appears only when verified model pricing is configured.</p>
+                <div id="aiUsageTotals" aria-live="polite" data-no-translate></div>
+                <div id="aiUsageModes" class="ai-usage-modes" data-no-translate></div>
             </section>
-            <section class="table-container"><div class="table-header"><div><h2>Prompt history</h2><p class="text-muted">Restoring a version creates a new active version and keeps the full history.</p></div></div><div id="promptHistory" class="prompt-history-list"><p class="text-muted">Loading versions…</p></div></section>
-            <section class="table-container" id="aiUsageStats"><div class="table-header"><div><h2>AI generation usage</h2><p class="text-muted">Last 30 days. Estimated cost appears only when verified model pricing is configured.</p></div></div><p id="aiUsageTotals" class="text-muted">Loading usage…</p><div id="aiUsageModes" class="prompt-history-list"></div></section>
+            </div>
         </main>
     </div>
-    <script src="../javascript/lang.js?v=20261216-ar2"></script><script src="../javascript/shared.js?v=20261220-1"></script><script src="../javascript/admin-api.js"></script><script src="../javascript/auth-guard.js?v=20261215-2"></script><script src="../javascript/admin-connect.js?v=admin-locales-2"></script>
+    <script src="../javascript/lang.js?v=20261216-ar2"></script><script src="../javascript/shared.js?v=20261220-1"></script><script src="../javascript/admin-api.js"></script><script src="../javascript/auth-guard.js?v=20261215-2"></script><script src="../javascript/admin-connect.js?v=20261227-settings2"></script>
 </body>
 </html>

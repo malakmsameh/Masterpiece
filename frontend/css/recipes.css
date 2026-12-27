@@ -274,3 +274,42 @@ html[dir="rtl"] .catalog-hero-copy h1 em { font-style: normal; }
     .catalog-page #publicRecipeGrid .card-body { padding-inline: 10px; }
     .catalog-page #publicRecipeGrid .card-meta { flex-wrap: wrap; }
 }
+
+/* Recipe previews for mouse, keyboard, and touch. */
+.catalog-page .catalog-card-overlay {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    display: grid;
+    gap: 5px;
+    padding: 22px 8px 9px;
+    background: linear-gradient(transparent, #13251dee 59%, #13251d);
+    color: #fff8eb;
+    text-align: center;
+    line-height: 1.3;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .18s ease, transform .18s ease;
+}
+.catalog-page .recipe-card:is(:hover, :focus-visible) .catalog-card-overlay { opacity: 1; transform: none; }
+.catalog-page .catalog-card-nutrition small { font-size: .7rem; }
+.catalog-page .catalog-card-macros { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-block-start: 3px; }
+.catalog-page .catalog-card-macros span {
+    border: 1px solid #fff8eb6b;
+    border-radius: 999px;
+    padding: 2px 6px;
+    background: #13251dbd;
+    font-size: .7rem;
+    white-space: nowrap;
+}
+.catalog-page .catalog-card-cta { display: flex; justify-content: center; align-items: center; gap: 4px; font-size: .78rem; font-weight: 700; }
+.catalog-page .catalog-card-arrow { inline-size: 16px; block-size: 16px; flex: 0 0 16px; }
+html[dir="rtl"] .catalog-page .catalog-card-arrow { transform: scaleX(-1); }
+@media (hover: none) {
+    .catalog-page .catalog-card-overlay { opacity: 1; transform: none; }
+    .catalog-page .catalog-card-cta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .catalog-page .catalog-card-overlay { transition: none; }
+}

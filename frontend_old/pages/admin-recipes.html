@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha Admin - Recipe Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/admin-recipes.css?v=admin-locales-2">
+    <link rel="stylesheet" href="../css/admin-api.css?v=admin-locales-2">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/admin-sidebar.css">
+</head>
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <div class="dashboard-layout">
+        <aside data-admin-sidebar></aside>
+        <script src="../javascript/admin-sidebar.js"></script>
+        <main id="main-content" class="main-content">
+            <div class="admin-header">
+                <div>
+                    <span class="section-label">Admin Workspace</span>
+                    <h1>Recipe Management</h1>
+                    <p class="text-muted">View, edit, and manage all recipes with multi-category tagging.</p>
+                </div>
+                <button type="button" class="btn btn-primary" data-action="open-add-recipe">
+                    <i class="fa-solid fa-plus"></i> Add New Recipe
+                </button>
+            </div>
+            <div class="filter-bar">
+                <input type="text" id="recipeSearch" class="input-field" placeholder="Search recipes by name...">
+                <label class="recipe-search-all-label"><input id="recipeSearchAllLocales" type="checkbox" checked> Search recipe titles in Arabic and English</label>
+                <select id="filterCuisine" class="input-field">
+                    <option value="">All Cuisines</option>
+                </select>
+                <select id="filterMeal" class="input-field">
+                    <option value="">All Meal Types</option>
+                </select>
+                <select id="filterDiet" class="input-field">
+                    <option value="">All Dietary</option>
+                </select>
+                <select id="filterTranslationLocale" class="input-field" aria-label="Translation language">
+                    <option value="">All translation languages</option>
+                    <option value="ar">Arabic translation</option>
+                    <option value="en">English translation</option>
+                </select>
+                <select id="filterTranslationStatus" class="input-field" aria-label="Translation status">
+                    <option value="">All translation statuses</option>
+                    <option value="needs_review">Needs review</option>
+                    <option value="pending_review">Pending review</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="draft">Draft</option>
+                </select>
+                <button type="button" class="btn btn-primary" data-action="filter-recipes">Filter</button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 style="font-size: 1.1rem;">All Recipes (<span id="recipeCount">0</span>)</h3>
+                    <div class="flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline" data-action="export-recipes">Export CSV</button>
+                    </div>
+                </div>
+                <table class="admin-recipes-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Recipe Name</th>
+                            <th>Cuisines</th>
+                            <th>Meal Types</th>
+                            <th>Dietary &amp; Goals</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Arabic / English translation status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recipeTableBody">
+                        <!-- Rendered by page-specific JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Recipe Modal -->
+    <div class="modal-overlay" id="recipeModal" role="presentation">
+        <div class="modal-content">
+            <button type="button" class="modal-close" style="float:right" aria-label="Close recipe form" data-action="close-recipe-modal">×</button>
+            <h3 id="recipeModalTitle">Add New Recipe</h3>
+            <p>Fill in the recipe details and select one or more tags for each category.</p>
+            <div class="input-group">
+                <label for="recipeName">Recipe Name</label>
+                <input type="text" id="recipeName" class="input-field" placeholder="e.g., Chicken Maqluba">
+            </div>
+            <div class="input-group">
+                <label>Cuisines <span class="text-muted text-sm">(choose all that apply)</span></label>
+                <div class="checkbox-group" id="cuisineChecks"></div>
+            </div>
+            <div class="input-group">
+                <label>Meal Types <span class="text-muted text-sm">(choose all that apply)</span></label>
+                <div class="checkbox-group" id="mealChecks"></div>
+            </div>
+            <div class="input-group">
+                <label>Dietary &amp; Goals <span class="text-muted text-sm">(choose all that apply)</span></label>
+                <div class="checkbox-group" id="dietChecks"></div>
+            </div>
+            <div class="input-group">
+                <label for="recipeTime">Prep / Cook Time</label>
+                <input type="text" id="recipeTime" class="input-field" placeholder="e.g., 20 / 35 min">
+            </div>
+            <div class="input-group">
+                <label for="recipeStatus">Status</label>
+                <select id="recipeStatus" class="input-field">
+                    <option value="Published">Published</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Archived">Archived</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-action="close-recipe-modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-action="save-recipe">Save Recipe</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteRecipeModal" role="presentation">
+        <div class="modal-content" style="max-width: 440px;">
+            <h3>Delete this recipe?</h3>
+            <p>Are you sure you want to delete <strong id="deleteRecipeName"></strong>? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-action="close-delete-modal">Cancel</button>
+                <button type="button" class="btn btn-danger" data-action="confirm-delete-recipe">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">Done!</span>
+    </div>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+<script src="../javascript/admin-connect.js?v=admin-locales-2"></script>
+</body>
+</html>

@@ -52,3 +52,23 @@
 }
 @media(max-width:760px){.meal-planner-intro{align-items:flex-start}.meal-planner-panel-head{align-items:flex-start}.meal-plan-form{grid-template-columns:1fr}.meal-plan-name,.planned-meal-section,.meal-plan-form-footer{grid-column:auto}.meal-plan-form-footer{align-items:stretch;flex-direction:column}.meal-plan-form-footer .btn{width:100%;justify-content:center}.meal-plan-card-head{align-items:flex-start;flex-direction:column}.meal-plan-card-actions{justify-content:flex-start}.planned-meal-list li{grid-template-columns:1fr;gap:3px}}
 @media(max-width:460px){.planned-meal-row{grid-template-columns:minmax(0,1fr)}}
+
+.meal-plan-form-footer>button[hidden]{display:none}
+
+#mealPlanForm { scroll-margin-block-start: 100px; }
+.meal-plan-handoff {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-inline-start: 3px solid var(--accent-green);
+    border-radius: 10px;
+    background: var(--accent-green-light);
+    color: var(--text-main);
+}
+.meal-plan-handoff label { display: grid; gap: 4px; max-inline-size: 24rem; font-size: .85rem; }
+.meal-plan-handoff[hidden], .meal-plan-handoff [hidden] { display: none; }
+
+.meal-plan-card[data-just-saved="true"] { border-color: var(--accent-green); scroll-margin-block-start: 110px; }
+.meal-plan-card[data-just-saved="true"] .meal-plan-card-head { border-inline-start: 3px solid var(--accent-green); }

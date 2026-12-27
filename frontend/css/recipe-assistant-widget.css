@@ -37,22 +37,49 @@
 .assistant-history-menu[hidden]{display:none}
 .assistant-history-item{display:block;width:100%;padding:10px;text-align:left;border-radius:8px;color:var(--text-main,#222);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .assistant-history-item:hover{background:var(--bg-cream,#f6f0e4)}
+/* Mini-chef launcher, with a brief non-interactive hint. */
 .recipe-pot-toggle {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 52px;
-    max-width: calc(100vw - 28px);
-    padding: 8px 15px 8px 11px;
+    display: grid;
+    place-items: center;
+    inline-size: 54px;
+    block-size: 54px;
+    padding: 0;
     border: 1px solid #527265;
-    border-radius: 12px;
+    border-radius: 50%;
     background: var(--forest);
-    color: var(--cream);
-    box-shadow: 0 8px 26px #18382b34;
+    box-shadow: 0 5px 18px #18382b25;
     transition: translate var(--motion-fast), background-color var(--motion-fast);
 }
-.recipe-pot-toggle:hover { translate: 0 -2px; background: #294c3d; }
-.pot-label { font-size: .83rem; font-weight: 700; }
+.recipe-pot-toggle img { inline-size: 38px; block-size: 38px; }
+.recipe-pot-toggle:is(:hover,:focus-visible) { translate: 0 -2px; background: #294c3d; }
+.recipe-pot-thought {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + 13px);
+    padding: 5px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 17px;
+    background: var(--bg-white);
+    color: var(--accent-green);
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px #18382b12;
+    pointer-events: none;
+}
+.recipe-pot-thought[hidden] { display: none; }
+.recipe-pot-thought::before, .recipe-pot-thought::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 14px;
+    inset-block-start: calc(100% + 2px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+}
+.recipe-pot-thought::after { inset-inline-end: 20px; inset-block-start: calc(100% + 9px); width: 4px; height: 4px; }
 .recipe-assistant-widget-head :focus-visible { outline-color: #f3ae91; }
 @keyframes assistant-pop-in {
     from {translate: 0 7px; opacity: 0;}

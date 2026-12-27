@@ -9,38 +9,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-refresh.css?v=1">
 </head>
-<body class="admin-entry">
+<body class="admin-signin">
     <a class="skip-to-content" href="#main-content">Skip to content</a>
-    <main class="admin-entry-shell">
-        <div class="account-visual">
-            <a href="../index.html" class="logo">
-                <span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span>
-            </a>
-            <h2>Admin workspace</h2>
-        </div>
-        <div class="account-form-area" id="main-content" tabindex="-1">
-            <div class="login-card">
-                <div class="account-tools">
-                    <a href="login.html" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> User sign in</a>
-                    <div class="account-controls"></div>
-                </div>
-                <h1 class="account-title">Admin sign in</h1>
-                <p class="text-muted">Sign in with your administrator account.</p>
-                <form id="adminLogin">
+    <header class="admin-signin-nav">
+        <a href="../index.html" class="admin-signin-brand" aria-label="Tabkha"><img src="../assets/brand/symbol.svg" width="38" height="38" alt=""><span>Tabkha</span></a>
+        <div class="account-controls"></div>
+    </header>
+    <main class="admin-signin-wrap" id="main-content" tabindex="-1">
+        <section class="admin-signin-card" aria-labelledby="adminSignInTitle">
+            <header class="admin-signin-heading">
+                <span class="admin-signin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 5 6v5c0 4 2.8 7.5 7 10 4.2-2.5 7-6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <div><span class="section-label">Admin workspace</span><h1 id="adminSignInTitle">Admin sign in</h1></div>
+            </header>
+            <p class="text-muted admin-signin-intro">Sign in with your administrator account.</p>
+            <form id="adminLogin">
+                <div class="admin-signin-field">
                     <label for="email">Email</label>
-                    <input id="email" class="input-field" type="email" autocomplete="username" dir="ltr" required>
+                    <input id="email" name="email" class="input-field" type="email" autocomplete="username" inputmode="email" dir="ltr" required>
+                </div>
+                <div class="admin-signin-field">
                     <label for="password">Password</label>
-                    <input id="password" class="input-field" type="password" autocomplete="current-password" required>
-                    <p id="loginError" class="auth-form-message" role="alert"></p>
-                    <button class="btn btn-primary" type="submit">Sign in</button>
-                </form>
-            </div>
-        </div>
+                    <input id="password" name="password" class="input-field" type="password" autocomplete="current-password" required>
+                </div>
+                <p id="loginError" class="auth-form-message" role="alert"></p>
+                <button class="btn btn-primary" type="submit">Sign in</button>
+            </form>
+            <div class="admin-signin-visitor"><a href="login.html"><span class="admin-signin-arrow" aria-hidden="true"></span><span>User sign in</span></a></div>
+        </section>
     </main>
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/admin-api.js"></script>
@@ -58,9 +59,16 @@
             try {
                 await AdminApi.login(document.getElementById('email').value.trim(), document.getElementById('password').value);
                 const target = new URLSearchParams(location.search).get('return');
-                location.replace(target && target.startsWith('admin-') ? target : 'admin-dashboard.html');
+                const safe = target && /^admin-[a-z0-9-]+\.html(?:[?#][^\r\n]*)?$/i.test(target) && !/^admin-login\.html(?:[?#]|$)/i.test(target);
+                location.replace(safe ? target : 'admin-dashboard.html');
             } catch (failure) {
-                error.textContent = Object.values(failure.errors || {}).flat().join(' ') || failure.message;
+                const ar = window.SahteinLang?.isArabic();
+                error.textContent = failure.status === 429
+                    ? (ar ? 'محاولات كثيرة. جرّبي بعد شوي.' : 'Too many attempts. Wait a moment and retry.')
+                    : (failure.status === 401 || failure.status === 422
+                        ? (ar ? 'تأكّدي من البريد الإلكتروني وكلمة المرور.' : 'Check the email address and password.')
+                        : (ar ? 'ما قدرنا نسجّل الدخول هلا. حاولي مرة ثانية.' : 'Could not sign in right now. Please try again.'));
+
                 form.removeAttribute('aria-busy');
                 button.classList.remove('form-busy');
                 button.disabled = false;

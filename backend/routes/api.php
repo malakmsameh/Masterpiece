@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AdminAuthController;
+use App\Http\Controllers\Api\TestBillingController;
 use App\Http\Controllers\RecipeController as PublicRecipeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -43,6 +44,10 @@ Route::get('/lookups', [ReferenceDataController::class, 'index']);
 Route::get('/categories', [PublicRecipeController::class, 'categories']);
 Route::get('/recipes', [PublicRecipeController::class, 'index']);
 Route::get('/recipes/{recipe}', [PublicRecipeController::class, 'show']);
+Route::get('/community/posts/{post}/replies', [\App\Http\Controllers\Api\CommunityReadController::class, 'replies'])->whereNumber('post')->middleware('throttle:90,1,community_replies');
+Route::get('/community/posts', [\App\Http\Controllers\Api\CommunityReadController::class, 'index'])->middleware('throttle:75,1,community_feed');
+Route::get('/recipes/{recipe}/reviews', [\App\Http\Controllers\Api\CommunityReadController::class, 'reviews'])->whereNumber('recipe')->middleware('throttle:75,1,recipe_reviews');
+Route::get('/recipes/{recipe}/cook', [\App\Http\Controllers\Api\RecipeCookController::class, 'show'])->whereNumber('recipe')->middleware('throttle:75,1,recipe_cook');
 
 Route::post('/register', [UserAuthController::class, 'register'])->middleware('throttle:5,1');
 Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1');
@@ -70,6 +75,21 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::post('/user/favorites/{recipe}', [UserSavedRecipeApiController::class, 'store']);
     Route::delete('/user/favorites/{recipe}', [UserSavedRecipeApiController::class, 'destroy']);
     Route::apiResource('/user/meal-plans', MealPlanController::class);
+    Route::post('/user/community/posts', [\App\Http\Controllers\Api\CommunityWriteController::class, 'createPost'])->middleware('throttle:5,1,community_post_write');
+    Route::post('/user/community/posts/{post}/replies', [\App\Http\Controllers\Api\CommunityWriteController::class, 'createReply'])->whereNumber('post')->middleware('throttle:15,1,community_reply_write');
+    Route::delete('/user/community/posts/{post}', [\App\Http\Controllers\Api\CommunityWriteController::class, 'deletePost'])->whereNumber('post')->middleware('throttle:15,1,community_post_delete');
+    Route::delete('/user/community/posts/{post}/replies/{reply}', [\App\Http\Controllers\Api\CommunityWriteController::class, 'deleteReply'])->whereNumber(['post','reply'])->middleware('throttle:15,1,community_reply_delete');
+    Route::get('/user/recipes/{recipe}/review', [\App\Http\Controllers\Api\CommunityWriteController::class, 'myReview'])->whereNumber('recipe');
+    Route::put('/user/recipes/{recipe}/review', [\App\Http\Controllers\Api\CommunityWriteController::class, 'saveReview'])->whereNumber('recipe')->middleware('throttle:10,1,recipe_review_write');
+    Route::delete('/user/recipes/{recipe}/review', [\App\Http\Controllers\Api\CommunityWriteController::class, 'deleteReview'])->whereNumber('recipe')->middleware('throttle:10,1,recipe_review_delete');
+    Route::get('/user/test-billing', [TestBillingController::class,'status']);
+    Route::post('/user/test-billing/checkout', [TestBillingController::class,'start'])->middleware('throttle:8,1,stripe_checkout');
+    Route::post('/user/test-billing/verify', [TestBillingController::class,'verify'])->middleware('throttle:12,1,stripe_verify');
+    Route::post('/user/test-billing/portal', [TestBillingController::class,'portal'])->middleware('throttle:6,1,stripe_portal');
+    Route::get('/user/weekly-planner', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'status']);
+    Route::put('/user/weekly-planner/preferences', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'preferences'])->middleware('throttle:20,1,weekly_preferences');
+    Route::post('/user/weekly-planner/trial', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'trial'])->middleware('throttle:4,1,weekly_trial');
+    Route::post('/user/weekly-planner/preview', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'preview'])->middleware('throttle:6,1,weekly_preview');
     Route::get('/user/food-logs', [DailyFoodLogController::class, 'index']);
     Route::post('/user/food-logs', [DailyFoodLogController::class, 'store']);
     Route::patch('/user/food-logs/{foodLog}', [DailyFoodLogController::class, 'update']);
@@ -123,3 +143,6 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token', 'admin.activi
 	Route::apiResource('dietary-preferences', DietaryPreferenceController::class);
 	Route::apiResource('meal-types', MealTypeController::class);
 });
+
+Route::get('/test-billing/plans', [TestBillingController::class,'plans']);
+Route::post('/test-billing/webhook', [TestBillingController::class,'webhook']);

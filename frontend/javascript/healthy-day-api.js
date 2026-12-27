@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     const api = window.SahteinApi;
+    const fasting = window.TabkhaFasting;
     const recipesHost = document.getElementById('healthyDayRecipes');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
@@ -15,6 +16,7 @@
     let calorieTarget = null;
     let loggedCalories = null;
     const t = label => window.SahteinLang?.t(label) || label;
+    const ui = (english, arabic) => window.SahteinLang?.isArabic() ? arabic : english;
     const localDateTime = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:00`; };
 
     function updateCalorieProgress() {
@@ -27,7 +29,10 @@
         progress.value = loggedCalories;
         const total = format.format(Math.round(loggedCalories));
         const target = calorieTarget ? ` / ${format.format(calorieTarget)}` : '';
-        value.textContent = `${total}${target} ${t('kcal')}`;
+        const count = document.createElement('bdi');
+        count.dir = 'ltr';
+        count.textContent = total + target;
+        value.replaceChildren(count, ' ' + t('kcal'));
     }
 
     async function loadTargets() {
@@ -57,7 +62,7 @@
 
     function paintDashboardFastTimer() {
         const elapsedNode = document.getElementById('dashboardFastingTime');
-        if (!activeFastStartedAt) return;
+        if (activeFastStartedAt === null) return;
         const elapsedSeconds = Math.max(0, Math.floor((Date.now() - activeFastStartedAt) / 1000));
         const hours = Math.floor(elapsedSeconds / 3600);
         const minutes = Math.floor((elapsedSeconds % 3600) / 60);
@@ -73,31 +78,46 @@
         const elapsed = document.getElementById('dashboardFastingTime');
         const progress = document.getElementById('dashboardFastingProgress');
         const plan = document.getElementById('dashboardFastingPlan');
+        const token = api.token();
+        const showIdle = (message, state = 'false') => {
+            activeFastStartedAt = null;
+            card.dataset.fastingActive = state;
+            elapsed.textContent = '—';
+            status.textContent = message;
+            progress.hidden = true;
+            progress.value = 0;
+        };
+        if (!token) {
+            plan.textContent = '';
+            showIdle(ui('Sign in to see your fasting timer.', 'سجّلي الدخول لعرض مؤقّت الصيام.'));
+            return;
+        }
+        if (!status.textContent) status.textContent = ui('Checking fasting status…', 'جارٍ التحقق من حالة الصيام…');
         try {
-            const { schedule, active_session: session } = await api.request('/user/fasting/schedule');
-            if (request !== fastingRequest) return;
-            const isArabic = window.SahteinLang?.isArabic?.() || false;
-            const hours = Number(session?.schedule?.fasting_hours ?? schedule?.fasting_hours ?? 16);
+            const { schedule, active_session: session } = await fasting.status();
+            if (request !== fastingRequest || token !== api.token()) return;
+            const candidateHours = Number(session?.schedule?.fasting_hours ?? schedule?.fasting_hours);
+            const hours = Number.isFinite(candidateHours) && candidateHours > 0 && candidateHours < 24 ? candidateHours : 16;
             fastingGoalSeconds = hours * 3600;
-            plan.textContent = isArabic ? `خطة ${hours}:${24 - hours}` : `${hours}:${24 - hours} plan`;
-            activeFastStartedAt = Date.parse(session?.started_at) || null;
-            card.dataset.fastingActive = String(Boolean(activeFastStartedAt));
-            if (activeFastStartedAt) {
-                const startTime = new Date(activeFastStartedAt).toLocaleTimeString(isArabic ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
-                status.textContent = isArabic ? `الصيام جارٍ · بدأ الساعة ${startTime}` : `Fasting in progress · Started at ${startTime}`;
+            plan.textContent = ui(`${hours}:${24 - hours} plan`, `خطة ${hours}:${24 - hours}`);
+            activeFastStartedAt = fasting.timestamp(session?.started_at);
+            if (session && activeFastStartedAt !== null) {
+                const startTime = new Date(activeFastStartedAt).toLocaleTimeString(ui('en', 'ar'), { hour: '2-digit', minute: '2-digit' });
+                card.dataset.fastingActive = 'true';
+                status.textContent = ui(`Fasting in progress · Started at ${startTime}`, `الصيام جارٍ · بدأ الساعة ${startTime}`);
+                progress.hidden = false;
                 paintDashboardFastTimer();
             } else {
-                status.textContent = isArabic ? 'لا يوجد صيام نشط' : 'No active fast';
-                elapsed.textContent = '00:00:00';
-                progress.value = 0;
+                showIdle(session
+                    ? ui('Could not read the start time.', 'تعذّر قراءة وقت بداية الصيام.')
+                    : ui('No active fast', 'لا يوجد صيام نشط'));
             }
         } catch (error) {
-            if (request !== fastingRequest) return;
-            activeFastStartedAt = null;
-            card.dataset.fastingActive = 'false';
-            elapsed.textContent = '—';
-            progress.value = 0;
-            status.textContent = window.SahteinLang?.isArabic?.() ? 'تعذر تحميل حالة الصيام.' : 'Could not load fasting status.';
+            if (request !== fastingRequest || token !== api.token()) return;
+            plan.textContent = '';
+            showIdle(error.status === 401
+                ? ui('Sign in again to see your fasting timer.', 'سجّلي الدخول من جديد لعرض مؤقّت الصيام.')
+                : ui('Could not load fasting status.', 'تعذّر تحميل حالة الصيام.'));
         }
     }
 
@@ -132,7 +152,7 @@
                 if (recipe) recipeChoices.push(recipe);
             }
             const select = document.getElementById('foodRecipe');
-            if (select) select.innerHTML = '<option value="">Choose a published recipe</option>' + recipeChoices.map(r=>`<option value="${r.id}">${esc(localeValue(r,'title'))}</option>`).join('');
+            if (select) select.innerHTML = `<option value="">${ui('Choose a published recipe', 'اختاري وصفة')}</option>` + recipeChoices.map(r=>`<option value="${r.id}">${esc(localeValue(r,'title'))}</option>`).join('');
             if (select && requestedFoodRecipe && recipeChoices.some(recipe => String(recipe.id) === requestedFoodRecipe)) {
                 select.value = requestedFoodRecipe;
                 const servings = Number(portionQuery.get('servings'));
@@ -148,9 +168,11 @@
                 const nutrition = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                     ? 'Nutrition unverified' : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal`;
                 return `<a class="recipe-card" href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${image ? '' : 'image-missing'}">${image}<div class="card-badges"><span class="card-badge">${esc(nutrition)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Tabkha')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p></div></a>`;
-            }).join('') || '<p class="recipe-empty">No published recipes are available yet.</p>';
+            }).join('') || `<p class="recipe-empty">${ui('No published recipes are available yet.', 'ما في وصفات منشورة حاليًا.')}</p>`;
         } catch (error) {
-            recipesHost.innerHTML = `<p class="recipe-empty">Recipes could not be loaded from Laravel. <small>${esc(error.message)}</small></p>`;
+            recipesHost.textContent = ui('Could not load recipes. Refresh to try again.', 'تعذّر تحميل الوصفات. حدّثي الصفحة وحاولي مرة ثانية.');
+            const select = document.getElementById('foodRecipe');
+            if (select) select.replaceChildren(new Option(ui('Recipes unavailable', 'الوصفات غير متاحة'), ''));
         }
     }
 
@@ -212,7 +234,5 @@
     loadRecipes();
     loadFoodLogs();
     window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadWaterStatus); loadFastingStatus(); loadRecipes(); loadFoodLogs(); });
-    window.addEventListener('pageshow', event => { if (event.persisted) loadFastingStatus(); });
-    window.addEventListener('storage', event => { if (event.key === 'sahtein_fasting_state') loadFastingStatus(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFastingStatus(); });
+    fasting.watch(loadFastingStatus);
 })();

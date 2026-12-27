@@ -327,7 +327,121 @@
             if (requestId === ingredientRequest) table.removeAttribute('aria-busy');
         }
     }
-    async function recipes(){if(!recipeLookups)recipeLookups=await api.get('/admin/lookups');const sets=[['filterCuisine','categories','category_id'],['filterMeal','meal_types','meal_type_id'],['filterDiet','dietary_preferences','dietary_preference_id']];for(const [id,key,param] of sets){const el=document.getElementById(id);if(el&&el.dataset.apiReady!=='1'){const label=el.options[0]?.text||'All';el.innerHTML=`<option value="">${esc(label)}</option>`+(recipeLookups[key]||[]).map(x=>`<option value="${x.id}">${esc(localValue(x))}</option>`).join('');el.dataset.apiReady='1'}}syncAdminLabels();const p=new URLSearchParams({page:String(currentPage)});const s=document.getElementById('recipeSearch')?.value.trim();if(s)p.set('search',s);p.set('search_all_locales',document.getElementById('recipeSearchAllLocales')?.checked?'1':'0');for(const [id,key,param] of sets){const value=document.getElementById(id)?.value;if(value)p.set(param,value)}for(const [id,param] of [['filterTranslationLocale','translation_locale'],['filterTranslationStatus','translation_status']]){const value=document.getElementById(id)?.value;if(value)p.set(param,value)}const d=await api.get('/admin/recipes?'+p);const body=document.getElementById('recipeTableBody');body.innerHTML=d.data.map(r=>{const photo=r.image?recipeAssetUrl(r.image):'';const totalTime=r.preparation_time==null&&r.cooking_time==null?'—':`${Number(r.preparation_time||0)+Number(r.cooking_time||0)} ${t('min')}`;return `<tr data-id="${r.id}"><td>${photo?`<img class="admin-recipe-thumb" src="${esc(photo)}" alt="${esc(localValue(r,'title'))}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'admin-recipe-thumb-empty',textContent:${JSON.stringify(t('No photo'))}}))">`:`<span class="admin-recipe-thumb-empty">${esc(t('No photo'))}</span>`}</td><td><strong>${esc(localValue(r,'title'))}</strong></td><td>${esc(localValue(r.category))}</td><td>${esc((r.meal_types||[]).map(x=>localValue(x)).join(', '))}</td><td>${esc((r.dietary_preferences||[]).map(x=>localValue(x)).filter(Boolean).join(', '))}</td><td>${esc(totalTime)}</td><td>${recipeStatusBadge(r.status)}</td><td>${['ar','en'].map(locale=>{const translation=(r.translations||[]).find(item=>item.locale===locale);return `<div class="translation-status-row"><bdi dir="auto">${esc(t(locale==='ar'?'Arabic':'English'))}:</bdi> ${translationBadge(translation?.status||'missing')}</div>`}).join('')}</td><td class="action-links"><button class="btn btn-sm btn-outline" data-recipe-view="${r.id}">${t('View / translations')}</button><button class="btn btn-sm btn-outline" data-recipe-edit="${r.id}">${t('Edit')}</button><button class="btn btn-sm btn-danger" data-recipe-delete="${r.id}">${t('Delete')}</button></td></tr>`}).join('')||`<tr><td colspan="9">${t('No recipes found.')}</td></tr>`;document.getElementById('recipeCount').textContent=d.total;addApiControls(body.closest('table'));pager(body.closest('.table-container'),d);const editId=new URLSearchParams(location.search).get('edit');if(editId){history.replaceState(null,'',location.pathname);const item=await api.get(`/admin/recipes/${editId}`);showRecipeModal(item.recipe)}}
+    let inventoryRequest=0, inventoryPageRows=[];
+    const inventoryFilters=[
+        ['filterCuisine','categories','category_id'],['filterMeal','meal_types','meal_type_id'],
+        ['filterDiet','dietary_preferences','dietary_preference_id'],
+        ['filterTranslationLocale',null,'translation_locale'],['filterTranslationStatus',null,'translation_status'],
+    ];
+    const inventoryT=(en,ar)=>window.SahteinLang?.isArabic()?ar:en;
+    const inventoryNames=rows=>(rows||[]).map(row=>localValue(row)).filter(Boolean).join('، ');
+    const inventoryTime=recipe=>recipe.preparation_time==null&&recipe.cooking_time==null
+        ? '—' : Number(recipe.preparation_time||0)+Number(recipe.cooking_time||0);
+    function translationFor(recipe,locale){return (recipe.translations||[]).find(item=>item.locale===locale)?.status || 'missing';}
+    function paintInventoryFilters(){
+        const search=document.getElementById('recipeSearch');
+        const active=inventoryFilters.filter(([id])=>Boolean(document.getElementById(id)?.value)).length;
+        const clear=document.getElementById('inventoryClear'), count=document.getElementById('inventoryFilterCount');
+        clear.hidden=!active&&!search.value;
+        clear.textContent=inventoryT('Clear filters','امسحي الفلاتر');
+        count.hidden=!active;
+        count.textContent=inventoryT('Active filters: ','فلاتر مفعّلة: ')+new Intl.NumberFormat(inventoryT('en','ar-JO')).format(active);
+        document.getElementById('inventoryFilterLabel').textContent=inventoryT('More filters','فلاتر إضافية');
+        document.getElementById('inventoryTranslations').textContent=inventoryT('Translations','الترجمات');
+        document.querySelector('#inventoryExport span').textContent=inventoryT('Export page CSV','تصدير الصفحة CSV');
+    }
+    async function recipes(){
+        const ticket=++inventoryRequest;
+        if(!recipeLookups)recipeLookups=await api.get('/admin/lookups');
+        if(ticket!==inventoryRequest)return;
+        for(const [id,key] of inventoryFilters){
+            const el=document.getElementById(id);
+            if(!key||!el||el.dataset.apiReady==='1')continue;
+            const label=el.options[0]?.text||'All';
+            const selected=el.value;
+            el.replaceChildren(new Option(label,''),...(recipeLookups[key]||[]).map(row=>new Option(localValue(row),row.id)));
+            el.value=selected;
+            el.dataset.apiReady='1';
+        }
+        syncAdminLabels();paintInventoryFilters();
+        const p=new URLSearchParams({page:String(currentPage)});
+        const search=document.getElementById('recipeSearch').value.trim();
+        if(search)p.set('search',search);
+        p.set('search_all_locales',document.getElementById('recipeSearchAllLocales').checked?'1':'0');
+        for(const [id,,param] of inventoryFilters){
+            const value=document.getElementById(id)?.value;
+            if(value)p.set(param,value);
+        }
+        const body=document.getElementById('recipeTableBody');
+        const table=body.closest('table');
+        table.setAttribute('aria-busy','true');
+        let d;
+        try{
+            d=await api.get('/admin/recipes?'+p);
+        }finally{
+            if(ticket===inventoryRequest)table.removeAttribute('aria-busy');
+        }
+        if(ticket!==inventoryRequest)return;
+        inventoryPageRows=d.data||[];
+        const action=(id,label,variant='outline')=>`<button type="button" class="btn btn-sm btn-${variant}" data-recipe-${id}>${esc(label)}</button>`;
+        body.innerHTML=inventoryPageRows.map(r=>{
+            const photo=r.image?recipeAssetUrl(r.image):'';
+            const id=encodeURIComponent(r.id);
+            const title=localValue(r,'title') || inventoryT('Untitled recipe','وصفة بلا عنوان');
+            const detail=[localValue(r.category),inventoryNames(r.meal_types),inventoryNames(r.dietary_preferences)].filter(Boolean).join(' · ');
+            const minute=inventoryTime(r);
+            const translated=['ar','en'].map(locale=>`<div class="inventory-translation"><abbr title="${esc(t(locale==='ar'?'Arabic':'English'))}">${locale==='ar'?inventoryT('AR','عربي'):inventoryT('EN','إنجليزي')}</abbr>${translationBadge(translationFor(r,locale))}</div>`).join('');
+            const identity=`<div class="inventory-identity"><span class="inventory-thumb">
+              ${photo?`<img src="${esc(photo)}" alt="" loading="lazy" width="44" height="44">`:'<i class="fa-solid fa-utensils" aria-hidden="true"></i>'}</span>
+              <div><a href="admin-recipe-detail.html?id=${id}" class="inventory-recipe-link" data-no-translate><bdi>${esc(title)}</bdi></a>
+              ${detail?`<small data-no-translate><bdi>${esc(detail)}</bdi></small>`:''}</div></div>`;
+            return `<tr role="row" data-id="${id}">
+                <td role="cell" class="inventory-name">${identity}</td>
+                <td role="cell" class="inventory-time"><bdi>${esc(minute)}</bdi> ${minute==='—'?'':esc(t('min'))}</td>
+                <td role="cell" class="inventory-publication">${recipeStatusBadge(r.status)}</td>
+                <td role="cell" class="inventory-locales">${translated}</td>
+                <td role="cell" class="inventory-actions"><div>
+                    ${action('edit="'+id+'"',t('Edit'))}
+                    ${action('delete="'+id+'"',t('Delete'),'danger')}
+                </div></td>
+            </tr>`;
+        }).join('') || `<tr><td role="cell" class="inventory-empty" colspan="5">${esc(inventoryT('No recipes match these filters.','ما في وصفات بتطابق هالفلاتر.'))}</td></tr>`;
+        body.querySelectorAll('.inventory-thumb img').forEach(img=>img.addEventListener('error',()=>{
+            const mark=document.createElement('i');mark.className='fa-solid fa-utensils';mark.setAttribute('aria-hidden','true');img.replaceWith(mark);
+        },{once:true}));
+        document.getElementById('recipeCount').textContent=new Intl.NumberFormat(inventoryT('en','ar-JO')).format(d.total||0);
+        document.getElementById('inventoryExport').disabled=inventoryPageRows.length===0;
+        pager(table.closest('.table-container'),d);
+        const editId=new URLSearchParams(location.search).get('edit');
+        if(editId&&/^\d+$/.test(editId)){
+            history.replaceState(null,'',location.pathname);
+            const item=await api.get('/admin/recipes/'+editId);
+            showRecipeModal(item.recipe);
+        }
+    }
+    function exportInventory(){
+        const header=['Recipe Name','Cuisines','Meal Types','Dietary & Goals','Time','Status','Arabic','English'].map(t);
+        const rows=inventoryPageRows.map(r=>[
+            localValue(r,'title'),localValue(r.category),inventoryNames(r.meal_types),inventoryNames(r.dietary_preferences),
+            inventoryTime(r),t(r.status==='published'?'Published':'Draft'),...['ar','en'].map(code=>t(translationStatus(translationFor(r,code))[0])),
+        ]);
+        const cell=value=>{
+            let plain=String(value??'');
+            if(/^[\s]*[=+\-@\t\r]/.test(plain))plain="'"+plain;
+            return '"'+plain.replaceAll('"','""')+'"';
+        };
+        const file=new Blob(['\ufeff',[header,...rows].map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+        const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='tabkha-recipes-page-'+currentPage+'.csv';a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    document.getElementById('inventoryClear')?.addEventListener('click',()=>{
+        clearTimeout(window._apiTimer);
+        const search=document.getElementById('recipeSearch');search.value='';
+        inventoryFilters.forEach(([id])=>{const el=document.getElementById(id);if(el)el.value='';});
+        document.getElementById('recipeSearchAllLocales').checked=true;
+        currentPage=1;paintInventoryFilters();load();search.focus();
+    });
+
     const displayValue=value=>value===null||value===undefined||value===''?'—':esc(value);
     const nutritionValue=(value,unit)=>value===null||value===undefined?'—':`${esc(value)} ${unit}`;
     const recipeAssetUrl=value=>/^https?:\/\//i.test(value||'')?value:(window.SAHTEIN_API_URL||'http://127.0.0.1:8000/api').replace(/\/api\/?$/,'')+(value?.startsWith('/')?value:`/${value||''}`);
@@ -484,24 +598,190 @@
         if(activityList){const rows=activity.activities||[];activityList.innerHTML=rows.map(item=>`<li class="activity-item"><span class="activity-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><div class="activity-body">${esc(item.description)}<span>${item.created_at?new Date(item.created_at).toLocaleString():''}</span></div></li>`).join('')||'<li>No activity recorded in the last 7 days.</li>';}
     }
     async function profile(){const d=await api.get('/admin/me');const admin=d.admin||{};document.querySelectorAll('[data-admin-name]').forEach(e=>e.textContent=admin.name||'');document.querySelectorAll('[data-admin-email]').forEach(e=>e.textContent=admin.email||'');const name=admin.name||'',email=admin.email||'';['adminHeroName','adminDisplayName','adminUsernameField'].forEach(id=>{const el=document.getElementById(id);if(el){if('value'in el)el.value=name;else el.textContent=name}});['adminHeroEmail','adminEmailText','adminEmailField'].forEach(id=>{const el=document.getElementById(id);if(el){if('value'in el)el.value=email;else el.textContent=email}});const created=document.getElementById('adminCreatedAt');if(created)created.textContent=admin.created_at?'Member since '+new Date(admin.created_at).toLocaleDateString():'Administrator account';const first=document.getElementById('adminFirstName'),last=document.getElementById('adminLastName');if(first)first.value=name.split(' ')[0]||'';if(last)last.value=name.split(' ').slice(1).join(' ');const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'A';['adminAvatarPreview','adminIdentityAvatar'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=initials});}
+    const aiLabel=(en,ar)=>window.SahteinLang?.isArabic()?ar:en;
+    const aiNumber=value=>new Intl.NumberFormat(aiLabel('en','ar-JO')).format(value ?? 0);
+    function aiText(tag,text,className){
+        const node=document.createElement(tag);
+        node.textContent=text;
+        if(className)node.className=className;
+        return node;
+    }
     async function aiSettings(){
-        const select=document.getElementById('promptFeature'),editor=document.getElementById('promptEditor'),version=document.getElementById('promptVersion'),historyHost=document.getElementById('promptHistory');
-        const result=await api.get('/admin/ai-prompts');const features=result.features||[];const featureFor=key=>features.find(item=>item.feature===key);let current=featureFor(select.value)||features[0];if(!current)return;
-        const render=async()=>{current=featureFor(select.value)||features[0];editor.value=current.prompt;version.textContent=`Active version ${current.version||0}${current.updated_at?` · Updated ${new Date(current.updated_at).toLocaleString()}`:' · Built-in default'}`;const data=await api.get(`/admin/ai-prompts/${current.feature}/history`);historyHost.innerHTML=(data.versions||[]).map(item=>`<article class="prompt-history-item"><div><strong>Version ${item.version}</strong> · ${esc(item.action.replaceAll('_',' '))}<br><small>${esc(item.changed_by_admin?.name||'System')} · ${item.created_at?new Date(item.created_at).toLocaleString():''}${item.restored_from_version?` · restored from ${item.restored_from_version}`:''}</small></div><button class="btn btn-sm btn-outline" type="button" data-restore-prompt="${item.version}" ${item.version===current.version?'disabled':''}>Restore</button></article>`).join('')||'<p class="text-muted">No saved prompt versions yet.</p>';};
-        select.onchange=render;await render();
-        document.getElementById('promptForm').onsubmit=async event=>{event.preventDefault();const button=document.getElementById('savePrompt');button.disabled=true;try{const saved=await api.put(`/admin/ai-prompts/${current.feature}`,{prompt:editor.value});notify(saved.message);const refreshed=await api.get('/admin/ai-prompts');features.splice(0,features.length,...refreshed.features);await render()}catch(error){notify(Object.values(error.errors||{}).flat().join(' ')||error.message)}finally{button.disabled=false}};
-        document.getElementById('restoreDefaultPrompt').onclick=async()=>{if(!await window.confirmDialog('Restore the built-in default prompt? This creates a new history version.'))return;try{const saved=await api.post(`/admin/ai-prompts/${current.feature}/restore-default`,{});notify(saved.message);const refreshed=await api.get('/admin/ai-prompts');features.splice(0,features.length,...refreshed.features);await render()}catch(error){notify(error.message)}};
-        historyHost.onclick=async event=>{const button=event.target.closest('[data-restore-prompt]');if(!button)return;const t=value=>window.SahteinLang?.t(value)||value;const confirmation=`${t('Restore prompt version')} ${button.dataset.restorePrompt} ${t('as the new active version?')}`;if(!await window.confirmDialog(confirmation))return;try{const saved=await api.post(`/admin/ai-prompts/${current.feature}/restore-version`,{version:Number(button.dataset.restorePrompt)});notify(saved.message);const refreshed=await api.get('/admin/ai-prompts');features.splice(0,features.length,...refreshed.features);await render()}catch(error){notify(Object.values(error.errors||{}).flat().join(' ')||error.message)}};
+        const $=id=>document.getElementById(id);
+        const select=$('promptFeature'), editor=$('promptEditor'), version=$('promptVersion'), host=$('promptHistory');
+        const save=$('savePrompt'), restore=$('restoreDefaultPrompt'), status=$('promptStatus');
+        const drafts=new Map();
+        let features=[], current=null, versions=[], historyState='loading', busy=false, sequence=0;
+        function paintControls(){
+            const length=editor.value.length, valid=editor.value.trim().length>=30 && length<=12000;
+            const dirty=Boolean(current && editor.value!==current.prompt);
+            $('promptLength').textContent=(dirty ? aiLabel('Unsaved · ','غير محفوظ · ') : '')+aiNumber(length)+' / '+aiNumber(12000);
+            save.disabled=busy || !current || !dirty || !valid;
+            restore.disabled=busy || !current;
+            select.disabled=busy || !current;
+            editor.disabled=busy || !current;
+            host.querySelectorAll('[data-restore-prompt]').forEach(button=>{
+                button.disabled=busy||Number(button.dataset.restorePrompt)===Number(current?.version);
+            });
+        }
+        function message(en,ar,error=false){
+            status.textContent=aiLabel(en,ar);
+            status.dataset.error=String(error);
+        }
+        function paint(){
+            $('aiSettingsTitle').textContent=aiLabel('AI Settings','إعدادات الذكاء الاصطناعي');
+            $('aiEditorHeading').textContent=aiLabel('Prompt editor','محرّر التعليمات');
+            if(current){
+                const saved=current.version>0;
+                version.textContent=saved
+                    ? aiLabel('Active version ','الإصدار النشط ')+aiNumber(current.version)
+                    : aiLabel('Built-in default','النسخة الافتراضية');
+                version.title=current.updated_at ? new Date(current.updated_at).toLocaleString(aiLabel('en','ar-JO')) : '';
+            }else version.textContent='';
+            if(historyState!=='ready'||!versions.length){
+                const copy=historyState==='loading'?aiLabel('Loading versions…','عم نحمّل الإصدارات…')
+                    :historyState==='error'?aiLabel('Could not load versions.','ما قدرنا نحمّل الإصدارات.')
+                    :aiLabel('No saved versions yet. They’ll appear here after you save or restore a prompt.','لسه ما في إصدارات محفوظة. بتظهر هون لما تحفظي أو تستعيدي تعليمات.');
+                host.replaceChildren(aiText('p',copy,'ai-history-empty'));
+            } else {
+                host.replaceChildren(...versions.map(item=>{
+                    const row=aiText('article','','prompt-history-item');
+                    const info=aiText('div','','ai-history-info');
+                    const active=Number(item.version)===Number(current.version);
+                    const title=aiLabel('Version ','الإصدار ')+aiNumber(item.version);
+                    const action=active?aiLabel('Active','نشط')
+                        :item.restored_from_version?aiLabel('Restored from ','مستعاد من ')+aiNumber(item.restored_from_version)
+                        :aiLabel('Saved','محفوظ');
+                    info.append(aiText('strong',title),aiText('span',action,'ai-history-tag'),
+                        aiText('small',item.created_at?new Date(item.created_at).toLocaleString(aiLabel('en','ar-JO')):''));
+                    const button=aiText('button',aiLabel('Restore','استعادة'),'btn btn-sm btn-outline');
+                    button.type='button';button.dataset.restorePrompt=item.version;
+                    row.append(info,button);return row;
+                }));
+            }
+            paintControls();
+        }
+        async function loadFeature(){
+            const key=select.value, ticket=++sequence;
+            current=features.find(item=>item.feature===key) || features[0] || null;
+            editor.value=current ? (drafts.get(current.feature) ?? current.prompt) : '';
+            historyState='loading';versions=[];paint();
+            if(!current)return;
+            try{
+                const payload=await api.get('/admin/ai-prompts/'+encodeURIComponent(current.feature)+'/history');
+                if(ticket!==sequence)return;
+                versions=payload.versions||[];historyState='ready';
+            }catch{
+                if(ticket!==sequence)return;
+                historyState='error';
+            }
+            paint();
+        }
+        async function change(action,revisionNumber){
+            if(!current||busy)return;
+            busy=true;paintControls();
+            const key=current.feature;
+            const endpoint='/admin/ai-prompts/'+encodeURIComponent(key);
+            const content=editor.value;
+            try{
+                if(action!=='save'){
+                    const question=action==='default'
+                        ? aiLabel('Restore the built-in default? This creates a new active version.','تستعيدي التعليمات الافتراضية؟ رح يصير إلها إصدار نشط جديد.')
+                        : aiLabel('Restore version ','تستعيدي الإصدار ')+aiNumber(revisionNumber)+aiLabel(' as the new active version?',' كإصدار نشط جديد؟');
+                    if(!await window.confirmDialog(question))return;
+                }
+                message('Saving…','عم نحفظ…');
+                const saved=action==='save'?await api.put(endpoint,{prompt:content})
+                    :await api.post(endpoint+(action==='default'?'/restore-default':'/restore-version'),
+                        action==='default'?{}:{version:revisionNumber});
+                drafts.delete(key);
+                // The successful write is not repeated if the follow-up list fails.
+                const refreshed=saved.active || saved.feature;
+                if(refreshed?.feature===key && typeof refreshed.prompt==='string'){
+                    features=features.map(item=>item.feature===key?refreshed:item);
+                }else{
+                    try{features=(await api.get('/admin/ai-prompts')).features||features;}
+                    catch{
+                        message('Saved, but the workspace could not refresh. Reload the page.','انحفظ، بس ما قدرنا نحدّث الصفحة. اعملي تحديث.',true);
+                        current=null;paintControls();return;
+                    }
+                }
+                message(action==='save'?'Prompt saved.':'New version activated.',action==='save'?'انحفظت التعليمات.':'تفعّل إصدار جديد.');
+                await loadFeature();
+            }catch(error){
+                const invalid=error.status===422;
+                message(invalid?'Check the prompt length and try again.':'Could not complete this request. Try again.',
+                    invalid?'تأكّدي من طول التعليمات وجرّبي مرة ثانية.':'ما قدرنا نكمّل الطلب. جرّبي مرة ثانية.',true);
+            }finally{busy=false;paintControls();}
+        }
+        select.addEventListener('change',()=>{message('','');loadFeature();});
+        editor.addEventListener('input',()=>{
+            if(!current)return;
+            if(editor.value===current.prompt)drafts.delete(current.feature);
+            else drafts.set(current.feature,editor.value);
+            message('','');paintControls();
+        });
+        $('promptForm').addEventListener('submit',event=>{
+            event.preventDefault();
+            if(!save.disabled)change('save');
+        });
+        restore.addEventListener('click',()=>change('default'));
+        host.addEventListener('click',event=>{
+            const button=event.target.closest('[data-restore-prompt]');
+            if(button&&!button.disabled)change('version',Number(button.dataset.restorePrompt));
+        });
+        window.addEventListener('tabkha:language-ready',paint);
+        paint();
+        try{
+            features=(await api.get('/admin/ai-prompts')).features||[];
+            if(!features.length){historyState='ready';paint();return;}
+            await loadFeature();
+        }catch{
+            historyState='error';paint();
+            message('Could not load the prompt editor. Reload to try again.','ما قدرنا نحمّل محرّر التعليمات. حدّثي الصفحة وجربي.',true);
+        }
     }
     async function aiUsage(){
-        const data=await api.get('/admin/ai-usage'),totals=data.totals||{},totalHost=document.getElementById('aiUsageTotals'),modeHost=document.getElementById('aiUsageModes');
+        const totalHost=document.getElementById('aiUsageTotals'),modeHost=document.getElementById('aiUsageModes');
         if(!totalHost||!modeHost)return;
-        const t=value=>window.SahteinLang?.t?.(value)||value;
-        totalHost.textContent=`${t('Period')}: ${data.period_start} – ${data.period_end} · ${t('Requests')}: ${totals.requests||0} · ${t('Successful')}: ${totals.successful||0} · ${t('Failed')}: ${totals.failed||0} · ${t('Tokens')}: ${totals.total_tokens||0} · ${totals.estimated_cost===null?t('Cost not configured'):`${t('Estimated cost')} ${Number(totals.estimated_cost).toFixed(4)}`}`;
-        modeHost.replaceChildren();
-        (data.by_mode||[]).forEach(item=>{const row=document.createElement('article');row.className='prompt-history-item';const detail=document.createElement('div');detail.textContent=`${t(item.mode==='describe'?'Describe what you want':'Use my ingredients')} · ${t('Requests')}: ${item.requests} · ${t('Successful')}: ${item.successful} · ${t('Tokens')}: ${item.total_tokens||0}`;row.append(detail);modeHost.append(row)});
-        if(!(data.by_mode||[]).length)modeHost.textContent='No AI generation usage recorded yet.';
-        window.SahteinLang?.localize?.(document.getElementById('aiUsageStats'));
+        let data, failed=false;
+        function paint(){
+            if(!data){
+                totalHost.textContent=failed?aiLabel('Could not load usage.','ما قدرنا نحمّل بيانات الاستخدام.'):aiLabel('Loading usage…','عم نحمّل بيانات الاستخدام…');
+                return;
+            }
+            const totals=data.totals||{}, summary=aiText('div','','ai-usage-summary');
+            const dates=[data.period_start,data.period_end].filter(Boolean).join(' – ');
+            if(dates){
+                const datesNode=aiText('bdi',dates);datesNode.dir='ltr';
+                summary.append(aiText('span',aiLabel('Period','الفترة')+' '),datesNode);
+            }
+            const cards=aiText('dl','','ai-usage-metrics');
+            const metrics=[
+                [aiLabel('Requests','الطلبات'),aiNumber(totals.requests)],
+                [aiLabel('Successful','الناجحة'),aiNumber(totals.successful)],
+                [aiLabel('Failed','غير الناجحة'),aiNumber(totals.failed)],
+                [aiLabel('Tokens','الرموز'),aiNumber(totals.total_tokens)],
+                [aiLabel('Estimated cost','التكلفة التقديرية'),totals.estimated_cost==null?aiLabel('Not configured','غير مضبوطة'):Number(totals.estimated_cost).toFixed(4)],
+            ];
+            metrics.forEach(([label,value])=>{
+                const tile=aiText('div','','ai-usage-metric');
+                tile.append(aiText('dt',label),aiText('dd',value));cards.append(tile);
+            });
+            totalHost.replaceChildren(summary,cards);
+            const modes=data.by_mode||[];
+            modeHost.replaceChildren(...modes.map(item=>{
+                const section=aiText('article','','ai-usage-mode');
+                const mode=item.mode==='describe'?aiLabel('Describe what you want','صفي شو بدك'):aiLabel('Use my ingredients','استخدمي مكوّناتي');
+                const summary=[aiLabel('Requests: ','الطلبات: ')+aiNumber(item.requests),aiLabel('Successful: ','الناجحة: ')+aiNumber(item.successful),aiLabel('Tokens: ','الرموز: ')+aiNumber(item.total_tokens)].join(' · ');
+                section.append(aiText('h3',mode),aiText('p',summary));return section;
+            }));
+            if(!modes.length)modeHost.append(aiText('p',aiLabel('No generation usage recorded yet.','لسه ما تم تسجيل استخدام لمنشئ الوصفات.'),'text-muted'));
+        }
+        paint();
+        window.addEventListener('tabkha:language-ready',paint);
+        try{data=await api.get('/admin/ai-usage');}catch{failed=true;}
+        paint();
     }
     async function aiRecipes(){const p=new URLSearchParams({page:String(currentPage),source_type:'ai'});const status=document.getElementById('aiStatusFilter')?.value;if(status)p.set('status',status);const d=await api.get('/admin/recipes?'+p);const table=document.getElementById('aiRecipeTable');if(!table)return;const body=table.querySelector('tbody');body.innerHTML=d.data.map(r=>`<tr><td><strong>${esc(localValue(r,'title'))}</strong></td><td>${esc(r.admin?.name||'Admin')}</td><td>${r.created_at?new Date(r.created_at).toLocaleDateString():''}</td><td><span class="status-badge ${r.status==='published'?'status-active':'status-pending'}">${esc(r.status)}</span></td><td class="action-links">${r.status==='published'?`<button data-ai-status="draft" data-id="${r.id}">Unpublish</button>`:`<button data-ai-status="published" data-id="${r.id}">Publish</button>`}<a href="admin-recipes.html?edit=${r.id}">Edit</a></td></tr>`).join('')||`<tr><td colspan="5" class="admin-table-empty">${esc(t('No AI generated recipes found.'))}</td></tr>`;const count=document.getElementById('aiRecipeCount');if(count)count.textContent=d.total;addApiControls(table);pager(table.closest('.table-container'),d);}
     let taxType='tags', taxEditId=null;
@@ -545,7 +825,8 @@
         if(action==='save-recipe'){e.preventDefault();e.stopImmediatePropagation();saveRecipe();return;}
         if(action==='close-recipe-modal'){e.preventDefault();e.stopImmediatePropagation();dismissModal(document.getElementById('recipeModal'));return;}
         if(action==='close-delete-modal'){e.preventDefault();e.stopImmediatePropagation();document.getElementById('deleteRecipeModal')?.classList.remove('active');return;}
-        if(action==='export-ai-report'||action==='export-users'||action==='export-ingredients'||action==='export-recipes'){e.preventDefault();e.stopImmediatePropagation();const file=location.pathname.split('/').pop();const table=file==='admin-ai-recipes.html'?document.getElementById('aiRecipeTable'):file==='admin-users.html'?document.getElementById('usersTable'):file==='admin-ingredients.html'?document.getElementById('ingredientsTable'):document.getElementById('recipeTableBody')?.closest('table');if(table){const lines=[...table.querySelectorAll('tr')].map(row=>[...row.querySelectorAll('th,td')].map(cell=>'"'+(cell.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='tabkha-'+file.replace('.html','')+'.csv';a.click();URL.revokeObjectURL(a.href)}return;}
+        if(action==='export-recipes'){e.preventDefault();e.stopImmediatePropagation();exportInventory();return;}
+        if(action==='export-ai-report'||action==='export-users'||action==='export-ingredients'){e.preventDefault();e.stopImmediatePropagation();const file=location.pathname.split('/').pop();const table=file==='admin-ai-recipes.html'?document.getElementById('aiRecipeTable'):file==='admin-users.html'?document.getElementById('usersTable'):file==='admin-ingredients.html'?document.getElementById('ingredientsTable'):document.getElementById('recipeTableBody')?.closest('table');if(table){const lines=[...table.querySelectorAll('tr')].map(row=>[...row.querySelectorAll('th,td')].map(cell=>'"'+(cell.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='tabkha-'+file.replace('.html','')+'.csv';a.click();URL.revokeObjectURL(a.href)}return;}
     },true);
     document.addEventListener('click',e=>{if(e.target.closest('[data-action="exit-admin"]')){e.preventDefault();e.stopImmediatePropagation();api.logout().finally(()=>location.replace('admin-login.html'))}},true);
     api.requireAdmin().then(async user=>{if(!user)return;try{await load()}finally{document.body.classList.remove('admin-api-pending')}});

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>الاشتراكات | Tabkha</title>
+    <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/test-billing.css?v=3">
+</head>
+<body class="billing-page">
+    <header class="billing-top" data-no-translate>
+        <a href="../index.html" aria-label="طبخة · Tabkha"><img src="../assets/brand/symbol.svg" width="35" height="35" alt=""> <span data-copy="brand">طبخة</span></a>
+        <div><button type="button" class="btn btn-outline" id="billingLang">English</button>
+        <a href="meal-planner.html" data-copy="planner">مخطّط الوجبات</a></div>
+    </header>
+    
+<main class="billing-shell" id="billingPlans" data-no-translate>
+    <div class="billing-hero">
+        <p class="billing-kicker" data-copy="kicker">اشتراكات طبخة</p>
+        <h1 data-copy="title">طبخ البيت، بترتيب أسهل</h1>
+        <p class="billing-lead" data-copy="intro">قارني بين المجاني وطبخة بلس. اختاري شهري أو سنوي إذا بدك مساحة أكبر للتخطيط.</p>
+    </div>
+    <div class="billing-plans">
+        <article class="billing-card billing-free" aria-labelledby="billingFreeHeading">
+            <div class="billing-card-head">
+                <span class="billing-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6.5c2.5-.5 4.5 0 7 2 2.5-2 4.5-2.5 7-2v11c-2.5-.5-4.5 0-7 2-2.5-2-4.5-2.5-7-2zM12 8.5v11"/></svg>
+                </span>
+                <div><h2 id="billingFreeHeading" data-copy="free">طبخة المجاني</h2><p class="billing-caption" data-copy="freeDesc">للوصفات والتخطيط بطريقتك</p></div>
+            </div>
+            <p class="billing-price" data-copy="zero">مجانًا</p>
+            <ul class="billing-features"><li data-copy="manual">تصفّح الوصفات وحفظ المفضلة</li><li data-copy="basic">مخطّط يدوي ومعاينة واحدة بالأسبوع</li><li data-copy="one">اقتراح واحد باليوم</li></ul>
+            <a class="btn btn-outline" href="meal-planner.html" data-copy="freeCta">ابدئي مجانًا</a>
+        </article>
+        <article class="billing-card billing-featured" aria-labelledby="billingPlusHeading">
+            <div class="billing-card-head">
+                <span class="billing-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
+                </span>
+                <div><h2 id="billingPlusHeading" data-copy="plus">طبخة بلس</h2><p class="billing-caption" data-copy="plusDesc">خيارات أكثر لأسبوعك</p></div>
+            </div>
+            <fieldset class="billing-switch">
+                <legend class="billing-sr" data-copy="cycle">مدة الاشتراك</legend>
+                <label><input type="radio" name="billingCycle" value="monthly" checked><span data-copy="monthToggle">شهري</span></label>
+                <label><input type="radio" name="billingCycle" value="yearly"><span data-copy="yearToggle">سنوي</span></label>
+            </fieldset>
+            <div class="billing-price-group" aria-live="polite">
+                <p class="billing-price" id="plusPrice"></p>
+                <span class="billing-savings" id="billingSavings" hidden></span>
+            </div>
+            <ul class="billing-features"><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li></ul>
+            <a class="btn btn-primary" id="billingChoose" href="checkout.html?plan=monthly" data-copy="choosePlus">اختاري طبخة بلس</a>
+        </article>
+    </div>
+    <aside class="billing-notice" aria-label="Stripe test mode"><span class="billing-dot" aria-hidden="true"></span><div><strong data-copy="sandbox">وضع الاختبار</strong><p data-copy="test">الأسعار للعرض التجريبي، وما في خصم حقيقي.</p><p id="billingStatus" class="billing-status" role="status"></p></div></aside>
+    <section class="billing-manage" id="billingManage" hidden>
+        <p data-copy="already">عندك اشتراك Stripe تجريبي لهذا الحساب.</p>
+        <button type="button" class="btn btn-outline" id="billingPortal" data-copy="manage">إدارة الاشتراك</button>
+    </section>
+</main>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-pot"></script>
+    <script src="../javascript/auth-guard.js?v=20261227-billing"></script>
+    <script src="../javascript/test-billing.js?v=3"></script>
+</body>
+</html>

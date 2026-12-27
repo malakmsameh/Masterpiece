@@ -16,7 +16,6 @@
                 <a href="admin-categories.html"><i class="fa-solid fa-folder" aria-hidden="true"></i> Category Management</a>
                 <a href="admin-tags-allergies.html"><i class="fa-solid fa-tags" aria-hidden="true"></i> Tags &amp; Allergies</a>
                 <a href="admin-ai-recipes.html"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI Generated Recipes</a>
-                <span class="sidebar-group-label">Administration</span>
                 <a href="admin-users.html"><i class="fa-solid fa-users" aria-hidden="true"></i> User Management</a>
                 <a href="admin-profile.html"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Your Profile</a>
                 <a href="admin-ai-settings.html"><i class="fa-solid fa-sliders" aria-hidden="true"></i> AI Settings / Prompts</a>

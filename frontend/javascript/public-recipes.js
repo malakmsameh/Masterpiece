@@ -46,6 +46,27 @@
         host.innerHTML = `<button class="page-num" data-page="${Math.max(1, page.current_page - 1)}" ${page.current_page <= 1 ? 'disabled' : ''} aria-label="${esc(tr('Previous page'))}"><i class="fa-solid fa-arrow-left"></i></button><span><bdi>${page.current_page}</bdi> ${esc(tr('of'))} <bdi>${state.lastPage}</bdi></span><button class="page-num" data-page="${Math.min(state.lastPage, page.current_page + 1)}" ${page.current_page >= state.last_page ? 'disabled' : ''} aria-label="${esc(tr('Next page'))}"><i class="fa-solid fa-arrow-right"></i></button>`;
     }
 
+    function renderNutrition(recipe) {
+        const arabic = window.SahteinLang?.isArabic?.() === true;
+        const unavailable = arabic ? '\u0627\u0644\u0642\u064a\u0645 \u0627\u0644\u063a\u0630\u0627\u0626\u064a\u0629 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629' : 'Nutrition unavailable';
+        const empty = () => `<div class="catalog-card-nutrition notranslate"><small>${esc(unavailable)}</small></div>`;
+        if (!recipe.nutrition_status || recipe.nutrition_status === 'unverified') return empty();
+        const format = (raw, digits) => {
+            const value = Number(raw);
+            if (raw == null || raw === '' || !Number.isFinite(value) || value < 0) return null;
+            return new Intl.NumberFormat(arabic ? 'ar-JO' : 'en', {maximumFractionDigits: digits}).format(value);
+        };
+        const calories = format(recipe.calories_per_serving, 0);
+        const protein = format(recipe.protein_per_serving, 1);
+        if (calories === null && protein === null) return empty();
+        const estimated = recipe.nutrition_status === 'estimated';
+        const serving = arabic
+            ? (estimated ? '\u062a\u0642\u0631\u064a\u0628\u064a\u064b\u0627 \u0644\u0643\u0644 \u062d\u0635\u0629' : '\u0644\u0643\u0644 \u062d\u0635\u0629')
+            : (estimated ? 'Estimated per serving' : 'Per serving');
+        const pill = (amount, unit) => `<span><bdi>${amount ?? '—'}</bdi> ${unit}</span>`;
+        return `<div class="catalog-card-nutrition notranslate"><small>${serving}</small><div class="catalog-card-macros">${pill(calories, arabic ? '\u0633\u0639\u0631\u0629' : 'kcal')}${pill(protein, arabic ? '\u063a \u0628\u0631\u0648\u062a\u064a\u0646' : 'g protein')}</div></div>`;
+    }
+
     function renderRecipes(page) {
         const recipes = page.data || [];
         grid.innerHTML = recipes.map(recipe => {
@@ -54,7 +75,7 @@
             const title = localeValue(recipe, 'title');
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${totalTime}</bdi> ${esc(tr('min'))}</span><span class="catalog-difficulty notranslate">${esc(tr(recipe.difficulty || '—'))}</span></div></div></a>`;
+            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="catalog-card-overlay">${renderNutrition(recipe)}<div class="catalog-card-cta"><span>${esc(tr('Go to recipe'))}</span><svg class="catalog-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></div></div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${totalTime}</bdi> ${esc(tr('min'))}</span><span class="catalog-difficulty notranslate">${esc(tr(recipe.difficulty || '—'))}</span></div></div></a>`;
         }).join('') || `<p class="recipe-empty">${esc(tr('No recipes match your search. Try a different term or clear the filters.'))}</p>`;
         const from = page.from || 0;
         const to = page.to || 0;

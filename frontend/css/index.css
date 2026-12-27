@@ -181,6 +181,31 @@ html[dir="rtl"] .home-search input:placeholder-shown { text-align: right; }
     align-items: center;
     padding-block-start: 0;
 }
+/* Keep the Arabic heading's descenders clear of the Healthy Day action. */
+.routine-intro {
+    display: grid;
+    justify-items: start;
+    row-gap: 10px;
+    min-width: 0;
+}
+.home-routine .routine-intro .section-label,
+.home-routine .routine-intro h2 { margin: 0; }
+.home-routine .routine-intro h2 {
+    font-size: clamp(1.85rem, 3.7vw, 3.4rem);
+    line-height: 1.26;
+    text-wrap: balance;
+}
+.home-routine .routine-intro .routine-action {
+    gap: 10px;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    margin-block-start: 9px;
+    padding-block: 6px;
+    text-decoration: none;
+}
+.routine-action svg { flex: none; }
+:root[dir="rtl"] .routine-action svg { transform: scaleX(-1); }
+.routine-action:hover { background: var(--bg-white); }
 .routine-links a {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 20px;

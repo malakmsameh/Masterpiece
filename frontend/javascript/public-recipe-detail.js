@@ -4,6 +4,16 @@
     const siteBase = apiBase.replace(/\/api\/?$/, '');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const tr = value => window.SahteinLang?.t(value) || value;
+    const isArabic = () => window.SahteinLang?.isArabic?.() === true;
+    const ui = (english, arabic) => isArabic() ? arabic : english;
+    const properIngredient = value => {
+        const name = String(value ?? '').trim();
+        return name !== '' && (isArabic() ? /\p{Script=Arabic}/u.test(name) : !/\p{Script=Arabic}/u.test(name));
+    };
+    const ingredientName = item => {
+        const label = localeValue(item);
+        return properIngredient(label) ? label : ui('Ingredient', 'مكوّن');
+    };
     const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
     const display = value => value == null || value === '' ? '—' : esc(value);
     const host = document.getElementById('publicRecipeDetail');
@@ -15,6 +25,8 @@
     let methodHost;
 
     if (!id) { host.innerHTML = '<p class="recipe-empty">Choose a recipe from the recipe list to view its details.</p>'; return; }
+
+    updatePlanLink();
 
     function renderNutrition() {
         if (!recipe) return;
@@ -80,7 +92,7 @@
         ingredients.innerHTML = (recipe.ingredients || []).map((row, index) => {
             const item = row;
             const amount = row.quantity_grams == null ? '' : row.quantity_grams;
-            return `<div class="ingredient-item ingredient-calculator-item"><div class="ingredient-check"><input type="checkbox" id="recipeIng${index}" checked><label for="recipeIng${index}">${esc(localeValue(item) || 'Ingredient')} — ${display(row.quantity)} ${esc(row.unit || '')}</label></div><label class="ingredient-grams-label" for="recipeGrams${index}">${esc(tr('grams'))}<input type="number" min="0" step="0.1" inputmode="decimal" id="recipeGrams${index}" value="${esc(amount)}" placeholder="enter g"></label></div>`;
+            return `<div class="ingredient-item ingredient-calculator-item"><div class="ingredient-check"><input type="checkbox" id="recipeIng${index}" checked><label for="recipeIng${index}">${esc(ingredientName(item))} — ${display(row.quantity)} ${esc(row.unit || '')}</label></div><label class="ingredient-grams-label" for="recipeGrams${index}">${esc(ui('grams', 'غرام'))}<input type="number" min="0" step="0.1" inputmode="decimal" id="recipeGrams${index}" value="${esc(amount)}" placeholder="${esc(ui('Enter grams','\u0627\u0644\u0643\u0645\u064a\u0629 \u0628\u0627\u0644\u063a\u0631\u0627\u0645'))}"></label></div>`;
         }).join('') || '<p class="text-muted">No ingredient amounts recorded.</p>';
         ingredients.querySelectorAll('input').forEach(input => {
             input.addEventListener('input', () => { renderNutrition(); renderMethod(); });
@@ -172,11 +184,22 @@
     }
 
     function updatePlanLink(portions) {
+        const cook = document.getElementById('cookRecipeLink');
+        if (cook && recipe) {
+            const canCook = String(recipe.instructions || '').trim().length > 0;
+            cook.hidden = !canCook;
+            document.getElementById('cookRecipeLabel').textContent = recipe.locale === 'ar' ? 'ابدئي الطبخ' : 'Start cooking';
+            if (canCook) {
+                const query = new URLSearchParams({id: recipe.id});
+                if (portions != null) query.set('portions', portions);
+                cook.href = 'cook.html?' + query;
+            } else cook.removeAttribute('href');
+        }
         const plan = document.getElementById('planRecipeLink');
         if (!plan) return;
-        const params = new URLSearchParams({recipe_id: recipe.id});
+        const params = new URLSearchParams({recipe_id: recipe?.id ?? id});
         if (portions != null) params.set('servings', portions);
-        const destination = `meal-planner.html?${params}`;
+        const destination = `meal-planner.html?${params}#mealPlanForm`;
         plan.href = window.SahteinApi?.token() ? destination : `login.html?return=${encodeURIComponent(destination)}`;
     }
 
@@ -243,8 +266,8 @@
         fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}&groups=ingredients`, { headers: { Accept: 'application/json' } })
             .then(response => response.ok ? response.json() : Promise.reject())
             .then(data => {
-                ingredientCatalog = data.ingredients || [];
-                select.innerHTML = `<option value="">${esc(tr('Choose from ingredients'))}</option>` + ingredientCatalog.map(item => `<option value="${esc(item.id)}">${esc(localeValue(item))}</option>`).join('');
+                ingredientCatalog = (data.ingredients || []).filter(item => properIngredient(localeValue(item)));
+                select.innerHTML = `<option value="">${esc(ui('Choose from ingredients','اختاري مكوّن'))}</option>` + ingredientCatalog.map(item => `<option value="${esc(item.id)}">${esc(localeValue(item))}</option>`).join('');
             }).catch(() => { document.getElementById('customizerMessage').textContent = 'Ingredient options could not be loaded right now.'; });
     }
 

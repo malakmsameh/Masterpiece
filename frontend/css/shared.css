@@ -683,3 +683,10 @@ html[dir="rtl"] .api-pagination{justify-content:flex-start}
 .dashboard-layout>.sidebar,.tax-layout>.sidebar{position:sticky;inset-block-start:0;align-self:flex-start;height:100vh;max-height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 html[dir="rtl"] .dashboard-layout>.sidebar,html[dir="rtl"] .tax-layout>.sidebar{border-right:0;border-left:1px solid var(--border-color)}
 @media(max-width:768px){.dashboard-layout>.sidebar,.tax-layout>.sidebar{position:relative;inset-block-start:auto;align-self:stretch;height:auto;max-height:none;overflow:visible;border-left:0!important;border-right:0!important}}
+
+/* Hide only the page-edge scrollbar and the public navigation scrollbar.
+   Keep overflow and native wheel, touch and keyboard scrolling intact. */
+html,
+.site-header .nav-links { scrollbar-width: none; }
+html::-webkit-scrollbar,
+.site-header .nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }

@@ -9,9 +9,10 @@
 .admin-sidebar .sidebar-menu a {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-height: 44px;
-    padding: 12px 16px;
+    padding: 8px 12px;
+    flex: 0 0 auto;
     border-radius: var(--radius-sm);
     font-size: .9rem;
     line-height: 1.5;
@@ -19,7 +20,8 @@
 }
 
 .admin-sidebar .sidebar-menu a i {
-    flex-shrink: 0;
+    flex: 0 0 1.2em;
+    text-align: center;
 }
 
 .admin-sidebar .sidebar-footer {
@@ -135,28 +137,46 @@
         flex-shrink: 0;
         width: clamp(230px, 20vw, 280px);
         height: 100dvh;
-        padding: 18px 0;
-        overflow-y: auto;
+        max-height: 100dvh;
+        padding: 14px 0 0;
+        overflow: hidden;
         border: 0;
         border-inline-end: 1px solid var(--border-color);
     }
 
     .admin-sidebar .sidebar-logo {
-        padding: 0 20px 14px;
+        flex: none;
+        padding: 0 18px 12px;
         margin: 0 0 4px;
         border-block-end: 1px solid var(--border-color);
     }
 
     .admin-sidebar .sidebar-menu {
         display: flex;
-        padding: 0 14px;
+        padding: 2px 12px 6px;
         min-height: 0;
         flex: 1 1 auto;
         overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
     }
+    .admin-sidebar .sidebar-menu::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
     .admin-sidebar .sidebar-footer {
         margin-block-start: auto;
+        padding: 10px 18px 14px;
         flex: none;
     }
+}
+
+/* When there is too little height for the pinned controls, the page owns scrolling. */
+@media (min-width: 769px) and (max-height: 440px) {
+    :is(.dashboard-layout, .tax-layout) > .admin-sidebar {
+        position: static;
+        align-self: stretch;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+    .admin-sidebar .sidebar-menu { flex: 0 0 auto; overflow: visible; }
 }
