@@ -111,11 +111,34 @@ html[lang="ar"] .brand-lockup > .brand-ar { display: block; }
 }
 
 /* Public navigation and editorial surfaces */
-.header-inner { max-width: 1450px; gap: clamp(10px,1.6vw,24px); height: 72px; }
+.site-header[data-public-header] { min-block-size: 73px; }
+.site-header[data-public-header] .header-inner {
+    max-inline-size: 1440px;
+    padding-inline: clamp(16px, 3vw, 44px);
+    gap: clamp(8px, 1vw, 18px);
+    height: 72px;
+}
+.site-header[data-public-header] .header-actions { flex: none; gap: 5px; }
+.site-header[data-public-header] .header-actions :is(.icon-btn, .sahtein-theme-toggle) {
+    inline-size: 42px;
+    block-size: 42px;
+    border-radius: 50%;
+    background: var(--bg-cream);
+    color: var(--accent-green);
+}
+.site-header[data-public-header] .header-actions :is(.icon-btn, .sahtein-theme-toggle):is(:hover, :focus-visible),
+.site-header[data-public-header] .header-actions [aria-current="page"] { background: var(--accent-green-light); }
 .site-header .nav-links a { font-size: clamp(.78rem,.94vw,.95rem); color: var(--text-main); font-weight: 650; }
 .site-header .nav-links a.active { color: var(--accent-green); }
 .site-header .nav-links { gap: clamp(10px,1.1vw,18px); }
 @media (min-width:1200px) {
+    .site-header[data-public-header] .nav-links { align-items: center; gap: clamp(2px, .35vw, 6px); }
+    .site-header[data-public-header] .nav-links a {
+        padding: 7px clamp(5px, .55vw, 9px);
+        border-radius: 999px;
+    }
+    .site-header[data-public-header] .nav-links a.active { background: var(--accent-green-light); }
+    .site-header[data-public-header] .nav-links a.active::after { content: none; }
     .site-header .nav-links a:hover { color: var(--accent-orange); }
     .site-header .nav-links [data-menu-account-link="sign-in"] {
         color: var(--accent-green);
@@ -134,7 +157,7 @@ html[lang="ar"] .brand-lockup > .brand-ar { display: block; }
 .page-header h1 { font-size: clamp(2rem,4.4vw,3.65rem); letter-spacing: -.035em; color: var(--accent-green); }
 html[lang="ar"] .page-header h1 { letter-spacing: 0; }
 .page-header p { max-inline-size: 62ch; }
-.site-footer, html[data-theme="dark"] .site-footer {
+footer.site-footer, html[data-theme="dark"] footer.site-footer {
     --accent-green: var(--cream);
     --text-main: var(--cream);
     --text-muted: var(--sage);

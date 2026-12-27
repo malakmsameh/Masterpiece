@@ -78,7 +78,7 @@
     }
 
     function ingredientText(item, servings, baseServings) {
-        let quantity = item.quantity || '';
+        let quantity = (item.quantity || '').replace(/[٠-٩]/gu, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).replace('٫', '.');
         const match = quantity.match(/^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(.*)$/u);
         if (match && servings !== baseServings) {
             const token = match[1].trim();
@@ -96,19 +96,70 @@
         return parts.join(' ');
     }
 
+    function platingPreview(plating, isArabic) {
+        const colors = {
+            greens: '#608042', legumes: '#ddaa56', red_vegetables: '#b74932',
+            grains: '#e5c889', golden_pieces: '#b77837', pale_pieces: '#f4e6c9'
+        };
+        const components = plating?.elements?.filter(key => Object.hasOwn(colors, key));
+        if (!components?.length) return null;
+
+        const figure = element('figure', undefined, 'generator-plating');
+        const svg = (tag, attributes, parent) => {
+            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+            parent.append(node);
+            return node;
+        };
+        const canvas = svg('svg', { viewBox: '0 0 400 280', 'aria-hidden': 'true', focusable: 'false' }, figure);
+        const deep = plating.style === 'bowl';
+        svg('rect', { width: 400, height: 280, fill: '#e9dfcb' }, canvas);
+        svg('path', { d: 'M290 0h110v280H190z', fill: '#d6bca5' }, canvas);
+        svg('ellipse', { cx: 207, cy: 153, rx: 130, ry: 115, fill: '#baa48c' }, canvas);
+        svg('ellipse', { cx: 200, cy: 138, rx: 130, ry: 114, fill: deep ? '#963f2e' : '#fff5de' }, canvas);
+        svg('ellipse', { cx: 200, cy: 138, rx: 108, ry: 92, fill: deep ? '#d09265' : '#e7d6b7', stroke: deep ? '#f0b58a' : '#bb9f7c', 'stroke-width': 2 }, canvas);
+        for (let i = 0; i < 86; i += 1) {
+            const radius = Math.sqrt((i + 0.5) / 86);
+            const angle = i * 2.39996;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            const index = plating.style === 'layered' ? Math.min(components.length - 1, Math.floor((y + 1) * components.length / 2)) : i % components.length;
+            const part = components[index];
+            const cx = 200 + 94 * x;
+            const cy = 138 + 77 * y;
+            const fill = colors[part];
+            if (part === 'golden_pieces' || part === 'pale_pieces') {
+                svg('rect', { x: cx - 8, y: cy - 6, width: 16, height: 12, rx: 3, fill, transform: `rotate(${i * 29 % 180} ${cx} ${cy})` }, canvas);
+            } else {
+                svg('ellipse', { cx, cy, rx: part === 'grains' ? 5 : 9, ry: part === 'legumes' ? 7 : 4, fill, stroke: '#433524', 'stroke-opacity': 0.22, transform: `rotate(${i * 29 % 180} ${cx} ${cy})` }, canvas);
+            }
+        }
+        figure.append(element('figcaption', isArabic ? 'رسم توضيحي لشكل التقديم المقترح بالذكاء الاصطناعي' : 'Illustration of the AI-suggested plating'));
+        return figure;
+    }
+
     function renderRecipe(recipe, locale) {
         resultHost.replaceChildren();
         resultHost.hidden = false;
         resultHost.dir = locale === 'ar' ? 'rtl' : 'ltr';
-        resultHost.append(element('p', 'AI-generated suggestion', 'generator-ai-badge'));
-        resultHost.append(element('h2', recipe.title));
-        resultHost.append(element('p', recipe.description));
-        const facts = element('p', undefined, 'generator-facts');
         const isArabic = locale === 'ar';
+        const hero = element('header', undefined, 'generator-result-header');
+        hero.dir = resultHost.dir;
+        const intro = document.createElement('div');
+        intro.append(element('p', 'AI-generated suggestion', 'generator-ai-badge'));
+        intro.append(element('h2', recipe.title));
+        intro.append(element('p', recipe.description));
+        const facts = element('p', undefined, 'generator-facts');
+        const difficulty = isArabic ? { easy: 'سهل', medium: 'متوسط', hard: 'صعب' }[recipe.difficulty] : recipe.difficulty;
         facts.textContent = isArabic
-            ? `التحضير ${recipe.preparation_time} د · الطهي ${recipe.cooking_time} د · ${recipe.difficulty} · ${recipe.category?.name || ''}`
-            : `${recipe.preparation_time} min prep · ${recipe.cooking_time} min cook · ${recipe.difficulty} · ${recipe.category?.name || ''}`;
-        resultHost.append(facts);
+            ? `التحضير ${recipe.preparation_time} د · الطهي ${recipe.cooking_time} د · ${difficulty}`
+            : `${recipe.preparation_time} min prep · ${recipe.cooking_time} min cook · ${difficulty}`;
+        if (recipe.category?.name) facts.textContent += ` · ${recipe.category.name}`;
+        intro.append(facts);
+        hero.append(intro);
+        const plating = platingPreview(recipe.plating, isArabic);
+        if (plating) hero.append(plating);
+        resultHost.append(hero);
 
         const servingInput = Object.assign(document.createElement('input'), { className: 'input-field generator-serving-input', type: 'number', min: 1, max: 30, value: recipe.servings });
         const servingLabel = label('Servings', servingInput);
@@ -126,21 +177,24 @@
                 const line = element('li', undefined);
                 line.dataset.availability = item.availability || 'unspecified';
                 if (item.availability === 'additional') line.dataset.shoppingListItem = '';
-                line.append(document.createTextNode(ingredientText(item, Number(servingInput.value), recipe.servings)));
+                line.append(element('span', ingredientText(item, validServings(), recipe.servings)));
                 if (item.availability === 'available') {
                     const available = element('small', undefined, 'generator-availability');
                     if (item.availability_source === 'configured_pantry_staple') available.textContent = ' Pantry staple';
-                    else {
+                    else if (item.available_quantity) {
                         available.append(document.createTextNode(' You have: '));
                         const amount = document.createElement('bdi');
                         amount.dir = 'auto';
-                        amount.textContent = item.available_quantity || 'available';
+                        amount.textContent = item.available_quantity;
                         available.append(amount);
-                    }
+                    } else available.textContent = isArabic ? 'متوفّر لديك' : 'On hand';
                     line.append(available);
                 } else if (item.availability === 'additional') line.append(element('small', ' Additional ingredient to buy', 'generator-additional'));
                 ingredientList.append(line);
             });
+        }
+        function validServings() {
+            return servingInput.value && servingInput.validity.valid ? Number(servingInput.value) : recipe.servings;
         }
         renderIngredients();
         servingInput.addEventListener('input', renderIngredients);
@@ -151,15 +205,42 @@
             ingredientsSection.append(element('p', recipe.dietary_information.join(', ')));
         }
         resultHost.append(ingredientsSection);
-        resultHost.append(element('p', 'AI ingredient quantities are estimates; user-entered available amounts are shown separately. Check labels and ingredients for allergies.'));
+        resultHost.append(element('p', 'AI ingredient quantities are estimates; user-entered available amounts are shown separately. Check labels and ingredients for allergies.', 'generator-facts'));
         if (recipe.nutrition) {
-            const ar = window.SahteinLang?.isArabic();
-            const n = recipe.nutrition;
-            resultHost.append(element('p', ar
-                ? `التغذية التقديرية لكل حصة: ${n.calories} سعرة · بروتين ${n.protein} غ · كربوهيدرات ${n.carbs} غ · دهون ${n.fat} غ. هذه معاينة غير محفوظة.`
-                : `Estimated per serving: ${n.calories} kcal · ${n.protein} g protein · ${n.carbs} g carbs · ${n.fat} g fat. This preview is unsaved.`));
-        } else {
-            resultHost.append(element('p', 'Nutrition information is not available. This preview is not saved or published.'));
+            const nutrition = document.createElement('section');
+            nutrition.className = 'generator-nutrition';
+            nutrition.append(element('h3', isArabic ? 'القيم الغذائية التقديرية' : 'Estimated nutrition'));
+            const metrics = document.createElement('dl');
+            const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+            const labels = isArabic
+                ? {calories: 'السعرات الحرارية', protein: 'البروتين', carbs: 'الكربوهيدرات', fat: 'الدهون', fiber: 'الألياف'}
+                : {calories: 'Calories', protein: 'Protein', carbs: 'Carbohydrates', fat: 'Fat', fiber: 'Fiber'};
+            const totals = [];
+            for (const [key, name] of Object.entries(labels)) {
+                const value = recipe.nutrition[key];
+                if (!Number.isFinite(value)) continue;
+                const unit = key === 'calories' ? (isArabic ? 'سعرة' : 'kcal') : (isArabic ? 'غ' : 'g');
+                const metric = document.createElement('div');
+                const total = element('small', undefined);
+                const amount = element('strong', `${number.format(value)} ${unit}`);
+                const detail = element('dd', undefined);
+                detail.append(amount, total);
+                metric.append(element('dt', name), detail);
+                metrics.append(metric);
+                totals.push(() => { total.textContent = `${number.format(value * validServings())} ${unit}`; });
+            }
+            const renderTotals = () => totals.forEach(update => update());
+            renderTotals();
+            servingInput.addEventListener('input', renderTotals);
+            nutrition.append(element('p', isArabic ? 'القيمة الكبيرة لكل حصّة، والصغيرة لكل الكمية المختارة.' : 'Large values are per serving. Smaller values are for the selected batch.', 'generator-facts'), metrics);
+            resultHost.append(nutrition);
+        }
+        if (recipe.nutrition_highlights?.length) {
+            const highlights = document.createElement('section');
+            const list = document.createElement('ul');
+            recipe.nutrition_highlights.forEach(note => list.append(element('li', note)));
+            highlights.append(element('h3', isArabic ? 'ماذا تضيف المكوّنات غذائيًا؟' : 'What the ingredients contribute'), list);
+            resultHost.append(highlights);
         }
         resultHost.append(element('h3', 'Instructions'));
         const instructions = document.createElement('ol');
@@ -170,7 +251,7 @@
         again.addEventListener('click', () => form.requestSubmit());
         resultHost.append(again);
         window.SahteinLang?.localize?.(resultHost);
-        resultHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resultHost.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     }
 
     try {
@@ -215,12 +296,12 @@
                 ...(mode === 'ingredients' ? { ingredients } : {}),
                 servings: Number(document.getElementById('generatorServings').value) || 2,
                 max_time: document.getElementById('generatorMaxTime').value || null,
-                avoid: document.getElementById('generatorAvoid').value.split(',').map(value => value.trim()).filter(Boolean),
-                dietary_preferences: document.getElementById('generatorDietary').value.split(',').map(value => value.trim()).filter(Boolean),
+                avoid: document.getElementById('generatorAvoid').value.split(/[,،]/u).map(value => value.trim()).filter(Boolean),
+                dietary_preferences: document.getElementById('generatorDietary').value.split(/[,،]/u).map(value => value.trim()).filter(Boolean),
                 ingredient_policy: document.getElementById('ingredientPolicy').value
             }});
             renderRecipe(response.recipe, response.locale);
-            message.textContent = response.message;
+            message.textContent = response.locale === 'ar' ? 'وصفة مقترحة جاهزة.' : 'Your recipe suggestion is ready.';
             updateQuota(response.quota);
         } catch (error) {
             message.textContent = error.message || 'The recipe could not be generated. Please try again.';

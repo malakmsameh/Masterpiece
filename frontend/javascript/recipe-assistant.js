@@ -36,9 +36,13 @@
     function addMessage(role, content, { loading = false } = {}) {
         const bubble = document.createElement('p');
         bubble.className = `assistant-message ${role === 'user' ? 'assistant-user' : 'assistant-reply'}`;
-        bubble.textContent = typeof content === 'string' && content.trim() && !['null', 'undefined'].includes(content.trim().toLowerCase())
+        const message = typeof content === 'string' && content.trim() && !['null', 'undefined'].includes(content.trim().toLowerCase())
             ? (tr(content) || content)
             : 'I could not load this message.';
+        bubble.textContent = role === 'user' ? message : message
+            .replace(/^#{1,6}\s+/gm, '')
+            .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+            .replace(/^(\s*)[-*]\s+/gm, '$1• ');
         if (loading) {
             bubble.setAttribute('aria-busy', 'true');
             bubble.classList.add('brand-working');

@@ -15,40 +15,11 @@
     <link rel="stylesheet" href="../css/meal-planner-ui.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-nav">
+    <link rel="stylesheet" href="../css/reference-pages.css">
 </head>
-<body><a class="skip-to-content" href="#mealPlannerApp">Skip to content</a>
-    <!-- Announcement bar -->
-    <div class="announcement">
-        <strong>GOOD FOOD, GOOD FEELING.</strong>
-        A little joy in every bite.
-        <a href="ai-recipe.html">Cook with what you have →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
-            <nav class="nav-links">
-                <a href="../index.html">Home</a>
-                <a href="recipes.html">Recipes</a>
-                <a href="healthy-day.html">Healthy Day</a>
-                <a href="meal-planner.html">Meal Planner</a>
-                <a href="community.html">Community</a>
-                <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Chef</a>
-            </nav>
-            <div class="header-actions">
-                <button type="button" class="icon-btn" title="Sign in to save favorites"
-                        data-requires-login="true" data-action="favorites">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-                <button type="button" class="icon-btn" title="Sign in to view profile"
-                        data-requires-login="true" data-action="profile">
-                    <i class="fa-regular fa-user"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+<body class="reference-page meal-planner-reference"><a class="skip-to-content" href="#mealPlannerApp">Skip to content</a>
+    <header class="site-header" data-public-header></header>
 
     <section class="container page-header meal-planner-intro"><div><span class="section-label">A little planning goes a long way</span><h1>Your meal planner.</h1><p class="text-muted">Build a plan around your week, then add recipes to each day.</p></div><a class="btn btn-outline" href="recipes.html"><i class="fa-solid fa-book-open"></i> Browse recipes</a></section>
     <main class="container meal-planner-shell" id="mealPlannerApp">
@@ -69,7 +40,7 @@
                 <label class="meal-plan-field">Starts<input class="input-field" name="start_date" type="date" required></label>
                 <label class="meal-plan-field">Ends<input class="input-field" name="end_date" type="date" required></label>
                 <label class="meal-plan-field">Daily calorie target <span class="field-optional">Optional</span><input class="input-field" name="daily_calorie_target" type="number" min="500" max="10000" placeholder="e.g. 2,000"></label>
-                <div class="planned-meal-section"><div class="planned-meal-section-head"><div><h3>Meals in this plan</h3><p>Add at least one recipe to get started.</p></div><button class="btn btn-outline btn-sm" type="button" id="addPlannedMeal"><i class="fa-solid fa-plus"></i> Add meal</button></div><div id="plannedMealRows"></div></div>
+                <div class="planned-meal-section"><div class="planned-meal-section-head"><div><h3>Meals in this plan</h3><p>Add at least one recipe to get started.</p></div></div><div id="plannedMealRows"></div><button class="btn btn-outline btn-sm" type="button" id="addPlannedMeal"><i class="fa-solid fa-plus"></i> Add meal</button></div>
                 <div class="meal-plan-form-footer"><p>Your plan is saved to your account and can be archived or removed later.</p><button class="btn btn-primary" type="submit"><i class="fa-solid fa-check"></i> Save meal plan</button></div>
             </form>
         </section>
@@ -113,7 +84,7 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/shared.js?v=20261227-nav"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script src="../javascript/meal-planner-api.js?v=20261220-1"></script>
 </body>

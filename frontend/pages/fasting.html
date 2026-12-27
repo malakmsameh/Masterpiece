@@ -14,39 +14,10 @@
     <link rel="stylesheet" href="../css/fasting.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-nav">
 </head>
 <body><a class="skip-to-content" href="#main-content">Skip to content</a>
-    <div class="announcement">
-        <strong>GOOD FOOD, GOOD FEELING.</strong>
-        A little joy in every bite.
-        <a href="ai-recipe.html">Cook with what you have →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
-            <nav class="nav-links">
-                <a href="../index.html">Home</a>
-                <a href="recipes.html">Recipes</a>
-                <a href="healthy-day.html">Healthy Day</a>
-                <a href="meal-planner.html">Meal Planner</a>
-                <a href="community.html">Community</a>
-                <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Chef</a>
-            </nav>
-            <div class="header-actions">
-                <button type="button" class="icon-btn" title="Sign in to save favorites"
-                        data-requires-login="true" data-action="favorites">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-                <button type="button" class="icon-btn" title="Sign in to view profile"
-                        data-requires-login="true" data-action="profile">
-                    <i class="fa-regular fa-user"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+    <header class="site-header" data-public-header></header>
 
     <section class="container page-header" id="main-content">
         <a href="healthy-day.html" class="btn btn-outline btn-sm" style="margin-bottom: 12px;">
@@ -180,7 +151,7 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/shared.js?v=20261227-nav"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script>
     (function () {
@@ -483,12 +454,13 @@
                     window.SahteinApi.request('/user/fasting/schedule'),
                     window.SahteinApi.request('/user/fasting/sessions?from='+ymd(new Date(Date.now()-7*86400000)))
                 ]);
-                setState(null);
+                activeSession = schedule.active_session;
+                setState(activeSession ? {start: Date.parse(activeSession.started_at)} : null);
                 if(schedule.schedule){savedPlanHours=Number(schedule.schedule.fasting_hours);setPlan(savedPlanHours);}
                 const entries={};
                 (sessions.sessions||[]).forEach(session=>{
                     const key=ymd(new Date(session.started_at)); const end=session.ended_at?Date.parse(session.ended_at):Date.now();
-                    if(session.status==='active'){activeSession=session;setState({start:Date.parse(session.started_at)});return;}
+                    if (session.status === 'active') return;
                     entries[key]=entries[key]||{hours:0,goal:getPlan(),endedAt:null};
                     entries[key].hours+=(end-Date.parse(session.started_at))/3600000;
                 });

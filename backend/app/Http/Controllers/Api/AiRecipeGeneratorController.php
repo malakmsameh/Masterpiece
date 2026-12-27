@@ -16,6 +16,9 @@ use Illuminate\Validation\ValidationException;
 
 class AiRecipeGeneratorController extends Controller
 {
+    private const PLATING_STYLES = ['tossed', 'layered', 'bowl'];
+    private const PLATING_ELEMENTS = ['greens', 'legumes', 'red_vegetables', 'grains', 'golden_pieces', 'pale_pieces'];
+
     public function quota(Request $request, AiGenerationQuotaService $quotas): JsonResponse
     {
         $usage = $quotas->usage($request);
@@ -81,7 +84,7 @@ class AiRecipeGeneratorController extends Controller
             'dietary_preferences' => array_values($data['dietary_preferences'] ?? []),
             'maximum_total_time_minutes' => $data['max_time'] ?? null,
             'locale' => $locale,
-            'measurement_guidance' => 'Prefer numeric gram weights where meaningful. Specify the food state, such as cooked chickpeas. Do not estimate nutrition.',
+            'measurement_guidance' => 'If available amounts are blank, suggest practical positive numeric ingredient amounts for the requested servings (two by default). Supply a unit, preferably g, or ml for liquids. Use decimal digits without units in the quantity field. Specify food state, such as cooked chickpeas or raw cucumber. Mark suggested amounts approximate. Do not estimate nutrition.',
             'existing_categories' => $categories->map(fn ($category) => ['id' => (int) $category->id, 'name' => $category->{$nameField}])->values()->all(),
             'required_json_schema' => [
                 'title' => 'string', 'description' => 'string', 'category_id' => 'integer from existing_categories',
@@ -89,6 +92,11 @@ class AiRecipeGeneratorController extends Controller
                 'dietary_information' => ['string'],
                 'ingredients' => [['name' => 'string', 'quantity' => 'string; empty if not reliably estimable', 'unit' => 'string', 'notes' => 'string', 'source_index' => 'integer into available_ingredients or null', 'approximate' => 'boolean']],
                 'instructions' => ['ordered string steps'],
+                'plating' => [
+                    'style' => implode('|', self::PLATING_STYLES),
+                    'elements' => ['Choose 1 to 4 visible components actually present in the finished dish: '.implode('|', self::PLATING_ELEMENTS)],
+                ],
+                'nutrition_highlights' => ['Up to two factual observations about ingredients and the nutrients they contribute. No nutrient amounts, health claims, or allergy assurances.'],
             ],
         ];
 
@@ -138,6 +146,9 @@ class AiRecipeGeneratorController extends Controller
                 'additional_ingredients' => $normalizedIngredients->where('availability', 'additional')->values()->all(),
                 'instructions' => array_values($proposal['instructions']),
                 'nutrition' => $nutrition->estimate($normalizedIngredients->all(), (int) $proposal['servings']),
+                'plating' => $this->plating($proposal['plating'] ?? null),
+                'nutrition_highlights' => $this->stringList($proposal['nutrition_highlights'] ?? null, 2, 180)
+                    ? array_values($proposal['nutrition_highlights']) : [],
                 'publication_status' => 'generated_preview', 'is_ai_generated' => true,
             ];
             $quotas->record($request, $mode, 'success', $completion);
@@ -155,6 +166,14 @@ class AiRecipeGeneratorController extends Controller
             Log::warning('Public AI recipe generation failed.', ['exception' => $exception::class]);
             return response()->json(['message' => $this->t($locale, 'The recipe service is temporarily unavailable. Please try again shortly.')], 502);
         }
+    }
+
+    private function plating(mixed $plating): ?array
+    {
+        if (! is_array($plating) || ! in_array($plating['style'] ?? null, self::PLATING_STYLES, true)
+            || ! $this->stringList($plating['elements'] ?? null, 4, 30)) return null;
+        $elements = array_values(array_unique(array_intersect($plating['elements'], self::PLATING_ELEMENTS)));
+        return $elements ? ['style' => $plating['style'], 'elements' => $elements] : null;
     }
 
     private function validProposal(array $recipe, array $categoryIds, string $mode, int $providedCount, string $policy, int $requestedServings, int $maxTime, array $avoid, array $availableIngredients): bool

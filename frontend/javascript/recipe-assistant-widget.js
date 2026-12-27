@@ -87,6 +87,18 @@
         if (button.dataset.assistantPrompt !== undefined) input.value = button.textContent.trim();
         setOpen(true);
     }));
+    document.querySelector('[data-assistant-quick-form]')?.addEventListener('submit', event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const question = form.elements.question.value.trim();
+        if (!question) return;
+        opener = event.submitter || form.elements.question;
+        setOpen(true);
+        const chatForm = input.form;
+        if (chatForm.querySelector('[data-chat-send]').disabled) return;
+        input.value = question;
+        if (root.dataset.chatReady === 'true') chatForm.requestSubmit();
+    });
     document.addEventListener('keydown', (event) => {
         if (event.defaultPrevented || popover.hidden) return;
         if (event.key === 'Escape') {

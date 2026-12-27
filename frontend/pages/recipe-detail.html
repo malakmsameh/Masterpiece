@@ -14,40 +14,10 @@
     <link rel="stylesheet" href="../css/recipe-detail.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-nav">
 </head>
 <body><a class="skip-to-content" href="#publicRecipeDetail">Skip to content</a>
-    <!-- Announcement bar -->
-    <div class="announcement">
-        <strong>GOOD FOOD, GOOD FEELING.</strong>
-        A little joy in every bite.
-        <a href="ai-recipe.html">Cook with what you have →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
-            <nav class="nav-links">
-                <a href="../index.html">Home</a>
-                <a href="recipes.html">Recipes</a>
-                <a href="healthy-day.html">Healthy Day</a>
-                <a href="meal-planner.html">Meal Planner</a>
-                <a href="community.html">Community</a>
-                <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Chef</a>
-            </nav>
-            <div class="header-actions">
-                <button type="button" class="icon-btn" title="Sign in to save favorites"
-                        data-requires-login="true" data-action="favorites">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-                <button type="button" class="icon-btn" title="Sign in to view profile"
-                        data-requires-login="true" data-action="profile">
-                    <i class="fa-regular fa-user"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+    <header class="site-header" data-public-header></header>
 
     <div id="publicRecipeDetail"><section class="container recipe-hero"><div class="recipe-hero-img"><img id="recipeImage" alt="" hidden></div><div class="recipe-hero-text"><span class="section-label notranslate" id="recipeCategory">Loading recipe…</span><h1 class="notranslate" id="recipeTitle">Loading…</h1><p id="recipeTitleAr" class="detail-ar notranslate" dir="rtl"></p><p class="notranslate" id="recipeDescription"></p><div class="recipe-tags notranslate" id="recipeTags"></div><div class="recipe-meta-bar" id="recipeMeta"></div><div class="recipe-actions"><button type="button" class="btn btn-primary" id="saveFavoriteBtn" data-requires-login="true" data-action="save-favorite"><i class="fa-regular fa-heart"></i> Save to favorites</button><a class="btn btn-outline" id="planRecipeLink" href="meal-planner.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Add to plan</a><button type="button" class="btn btn-outline" id="printRecipeBtn"><i class="fa-solid fa-print"></i> Print recipe</button></div></div></section>
 
@@ -92,7 +62,7 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/shared.js?v=20261227-nav"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script src="../javascript/public-recipe-detail.js?v=20261220-1"></script>
     <script>

@@ -23,6 +23,7 @@ records = {
     "cauliflower": (169986, "direct"),
     "chicken breast": (171077, "skinless boneless raw"),
     "chickpeas": (173757, "cooked boiled without salt"),
+    "cucumber": (168409, "raw with peel"),
     "cilantro": (169997, "direct"),
     "cinnamon": (171320, "ground"),
     "coriander": (170922, "seed spice"),

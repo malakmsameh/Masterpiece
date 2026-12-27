@@ -9,6 +9,8 @@
     const portionQuery = new URLSearchParams(location.search);
     let requestedFoodRecipe = /^\d+$/.test(portionQuery.get('recipe_id') || '') ? portionQuery.get('recipe_id') : null;
     let activeFastStartedAt = null;
+    let fastingGoalSeconds = 16 * 3600;
+    let fastingRequest = 0;
     let dailyWaterTargetMl = 2000;
     let calorieTarget = null;
     let loggedCalories = null;
@@ -55,16 +57,51 @@
 
     function paintDashboardFastTimer() {
         const elapsedNode = document.getElementById('dashboardFastingTime');
-        if (!elapsedNode) return;
-        if (!activeFastStartedAt) { elapsedNode.textContent = '00:00:00'; return; }
+        if (!activeFastStartedAt) return;
         const elapsedSeconds = Math.max(0, Math.floor((Date.now() - activeFastStartedAt) / 1000));
         const hours = Math.floor(elapsedSeconds / 3600);
         const minutes = Math.floor((elapsedSeconds % 3600) / 60);
         const seconds = elapsedSeconds % 60;
         elapsedNode.textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
+        document.getElementById('dashboardFastingProgress').value = elapsedSeconds / fastingGoalSeconds;
     }
 
-    async function loadDailyTrackers() {
+    async function loadFastingStatus() {
+        const request = ++fastingRequest;
+        const card = document.getElementById('dashboardFastingCard');
+        const status = document.getElementById('dashboardFastingState');
+        const elapsed = document.getElementById('dashboardFastingTime');
+        const progress = document.getElementById('dashboardFastingProgress');
+        const plan = document.getElementById('dashboardFastingPlan');
+        try {
+            const { schedule, active_session: session } = await api.request('/user/fasting/schedule');
+            if (request !== fastingRequest) return;
+            const isArabic = window.SahteinLang?.isArabic?.() || false;
+            const hours = Number(session?.schedule?.fasting_hours ?? schedule?.fasting_hours ?? 16);
+            fastingGoalSeconds = hours * 3600;
+            plan.textContent = isArabic ? `خطة ${hours}:${24 - hours}` : `${hours}:${24 - hours} plan`;
+            activeFastStartedAt = Date.parse(session?.started_at) || null;
+            card.dataset.fastingActive = String(Boolean(activeFastStartedAt));
+            if (activeFastStartedAt) {
+                const startTime = new Date(activeFastStartedAt).toLocaleTimeString(isArabic ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
+                status.textContent = isArabic ? `الصيام جارٍ · بدأ الساعة ${startTime}` : `Fasting in progress · Started at ${startTime}`;
+                paintDashboardFastTimer();
+            } else {
+                status.textContent = isArabic ? 'لا يوجد صيام نشط' : 'No active fast';
+                elapsed.textContent = '00:00:00';
+                progress.value = 0;
+            }
+        } catch (error) {
+            if (request !== fastingRequest) return;
+            activeFastStartedAt = null;
+            card.dataset.fastingActive = 'false';
+            elapsed.textContent = '—';
+            progress.value = 0;
+            status.textContent = window.SahteinLang?.isArabic?.() ? 'تعذر تحميل حالة الصيام.' : 'Could not load fasting status.';
+        }
+    }
+
+    async function loadWaterStatus() {
         const now = new Date();
         const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
         const waterAmount = document.getElementById('dashboardWaterAmount');
@@ -83,23 +120,6 @@
             document.getElementById('dashboardWaterGlasses').textContent = isArabic ? 'تعذر تحميل كمية الماء المسجلة اليوم.' : 'Could not load today’s water total.';
         }
 
-        try {
-            const from = new Date(now); from.setDate(from.getDate()-7);
-            const fromKey = `${from.getFullYear()}-${String(from.getMonth()+1).padStart(2,'0')}-${String(from.getDate()).padStart(2,'0')}`;
-            const [schedule, sessions] = await Promise.all([
-                api.request('/user/fasting/schedule'),
-                api.request(`/user/fasting/sessions?from=${fromKey}`)
-            ]);
-            const hours = Number(schedule.schedule?.fasting_hours || 16);
-            document.getElementById('dashboardFastingPlan').textContent = isArabic ? `خطة صيام ${hours}:${24-hours}` : `${hours}:${24-hours} plan`;
-            const active = (sessions.sessions || []).find(session => session.status === 'active');
-            activeFastStartedAt = active ? Date.parse(active.started_at) : null;
-            const startTime = active ? new Date(active.started_at).toLocaleTimeString(isArabic ? 'ar' : 'en', {hour:'2-digit',minute:'2-digit'}) : '';
-            document.getElementById('dashboardFastingState').textContent = active ? (isArabic ? `بدأ الساعة ${startTime}` : `Started ${startTime}`) : (isArabic ? 'لا يوجد صيام نشط' : 'No active fast');
-            paintDashboardFastTimer();
-        } catch (error) {
-            document.getElementById('dashboardFastingState').textContent = isArabic ? 'تعذر تحميل حالة الصيام.' : 'Could not load fasting status.';
-        }
     }
 
     async function loadRecipes() {
@@ -186,9 +206,13 @@
     });
     api.request('/lookups?groups=meal_types').then(data=>{const select=document.getElementById('foodMealType');if(select)select.innerHTML='<option value="">Choose meal type</option>'+(data.meal_types||[]).map(type=>`<option value="${type.id}">${esc(localeValue(type))}</option>`).join('');}).catch(()=>{});
 
-    loadTargets().then(loadDailyTrackers);
+    loadTargets().then(loadWaterStatus);
+    loadFastingStatus();
     setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
     loadFoodLogs();
-    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadDailyTrackers); loadRecipes(); loadFoodLogs(); });
+    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadWaterStatus); loadFastingStatus(); loadRecipes(); loadFoodLogs(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) loadFastingStatus(); });
+    window.addEventListener('storage', event => { if (event.key === 'sahtein_fasting_state') loadFastingStatus(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFastingStatus(); });
 })();

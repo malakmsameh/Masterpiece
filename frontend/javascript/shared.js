@@ -85,21 +85,52 @@
         }
     }
 
-    /* ---------- Highlight the current nav link ---------- */
-    /* Works whether pages live at the root OR inside /pages/. */
-    const here = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    document.querySelectorAll('.nav-links a').forEach(function (link) {
-        const raw = (link.getAttribute('href') || '').toLowerCase();
-        if (!raw) return;
+    /* ---------- Shared public navigation ---------- */
+    const header = document.querySelector('.site-header');
+    const inPages = /\/pages\//.test(location.pathname);
+    const pages = inPages ? '' : 'pages/';
+    if (header?.hasAttribute('data-public-header')) {
+        mountPublicHeader();
+    }
 
-        // strip folder prefixes and .html so "index.html" matches both
-        // "index.html" and "../index.html"
-        const target = raw.split('/').pop();
-        if (target === here) {
-            link.classList.add('active');
-            link.setAttribute('aria-current', 'page');
+    function mountPublicHeader() {
+        const home = inPages ? '../index.html' : 'index.html';
+        header.innerHTML = `
+            <div class="container header-inner">
+                <a href="${home}" class="logo"><span class="brand-lockup" data-no-translate>
+                    <span class="brand-symbol" aria-hidden="true"></span>
+                    <span class="brand-en" lang="en" dir="ltr">tabkha</span>
+                    <span class="brand-ar" lang="ar" dir="rtl">طبخة</span>
+                </span></a>
+                <nav class="nav-links" aria-label="Main navigation"></nav>
+                <div class="header-actions">
+                    <button type="button" class="icon-btn" data-requires-login="true" data-action="favorites"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn" data-requires-login="true" data-action="profile"><i class="fa-regular fa-user" aria-hidden="true"></i></button>
+                </div>
+            </div>`;
+        const links = [
+            [home, 'Home'],
+            [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html']],
+            [`${pages}healthy-day.html`, 'Healthy Day', ['water.html', 'fasting.html']],
+            [`${pages}meal-planner.html`, 'Meal Planner'],
+            [`${pages}community.html`, 'Community'],
+            [`${pages}nutrition.html`, 'Nutrition'],
+            [`${pages}ai-recipe.html`, 'AI Chef'],
+            [`${pages}ai-generator.html`, 'Recipe Generator'],
+        ];
+        const nav = header.querySelector('.nav-links');
+        for (const [href, label, related = []] of links) {
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = label;
+            const isCurrent = href.split('/').pop() === currentFile;
+            if (isCurrent || related.includes(currentFile)) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', isCurrent ? 'page' : 'location');
+            }
+            nav.append(link);
         }
-    });
+    }
 
     /* ---------- Styled header icon tooltips ---------- */
     function translated(value) {
@@ -116,13 +147,13 @@
             label = translated(label);
             button.setAttribute('data-tooltip', label);
             button.setAttribute('aria-label', label);
+            if (action && `${action}.html` === currentFile) button.setAttribute('aria-current', 'page');
             button.removeAttribute('title');
         });
     }
     refreshHeaderLabels();
 
     /* ---------- Mobile hamburger menu ---------- */
-    const header = document.querySelector('.site-header');
     if (header) {
         let toggle = header.querySelector('.nav-toggle');
         if (!toggle) {
@@ -157,13 +188,16 @@
             if (action !== 'sign-in') link.dataset.action = action;
             link.dataset.menuAccountLink = action;
             if (requiresLogin) link.dataset.requiresLogin = 'true';
+            if (href.split('/').pop() === currentFile) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
             link.textContent = translated(label);
             navLinks.appendChild(link);
         }
 
         function refreshAccountLinks() {
             if (!navLinks) return;
-            const pages = /\/pages\//.test(location.pathname) ? '' : 'pages/';
             addMenuLink('profile', 'Your profile', `${pages}profile.html`, true);
             addMenuLink('favorites', 'Saved recipes', `${pages}favorites.html`, true);
             if (isLoggedIn()) addMenuLink('sign-out', 'Sign out', '#', false);
@@ -339,6 +373,13 @@
         submit.dataset.dialogSubmit = '';
         submit.textContent = t(settings.confirmLabel || (settings.input ? 'Save' : 'Continue'));
         actions.append(cancel, submit);
+        if (document.body.classList.contains('admin-workspace')) {
+            const body = document.createElement('div');
+            body.className = 'admin-dialog-body';
+            body.append(...form.children);
+            form.classList.add('admin-dialog-pinned');
+            form.appendChild(body);
+        }
         form.appendChild(actions);
         backdrop.appendChild(form);
 

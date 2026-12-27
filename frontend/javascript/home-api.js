@@ -23,11 +23,13 @@
             <div class="home-recipe-media">
                 ${image ? `<img src="${esc(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
             </div>
-            <div>
-                ${category ? `<span class="section-label notranslate">${esc(category)}</span>` : ''}
+            <div class="home-recipe-copy">
+                <div class="home-recipe-meta">
+                    ${category ? `<span class="section-label notranslate">${esc(category)}</span>` : ''}
+                    ${time > 0 ? `<span class="home-recipe-time"><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${esc(time)}</bdi> <span>minutes</span></span>` : ''}
+                </div>
                 <h3 class="notranslate">${esc(title)}</h3>
                 ${lead && local(recipe, 'description') ? `<p class="notranslate">${esc(local(recipe, 'description'))}</p>` : ''}
-                ${time > 0 ? `<span class="home-recipe-time"><bdi>${esc(time)}</bdi> <span>minutes</span></span>` : ''}
             </div>
         </a>`;
     }

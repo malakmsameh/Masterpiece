@@ -71,8 +71,8 @@ class RecipeAssistantController extends Controller
                 if ($label !== '') $remaining = str_replace($label, ' ', $remaining);
             }
         }
-        $allergyPrefixes = ['allergic to', 'allergy to', 'allergies to', 'intolerant to'];
-        $allergyIngredients = $matched->filter(function (Ingredient $ingredient) use ($message, $allergyPrefixes, $nameField): bool {
+        $allergyPrefixes = ['allergic to', 'allergy to', 'allergies to', 'intolerant to', 'حساسية من', 'حساسية تجاه'];
+        $allergyIngredients = $candidates->filter(function (Ingredient $ingredient) use ($message, $allergyPrefixes, $nameField): bool {
             foreach ([$ingredient->{$nameField}] as $label) {
                 $label = $this->normalize((string) $label);
                 if ($label === '') continue;
@@ -89,7 +89,7 @@ class RecipeAssistantController extends Controller
             return false;
         })->values();
         $stopWords = ['i','im','m','am','me','my','we','have','with','want','need','find','search','show','suggest','recommend','recipe','recipes','dish','dishes','cook','make','can','using','from','the','a','an','for','please','and','or','of','to','but','what','eat','allergic','allergy','allergies','intolerant','compare','comparison','between','two','vs','versus','difference','differences','عندي','لدي','اريد','أريد','ابحث','عن','وصفة','وصفات','طبق','اطبخ','مع','من','في','ما','هو','هي','قارن','مقارنة','بين'];
-        $stopWords = array_merge($stopWords, ['calorie','calories','kcal','protein','carbohydrate','carbohydrates','carbs','fat','fats','fiber','under','below','less','than','more','over','at','least','maximum','max','minimum','min','grams','gram','g']);
+        $stopWords = array_merge($stopWords, ['calorie','calories','kcal','protein','carbohydrate','carbohydrates','carbs','fat','fats','fiber','under','below','less','than','more','over','at','least','maximum','max','minimum','min','grams','gram','g','حساسية','تجاه','ماذا','يمكنني','آكل','أكل']);
         $terms = array_values(array_filter(explode(' ', $remaining), fn (string $word) => mb_strlen($word) > 1 && ! in_array($word, $stopWords, true) && ! ctype_digit($word)));
         $calorieMax = preg_match('/(?:under|below|less than|أقل من)\s*(\d+)/iu', $message, $calMatch) ? (int)$calMatch[1] : null;
         $calorieMin = preg_match('/(?:over|above|more than|at least|أكثر من)\s*(\d+)/iu', $message, $calMatch) ? (int)$calMatch[1] : null;
@@ -101,7 +101,7 @@ class RecipeAssistantController extends Controller
         $query = Recipe::query()->where('status', 'published')
             ->whereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved'))
             ->with(['translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->with('ingredientUnits'), 'category', 'ingredients.ingredient', 'mealTypes', 'dietaryPreferences', 'tags']);
-        if ($ingredientIds !== [] || $terms !== [] || $requestedMealTypes->isNotEmpty() || $calorieMax !== null || $calorieMin !== null || $proteinMin !== null) {
+        if ($allergyIds !== [] || $ingredientIds !== [] || $terms !== [] || $requestedMealTypes->isNotEmpty() || $calorieMax !== null || $calorieMin !== null || $proteinMin !== null) {
             $titleOrMealSearch = function ($searchQuery) use ($terms, $locale, $nameField): void {
                 foreach ($terms as $term) {
                     $searchQuery->orWhereHas('translations', fn ($q) => $q->where('locale', $locale)->where('status', 'approved')->where('title', 'like', '%'.$term.'%'));
@@ -140,6 +140,7 @@ class RecipeAssistantController extends Controller
                 $query->where($titleOrMealSearch);
             }
             if ($allergyIds !== []) {
+                $query->whereHas('ingredients');
                 $query->whereDoesntHave('ingredients', fn ($ingredientsQuery) => $ingredientsQuery->whereIn('ingredient_id', $allergyIds));
             }
         } else {
@@ -174,6 +175,15 @@ class RecipeAssistantController extends Controller
             'excluded_allergens' => $allergyIngredients->map(fn (Ingredient $ingredient) => $ingredient->{$nameField})->values(),
             'search_phrase' => $phrase,
         ];
+        if ($allergyIds !== []) {
+            $message = $recipes->isNotEmpty()
+                ? ($locale === 'ar'
+                    ? 'هذه وصفات لا تذكر المكوّن المستبعد في قوائمها. تحقّق من المكونات والملصقات واحتمال التلامس أثناء التحضير.'
+                    : 'These recipes don’t list the excluded ingredient. Check every ingredient, product label, and possible cross-contact during preparation.')
+                : ($locale === 'ar' ? 'لم أجد وصفات مطابقة يمكنني عرضها.' : 'I didn’t find any matching recipes to show.');
+            return response()->json([...$response, 'assistant_message' => $message]);
+        }
+
         return response()->json([...$response, ...$this->assistantReply(
             $groq,
             $data['message'],

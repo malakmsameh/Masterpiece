@@ -50,15 +50,11 @@
         const recipes = page.data || [];
         grid.innerHTML = recipes.map(recipe => {
             const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy" onerror="this.closest('.card-img-wrap').classList.add('image-missing');this.remove()">` : '';
-            const calories = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
-                ? tr('Nutrition unverified')
-                : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal${recipe.nutrition_status === 'estimated' ? ' estimate' : ''}`;
-            const protein = recipe.protein_per_serving == null ? '' : `<span class="card-badge"><i class="fa-solid fa-dumbbell"></i> ${Math.round(recipe.protein_per_serving)}g protein</span>`;
             const categoryName = localeValue(recipe.category) || 'Tabkha recipe';
             const title = localeValue(recipe, 'title');
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div><div class="card-badges"><span class="card-badge">${esc(calories)}</span>${protein}</div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span>${totalTime} <bdi>${esc(tr('minutes'))}</bdi></span><span class="notranslate">${esc(recipe.difficulty || '—')}</span></div></div></a>`;
+            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="card-cta"><span>${esc(tr('Go to recipe'))}</span><i class="fa-solid fa-arrow-right"></i></div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${totalTime}</bdi> ${esc(tr('min'))}</span><span class="catalog-difficulty notranslate">${esc(tr(recipe.difficulty || '—'))}</span></div></div></a>`;
         }).join('') || `<p class="recipe-empty">${esc(tr('No recipes match your search. Try a different term or clear the filters.'))}</p>`;
         const from = page.from || 0;
         const to = page.to || 0;

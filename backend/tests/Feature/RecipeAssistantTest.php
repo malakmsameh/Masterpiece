@@ -76,6 +76,11 @@ class RecipeAssistantTest extends TestCase
         $conversation = RecipeAssistantConversation::create(['user_id'=>$owner->id,'title'=>'Breakfast search']);
         $response = $this->actingAs($owner,'sanctum')->postJson('/api/user/recipe-assistant/conversations/'.$conversation->id.'/messages', ['message'=>'I am allergic to eggs what can I have for breakfast under 200 calories', 'locale'=>'en']);
         $response->assertOk()->assertJsonPath('recipes.0.id',$oatRecipe->id)->assertJsonCount(1,'recipes')->assertJsonPath('excluded_allergens.0','egg');
+
+        $this->actingAs($owner, 'sanctum')->postJson('/api/recipe-assistant/search', [
+            'message' => 'im allergic to eggs what can i have', 'locale' => 'en',
+        ])->assertOk()->assertJsonPath('recipes.0.id', $oatRecipe->id)
+            ->assertJsonCount(1, 'recipes')->assertJsonPath('excluded_allergens.0', 'egg');
     }
 
     public function test_assistant_records_are_scoped_to_the_requested_locale(): void

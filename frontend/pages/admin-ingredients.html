@@ -16,67 +16,64 @@
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/admin-sidebar.css">
+    <link rel="stylesheet" href="../css/ingredient-workspace.css">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
-        <aside class="sidebar">
-            <div class="sidebar-logo">
-                <a href="admin-dashboard.html"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span> <span class="admin-badge">Admin</span></a>
-            </div>
-            <button type="button" class="sidebar-toggle" aria-controls="adminSidebarMenu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
-            <nav class="sidebar-menu" id="adminSidebarMenu">
-                <a href="admin-dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-                <a href="admin-recipes.html"><i class="fa-solid fa-utensils"></i> Recipe Management</a>
-                <a href="admin-ingredients.html" class="active"><i class="fa-solid fa-carrot"></i> Ingredient Management</a>
-                <a href="admin-users.html"><i class="fa-solid fa-users"></i> User Management</a>
-                <a href="admin-categories.html"><i class="fa-solid fa-folder"></i> Category Management</a>
-                <a href="admin-tags-allergies.html"><i class="fa-solid fa-tags"></i> Tags &amp; Allergies</a>
-                <a href="admin-ai-recipes.html"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Generated Recipes</a>
-                <a href="admin-profile.html"><i class="fa-solid fa-user-gear"></i> Your Profile</a>
-            </nav>
-            <div class="sidebar-footer">
-                <button type="button" class="sidebar-exit" data-action="exit-admin">
-                    <i class="fa-solid fa-right-from-bracket"></i> Exit Admin
-                </button>
-            </div>
-        </aside>
-        <main id="main-content" class="main-content">
+        <aside data-admin-sidebar></aside>
+        <script src="../javascript/admin-sidebar.js"></script>
+        <main id="main-content" class="main-content ingredient-workspace">
             <div class="admin-header">
                 <div>
-                    <span class="section-label">Admin Workspace</span>
                     <h1>Ingredient Management</h1>
                     <p class="text-muted">Manage the master list of ingredients and their nutritional data.</p>
                 </div>
-                <button type="button" class="btn btn-primary" data-action="add-ingredient">+ Add New Ingredient</button>
+                <button type="button" class="btn btn-primary" data-action="add-ingredient"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add ingredient</button>
             </div>
-            <div class="filter-bar">
-                <input type="search" id="ingredientSearch" class="input-field" placeholder="Search ingredients by name..." aria-label="Search ingredients by name...">
-                <input type="number" id="ingredientMinCalories" class="input-field" min="0" placeholder="Min calories / 100g" aria-label="Min calories / 100g">
-                <input type="number" id="ingredientMaxCalories" class="input-field" min="0" placeholder="Max calories / 100g" aria-label="Max calories / 100g">
-                <button type="button" class="btn btn-primary" data-action="filter-ingredients">Filter</button>
-            </div>
-            <div class="table-container">
-                <div class="table-header">
-                    <h3 style="font-size: 1.1rem;">All Ingredients (<span id="ingredientCount">0</span>)</h3>
-                    <div class="flex gap-2">
-                        <button type="button" class="btn btn-sm btn-outline" data-action="export-ingredients">Export CSV</button>
-                    </div>
+            <form id="ingredientFilters" class="ingredient-filters" role="search">
+                <label for="ingredientSearch">Ingredient Name
+                    <span class="ingredient-search-field">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="ingredientSearch" name="search" class="input-field" placeholder="Search ingredients by name...">
+                    </span>
+                </label>
+                <label for="ingredientMinCalories">Min calories
+                    <input type="number" id="ingredientMinCalories" name="min_calories" class="input-field" min="0" max="999999.99" step="any">
+                </label>
+                <label for="ingredientMaxCalories">Max calories
+                    <input type="number" id="ingredientMaxCalories" name="max_calories" class="input-field" min="0" max="999999.99" step="any">
+                </label>
+                <div class="ingredient-filter-actions">
+                    <button type="submit" class="btn btn-primary">Apply filters</button>
+                    <button type="reset" class="btn btn-outline">Clear filters</button>
                 </div>
-                <table id="ingredientsTable">
-                    <thead>
-                        <tr>
-                            <th>Ingredient Name</th>
-                            <th>Fiber (g / 100g)</th>
-                            <th>Default Unit</th>
-                            <th>Calories (per 100g)</th>
-                            <th>Protein (g)</th>
-                            <th>Carbs (g)</th>
-                            <th>Fat (g)</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
+            </form>
+            <div class="table-container ingredient-table-panel">
+                <div class="table-header">
+                    <div>
+                        <h2 id="ingredientTableTitle">Ingredient catalog <bdi class="ingredient-count" id="ingredientCount" aria-live="polite">—</bdi></h2>
+                        <p>Nutrition values and calorie filters are per 100 g.</p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline" data-action="export-ingredients"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</button>
+                </div>
+                <div class="ingredient-table-scroll" role="region" aria-labelledby="ingredientTableTitle" tabindex="0">
+                    <table id="ingredientsTable">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ingredient Name</th>
+                                <th scope="col">Default Unit</th>
+                                <th scope="col">Calories</th>
+                                <th scope="col">Protein (g)</th>
+                                <th scope="col">Carbs (g)</th>
+                                <th scope="col">Fat (g)</th>
+                                <th scope="col">Fiber (g)</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="8">Loading ingredients…</td></tr></tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
@@ -85,6 +82,6 @@
     <script src="../javascript/shared.js?v=20261220-1"></script>
     <script src="../javascript/admin-api.js"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+    <script src="../javascript/admin-connect.js?v=ingredient-workspace-1"></script>
 </body>
 </html>

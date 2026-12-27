@@ -15,40 +15,11 @@
     <link rel="stylesheet" href="../css/healthy-day-trackers.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-nav">
+    <link rel="stylesheet" href="../css/reference-pages.css?v=20261227-wellness">
 </head>
-<body><a class="skip-to-content" href="#main-content">Skip to content</a>
-    <!-- Announcement bar -->
-    <div class="announcement">
-        <strong>GOOD FOOD, GOOD FEELING.</strong>
-        A little joy in every bite.
-        <a href="ai-recipe.html">Cook with what you have →</a>
-    </div>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
-            <nav class="nav-links">
-                <a href="../index.html">Home</a>
-                <a href="recipes.html">Recipes</a>
-                <a href="healthy-day.html">Healthy Day</a>
-                <a href="meal-planner.html">Meal Planner</a>
-                <a href="community.html">Community</a>
-                <a href="nutrition.html">Nutrition</a>
-                <a href="ai-recipe.html">AI Chef</a>
-            </nav>
-            <div class="header-actions">
-                <button type="button" class="icon-btn" title="Sign in to save favorites"
-                        data-requires-login="true" data-action="favorites">
-                    <i class="fa-regular fa-heart"></i>
-                </button>
-                <button type="button" class="icon-btn" title="Sign in to view profile"
-                        data-requires-login="true" data-action="profile">
-                    <i class="fa-regular fa-user"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+<body class="reference-page healthy-day-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <header class="site-header" data-public-header></header>
 
         <section class="container page-header" id="main-content">
         <span class="section-label">Your account and recipe collection</span>
@@ -57,16 +28,16 @@
     </section>
     <section class="container mb-6">
         <div class="summary-grid">
-            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><div class="calorie-progress">
+            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-summary"><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><div class="calorie-progress">
                 <label for="dailyCalorieProgress">Calories logged today</label>
                 <progress id="dailyCalorieProgress" value="0" max="1" hidden></progress>
                 <span id="dailyCalorieProgressText" aria-live="polite">Loading your food log…</span>
-            </div><div class="wellness-shortcuts">
+            </div></div><div class="wellness-shortcuts">
                 <a class="btn btn-outline" href="profile.html">Edit profile targets</a>
                 <a class="btn btn-outline" href="meal-planner.html">Meal Planner</a>
                 <a class="btn btn-outline" href="ai-recipe.html">AI Chef</a>
             </div></div>
-            <div class="macro-card"><span class="section-label">For today</span><h3>Log a meal</h3><form id="foodLogForm"><label for="foodRecipe">Recipe</label><select id="foodRecipe" class="input-field" required><option value="">Loading recipes…</option></select><label for="foodMealType">Meal</label><select id="foodMealType" class="input-field"><option value="">Choose meal type</option></select><label for="foodServings">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" step="0.25" value="1" required><button class="btn btn-primary" type="submit">Add to today</button></form><p id="foodLogMessage" class="text-muted" role="status"></p></div>
+            <div class="macro-card"><span class="section-label">For today</span><h3>Log a meal</h3><form id="foodLogForm"><label for="foodRecipe">Recipe</label><select id="foodRecipe" class="input-field" required><option value="">Loading recipes…</option></select><div class="food-log-pair"><div><label for="foodMealType">Meal</label><select id="foodMealType" class="input-field"><option value="">Choose meal type</option></select></div><div><label for="foodServings">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" step="0.25" value="1" required></div></div><button class="btn btn-primary" type="submit">Add to today</button></form><p id="foodLogMessage" class="text-muted" role="status"></p></div>
         </div>
     </section>
     <section class="container mb-6" aria-labelledby="dailyTrackersHeading">
@@ -79,16 +50,20 @@
                 <p id="dashboardWaterGlasses">0 glasses logged</p>
                 <a href="water.html" class="daily-tracker-link">Open water tracker <i class="fa-solid fa-arrow-right"></i></a>
             </article>
-            <article class="daily-tracker-card fasting-tracker-summary">
-                <div class="daily-tracker-top"><span class="daily-tracker-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="daily-tracker-kicker">FASTING TIMER</span></div>
-                <div class="daily-tracker-number"><strong id="dashboardFastingTime">00:00:00</strong><span id="dashboardFastingPlan">16:8 plan</span></div>
-                <p id="dashboardFastingState">No active fast</p>
+            <article class="daily-tracker-card fasting-tracker-summary" id="dashboardFastingCard">
+                <div class="daily-tracker-top">
+                    <span class="daily-tracker-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+                    <span class="daily-tracker-kicker" id="dashboardFastingLabel">FASTING TIMER</span>
+                </div>
+                <div class="daily-tracker-number"><strong id="dashboardFastingTime" dir="ltr" role="timer">—</strong><span id="dashboardFastingPlan" dir="auto"></span></div>
+                <p id="dashboardFastingState" role="status"></p>
+                <progress id="dashboardFastingProgress" value="0" max="1" aria-labelledby="dashboardFastingLabel"></progress>
                 <a href="fasting.html" class="daily-tracker-link">Open fasting timer <i class="fa-solid fa-arrow-right"></i></a>
             </article>
         </div>
     </section>
     <section class="container mb-6"><h2>Today's meals</h2><dl class="daily-nutrients" id="foodLogTotals" aria-label="Today’s nutrition" aria-live="polite"></dl><div id="foodLogList" class="table-container"></div></section>
-    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Tabkha</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div></section>
+    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Tabkha</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div><a href="recipes.html" class="btn btn-primary healthy-recipes-link">Browse all recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
@@ -125,8 +100,8 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/shared.js?v=20261227-nav"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/healthy-day-api.js?v=20261220-2"></script>
+    <script src="../javascript/healthy-day-api.js?v=20261227-fasting"></script>
 </body>
 </html>

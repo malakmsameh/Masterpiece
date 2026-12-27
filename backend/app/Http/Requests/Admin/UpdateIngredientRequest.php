@@ -16,11 +16,11 @@ class UpdateIngredientRequest extends FormRequest
         return [
             'locale' => ['required', 'in:ar,en'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'calories_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
-            'protein_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
-            'carbohydrates_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
-            'fat_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
-            'fiber_per_100g' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99'],
+            'calories_per_100g' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'protein_per_100g' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'carbohydrates_per_100g' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'fat_per_100g' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'fiber_per_100g' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
             'default_unit' => ['sometimes', 'required', 'string', 'max:255'],
         ];
     }

@@ -12,6 +12,26 @@ class GeneratedRecipeNutritionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_arabic_salad_uses_reference_weights_and_liquid_conversions_without_catalog_rows(): void
+    {
+        $service = app(GeneratedRecipeNutrition::class);
+        $items = [
+            ['name' => 'حمص مسلوق ومصفّى', 'unit' => 'غ', 'quantity' => '٢٠٠'],
+            ['name' => 'بندورة', 'unit' => 'غ', 'quantity' => '150'],
+            ['name' => 'خيار', 'unit' => 'غ', 'quantity' => '200'],
+            ['name' => 'عصير ليمون', 'unit' => 'مل', 'quantity' => '30'],
+            ['name' => 'زيت زيتون', 'unit' => 'مل', 'quantity' => '30'],
+            ['name' => 'بقدونس', 'unit' => 'غ', 'quantity' => '15'],
+        ];
+        $estimate = $service->estimate($items, 2);
+        $this->assertEqualsWithDelta(317.9, $estimate['calories'], 0.01);
+        $this->assertGreaterThan(0, $estimate['fiber']);
+        $this->assertDatabaseCount('ingredients', 0);
+
+        $items[2]['unit'] = 'مل';
+        $this->assertNull($service->estimate($items, 2));
+    }
+
     public function test_measured_match_uses_catalog_values_without_persisting_a_recipe(): void
     {
         Ingredient::create([

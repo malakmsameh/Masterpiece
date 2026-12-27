@@ -11,7 +11,13 @@ class FastingController extends Controller
 {
     public function showSchedule(Request $request): JsonResponse
     {
-        return response()->json(['schedule' => $request->user()->fastingSchedules()->where('is_active', true)->latest()->first()]);
+        $user = $request->user();
+
+        return response()->json([
+            'schedule' => $user->fastingSchedules()->where('is_active', true)->latest()->first(),
+            'active_session' => $user->fastingSessions()->with('schedule:id,name,fasting_hours,eating_hours')
+                ->where('status', 'active')->latest('started_at')->first(),
+        ]);
     }
 
     public function saveSchedule(Request $request): JsonResponse

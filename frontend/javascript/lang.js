@@ -165,7 +165,7 @@
         if (host.matches('.header-actions, .admin-header-actions')) host.append(languageButton, themeButton);
         else if (host.matches('.sidebar')) {
             const logo = host.querySelector('.sidebar-logo') || host;
-            let controls = logo.querySelector('.sidebar-controls');
+            let controls = host.querySelector('.sidebar-controls');
             if (!controls) {
                 controls = document.createElement('div');
                 controls.className = 'sidebar-controls';

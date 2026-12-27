@@ -173,6 +173,19 @@
       }
     },
     {
+      "name": "cucumber",
+      "fdc_id": 168409,
+      "food_description": "Cucumber, with peel, raw",
+      "match_note": "raw with peel",
+      "nutrition": {
+        "calories_per_100g": 15.0,
+        "protein_per_100g": 0.65,
+        "carbohydrates_per_100g": 3.63,
+        "fat_per_100g": 0.11,
+        "fiber_per_100g": 0.5
+      }
+    },
+    {
       "name": "coriander",
       "fdc_id": 170922,
       "food_description": "Spices, coriander seed",
