@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - Your Favorites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/favorites.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/reference-pages.css">
+    <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
+</head>
+<body class="reference-page favorites-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <header class="site-header" data-public-header></header>
+
+    <section class="container page-header" id="main-content">
+        <span class="section-label">The ones you love</span>
+        <h1>Your favorites.</h1>
+        <p class="text-muted"><span id="favoritesCount">0</span> saved recipes</p>
+    </section>
+
+    <section class="container">
+        <div class="recipe-grid" id="favoritesGrid"></div>
+
+        <!-- Empty state -->
+        <div id="favoritesEmpty" hidden>
+            <i class="fa-regular fa-heart" aria-hidden="true"></i>
+            <h3 style="margin-bottom: 8px;">No favorites yet.</h3>
+            <p class="text-muted" style="margin-bottom: 20px;">Tap the heart on any recipe to save it here.</p>
+            <a href="recipes.html" class="btn btn-primary">Browse recipes <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <section class="container mb-6">
+        <div class="cta-banner">
+            <div>
+                <h3>Give your favorites a place in your week.</h3>
+                <p class="text-muted">Start with a recipe you already love. Add it to your meal plan, and make dinner one less thing to think about.</p>
+            </div>
+            <button type="button" class="btn btn-primary"
+                    data-requires-login="true" data-action="meal-planner">
+                Open meal planner <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <footer class="site-footer tabkha-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
+                    <p>Good food brings us together. Discover, cook, and share with the world.</p>
+                </div>
+                <nav aria-label="Explore">
+                    <h2>Explore</h2>
+                    <div class="footer-links">
+                        <a href="recipes.html">All recipes</a>
+                        <a href="ai-recipe.html">AI Chef</a>
+                        <a href="ai-generator.html">Recipe Generator</a>
+                        <a href="community.html">Community</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your kitchen">
+                    <h2>Your kitchen</h2>
+                    <div class="footer-links">
+                        <a href="healthy-day.html">Healthy Day</a>
+                        <button type="button" data-requires-login="true" data-action="meal-planner">Meal Planner</button>
+                        <a href="nutrition.html">Nutrition advice</a>
+                        <a href="fasting.html">Fasting timer</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your account">
+                    <h2>Your account</h2>
+                    <div class="footer-links">
+                        <button type="button" data-requires-login="true" data-action="profile">Your profile</button>
+                        <button type="button" data-requires-login="true" data-action="favorites">Saved recipes</button>
+                    </div>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
+                <span class="footer-signoff">Made with care, served with joy.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        const $ = function (id) { return document.getElementById(id); };
+
+        function toast(msg, isError) {
+            window.showToast?.(msg, isError);
+        }
+
+        function updateCount() {
+            const cards = document.querySelectorAll('#favoritesGrid .recipe-card');
+            const empty = $('favoritesEmpty');
+            if ($('favoritesCount')) $('favoritesCount').textContent = String(cards.length);
+            if (empty) empty.style.display = cards.length === 0 ? '' : 'none';
+        }
+
+        /* ---------- Toggle favorite → remove card ---------- */
+        function toggleFavorite(card, btn) {
+            if (!card) return;
+
+            // If already removed, ignore
+            if (card.dataset.removed === 'true') return;
+
+            // Fade out then remove
+            card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.96)';
+
+            setTimeout(function () {
+                card.parentNode.removeChild(card);
+                updateCount();
+                toast('Removed from favorites.');
+            }, 260);
+        }
+
+        /* ---------- Filter tabs ---------- */
+        function setActiveTab(tab) {
+            document.querySelectorAll('#favoritesFilterTabs .filter-tab').forEach(function (t) {
+                t.classList.toggle('active', t === tab);
+            });
+        }
+
+        function applyFilter(filter) {
+            document.querySelectorAll('#favoritesGrid .recipe-card').forEach(function (card) {
+                const tags = (card.getAttribute('data-tags') || '').toLowerCase();
+                const show = filter === 'all' || tags.indexOf(filter) !== -1;
+                card.style.display = show ? '' : 'none';
+            });
+        }
+
+        document.querySelectorAll('#favoritesFilterTabs .filter-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                setActiveTab(tab);
+                applyFilter(tab.getAttribute('data-filter') || 'all');
+            });
+        });
+
+        /* ---------- Global click handler ---------- */
+        document.addEventListener('click', function (e) {
+            const favBtn = e.target.closest('[data-action="toggle-favorite"]');
+            if (favBtn) {
+                // Stop the parent <a> from navigating
+                e.preventDefault();
+                e.stopPropagation();
+                const card = favBtn.closest('.recipe-card');
+                toggleFavorite(card, favBtn);
+            }
+        });
+
+        updateCount();
+    })();
+    </script>
+    <script src="../javascript/public-favorites.js"></script>
+</body>
+</html>

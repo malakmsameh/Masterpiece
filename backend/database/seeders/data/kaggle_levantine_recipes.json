@@ -1,0 +1,353 @@
+{
+  "source": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+  "license": "CC BY-SA 3.0",
+  "recipes": [
+    {
+      "title": "Muhammara",
+      "title_ar": "محمرة",
+      "description": "A Levantine roasted pepper and walnut dip. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "غموس شامي من الفلفل المشوي والجوز ودبس الرمان. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Preheat oven to 350°F. Toast walnuts on a rimmed baking sheet, tossing halfway through, until golden brown and fragrant, 8–10 minutes. Let cool. Pick out a few walnuts for serving and coarsely chop; set aside.\nMeanwhile, place a rack in upper third of oven and heat broiler. Broil bell peppers on a rimmed baking sheet, turning occasionally, until skins are charred and flesh is softened, 12–15 minutes. (Alternatively, you can char over a gas burner on medium-high, turning occasionally with tongs, 12–15 minutes.)\nTransfer bell peppers to a medium bowl and cover tightly with plastic wrap so that they steam, 10 minutes (this extends the cooking and also makes it easier to remove the skins).\nRemove skins from bell peppers (it’s okay if some bits don’t come off); remove and discard ribs and seeds. Pulse bell peppers, breadcrumbs, oil, Aleppo-style pepper, tahini, lemon juice, paprika, remaining walnuts, and 2 Tbsp. pomegranate molasses in a food processor until mostly smooth; season muhammara with salt.\nTransfer muhammara to a small bowl; drizzle with more pomegranate molasses and top with reserved chopped walnuts.",
+      "instructions_ar": [
+        "حمّصي الجوز حتى يكتسب لوناً ذهبياً.",
+        "اشوي الفلفل حتى يتفحم سطحه، ثم غطيه قليلاً وانزعي القشرة والبذور.",
+        "اخلطي الفلفل مع فتات الخبز والزيت والفلفل الحلبي والطحينة والليمون والبابريكا والجوز ودبس الرمان حتى يصبح ناعماً. تبّليه بالملح.",
+        "قدميه مع دبس الرمان والجوز المفروم."
+      ],
+      "ingredients": [
+        "1 cup walnuts",
+        "3 large red bell peppers",
+        "1/2 cup fine fresh breadcrumbs",
+        "2 Tbsp. extra-virgin olive oil",
+        "2 Tbsp. Aleppo-style or Maras pepper or other mild chile flakes",
+        "1 Tbsp. tahini",
+        "1 tsp. fresh lemon juice",
+        "1/2 tsp. paprika",
+        "2 Tbsp. pomegranate molasses, plus more for drizzling",
+        "Kosher salt"
+      ],
+      "category": "Levantine",
+      "preparation_time": 20,
+      "cooking_time": 20,
+      "servings": 6,
+      "difficulty": "easy",
+      "status": "draft",
+      "image": "/images/recipes/muhammara.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ]
+    },
+    {
+      "title": "Crispy Pita with Chickpeas and Yogurt (Fattet Hummus)",
+      "title_ar": "فتة حمص",
+      "description": "A Levantine bowl of crisp pita, chickpeas, lemon yogurt, and toasted nuts. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "فتة شامية من الخبز المحمص والحمص واللبن بالليمون والمكسرات المحمصة. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Preheat oven to 350°F. Smash 1 garlic clove with the side of a chef’s knife and combine in a medium saucepan with chickpeas and 2 Tbsp. oil. Pour in cold water to cover chickpeas. Season with salt and bring just barely to a simmer. As soon as you see bubbles, remove pan from heat and set aside.\nSpread out pitas on a rimmed baking sheet. Drizzle with remaining 1/3 cup oil and toss to coat; season with salt. Bake, tossing halfway through, until golden brown and crisp, 8–10 minutes. Remove pita chips from oven and set aside.\nFinely grate remaining garlic into a small bowl. Add yogurt and lemon juice and mix well to combine; season with salt.\nMelt butter in a small skillet over medium heat. Add cashews and cook, stirring, until nuts and butter are golden brown, about 5 minutes.\nDivide pita chips among bowls and scoop some lemon yogurt over. Drain chickpeas and divide evenly among bowls, then spoon over some of the toasted cashews and brown butter. Sprinkle with sumac just before serving if desired.",
+      "instructions_ar": [
+        "سخني الحمص مع فص ثوم وزيت الزيتون وماء يغطيه حتى تظهر فقاعات قليلة، ثم ارفعيه عن النار.",
+        "حمصي قطع الخبز بالفرن مع الزيت والملح حتى تصبح ذهبية ومقرمشة.",
+        "اخلطي اللبن مع الثوم المبشور وعصير الليمون والملح.",
+        "وزعي الخبز والحمص واللبن في أوعية، ثم أضيفي الكاجو المحمص والزبدة البنية ورشة سماق."
+      ],
+      "ingredients": [
+        "2 garlic cloves, divided",
+        "1 (15.5-oz.) can chickpeas, rinsed",
+        "2 Tbsp. plus 1/3 cup extra-virgin olive oil",
+        "Kosher salt",
+        "3 (8\"-diameter) pitas, split in half, torn into 1\" pieces",
+        "2 cups plain whole-milk yogurt (not Greek)",
+        "2 tsp. fresh lemon juice",
+        "6 Tbsp. unsalted butter",
+        "1/2 cup chopped cashews",
+        "Sumac (for serving; optional)"
+      ],
+      "category": "Levantine",
+      "preparation_time": 20,
+      "cooking_time": 20,
+      "servings": 4,
+      "difficulty": "medium",
+      "status": "draft",
+      "image": "/images/recipes/crispy-pita-with-chickpeas-and-yogurt-fattet-hummus.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=zT-UwZD8tGM"
+    },
+    {
+      "title": "Middle Eastern Limonana",
+      "title_ar": "ليمون بالنعناع",
+      "description": "A refreshing Middle Eastern lemon and mint drink. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "شراب منعش من الليمون والنعناع على الطريقة الشامية. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "In a blender, combine the lemon juice, mint, sugar, and 1/2 cup of the water and blend until fully liquid. Strain through a fine-mesh sieve, reserving the liquid and discarding the solids. In a pitcher, stir together the mint mixture and the remaining 3 1/2 cups water. Serve over ice cubes.",
+      "instructions_ar": [
+        "اخلطي عصير الليمون والنعناع والسكر ونصف كوب من الماء في الخلاط حتى يتجانس.",
+        "صفي المزيج، ثم اخلطيه مع بقية الماء.",
+        "قدميه بارداً مع مكعبات الثلج."
+      ],
+      "ingredients": [
+        "1 1/2 cups freshly squeezed lemon juice (from about 9 lemons)",
+        "3 cups loosely packed mint leaves (from about 20 stems)",
+        "1 cup granulated sugar",
+        "4 cups still water",
+        "Ice cubes"
+      ],
+      "category": "Levantine",
+      "preparation_time": 15,
+      "cooking_time": 0,
+      "servings": 4,
+      "difficulty": "easy",
+      "status": "draft",
+      "image": "/images/recipes/middle-eastern-limonana-mint-lemonade.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "snack"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ]
+    },
+    {
+      "title": "Spiced Moroccan Vegetable Soup with Chickpeas, Cilantro, and Lemon (Harira)",
+      "title_ar": "حريرة مغربية",
+      "description": "A Moroccan tomato, chickpea, and lentil soup with herbs and lemon. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "شوربة مغربية من الطماطم والحمص والعدس والأعشاب والليمون. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Heat the oil in a large skillet over medium heat and sauté the onion, celery, and carrots until the onion turns translucent and begin to brown, about 5 to 10 minutes. Add the turmeric, cumin, harissa or chile flakes, 1 teaspoon of salt, 1 cup each of the parsley and cilantro, tomatoes, and the stock or water and bring to a boil. If using the soaked chickpeas, drain them and add to the pot. Simmer uncovered for 25 minutes, then add the lentils, another teaspoon of salt and a teaspoon of pepper and continue simmering until the chickpeas and lentils are cooked, about 20 minutes more. If using canned chickpeas omit the first 25 minutes of simmering and add with the lentils.\nWhisk the flour, egg, and lemon juice into 2 cups (470 ml) of water. Stir into the soup. Simmer the soup about 5 minutes more and serve, sprinkled with the remaining cilantro and parsley. And don’t forget to have some extra harissa in a plate on the side.",
+      "instructions_ar": [
+        "شوحي البصل والكرفس والجزر بزيت الزيتون حتى يلين البصل.",
+        "أضيفي الكركم والكمون والهريسة والملح ونصف كمية البقدونس والكزبرة والطماطم والمرق، واتركيها حتى تغلي.",
+        "أضيفي الحمص المنقوع واطهيه، ثم أضيفي العدس واتركي الشوربة حتى ينضج الحمص والعدس.",
+        "اخلطي الدقيق والبيض وعصير الليمون مع الماء وأضيفيها إلى الشوربة. اطهيها خمس دقائق وقدميها مع بقية الأعشاب."
+      ],
+      "ingredients": [
+        "4 tablespoons olive oil",
+        "1 large onion, diced (about 2 cups)",
+        "3 stalks celery, diced (about 1 1/2 cups)",
+        "3 large carrots, peeled and cut in rounds",
+        "1/2 teaspoon ground turmeric",
+        "1 teaspoon ground cumin",
+        "1/2 to 1 teaspoon harissa or dried red chile flakes, plus more for serving",
+        "Salt to taste",
+        "1 bunch parsley, chopped (about 1 1/2 cups/75 grams), divided",
+        "1 bunch cilantro, chopped (about 1 1/2 cups/75 grams), divided",
+        "1 (15-ounce/425-gram) can tomatoes, crushed, or 2 cups (450 grams) tomato sauce",
+        "7 cups (1 2/3 liters) chicken or vegetable stock",
+        "1 cup (200 grams) dried chickpeas, soaked overnight and cooked or 1 (15-ounce/425-gram) can chickpeas, drained",
+        "1 cup (370 grams) green lentils",
+        "1 teaspoon freshly ground black pepper",
+        "2 tablespoons all-purpose unbleached flour",
+        "1 large egg",
+        "Juice of 2 lemons (about 1/4 cup)"
+      ],
+      "category": "Moroccan",
+      "preparation_time": 25,
+      "cooking_time": 55,
+      "servings": 6,
+      "difficulty": "medium",
+      "status": "draft",
+      "image": "/images/recipes/spiced-moroccan-vegetable-soup-with-chickpeas-cilantro-and-lemon-harira.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=Ltilw1htgbE"
+    },
+    {
+      "title": "Man'oushe with Za'atar Oil, Tomatoes, and Cucumber",
+      "title_ar": "منقوشة بالزعتر والطماطم والخيار",
+      "description": "Lebanese flatbreads topped with za'atar oil and a fresh tomato-cucumber salad. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "مناقيش لبنانية بزيت الزعتر، تقدم مع سلطة الطماطم والخيار والنعناع. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Whisk sugar, yeast, and 1/2 cup warm water (105°–110°) in a medium bowl until yeast is dissolved. Let sit until foamy, 5–10 minutes.\nMeanwhile, whisk salt and 3 1/4 cups flour in a large bowl. Make a well in the center and pour in yeast mixture, 2 Tbsp. oil, and 3/4 cup warm water. Stir with a wooden spoon from the center out to gradually incorporate dry ingredients until you have a rough, shaggy dough.\nTurn out onto a work surface and knead lightly to bring together into a single mass. Continue kneading, adding flour as needed if sticky, until dough is smooth, supple, firm, and elastic, about 5 minutes. Place in an oiled bowl; turn to coat. Cover with plastic wrap and let sit in a warm spot until doubled in size, 1 1/4–1 3/4 hours.\nPlace a rack in lower third of oven and set a pizza stone or upside-down rimmed baking sheet on rack (use two sheets side by side if you can fit them); preheat to 500° or highest setting. Stir za’atar and 1/3 cup oil in a small bowl; set aside.\nTurn out dough onto a lightly floured surface and divide into 4 pieces. Form into smooth balls, dust lightly with flour, and cover. Let sit until relaxed, 10–15 minutes.\nWorking with 1 piece at a time, roll balls into 1/4\"-thick rounds and flour both sides. Stack rounds, separating with plastic wrap, as you go. Transfer a round to a generously floured pizza peel or an upside-down baking sheet (not the one that’s in the oven) and brush one-quarter of za’atar oil all over the surface. Carefully slide dough onto pizza stone and bake until flatbread is puffed in spots and edges are golden brown, 4–5 minutes, depending on oven temperature. Transfer man’oushe to a wire rack; let cool slightly. Repeat with remaining rounds of dough.\nToss cucumber, tomatoes, mint, and lemon juice in a medium bowl. Season with salt and pepper and drizzle lightly with oil. Spoon over warm man’oushe.",
+      "instructions_ar": [
+        "ذوبي الخميرة والسكر في ماء دافئ واتركيها حتى تظهر رغوة.",
+        "اخلطي الدقيق والملح، ثم أضيفي خليط الخميرة والزيت والماء واعجني حتى تصبح العجينة مرنة. غطيها واتركيها حتى يتضاعف حجمها.",
+        "اخلطي الزعتر بزيت الزيتون. قسمي العجين إلى أربع كرات وافرديها دوائر.",
+        "ادهني العجين بزيت الزعتر واخبزي كل قطعة على حجر أو صينية ساخنة حتى تنتفخ وتتحمر الحواف.",
+        "اخلطي الخيار والطماطم والنعناع وعصير الليمون والملح والفلفل، ثم وزعيها فوق المناقيش الدافئة."
+      ],
+      "ingredients": [
+        "1 tablespoon sugar",
+        "1 1/2 teaspoons active dry yeast",
+        "2 teaspoons Diamond Crystal or 1 teaspoon Morton kosher salt",
+        "3 1/4 cups bread flour, plus more for surface",
+        "2 tablespoons vegetable oil, plus more",
+        "1/4 cup za'atar",
+        "1/3 cup olive oil, plus more for drizzling",
+        "Bread flour (for dusting)",
+        "1/4 English hothouse cucumber, halved, thinly sliced",
+        "1/2 cup halved grape tomatoes",
+        "1/4 cup mint leaves",
+        "1 tablespoon fresh lemon juice",
+        "Kosher salt, freshly ground pepper"
+      ],
+      "category": "Lebanese",
+      "preparation_time": 120,
+      "cooking_time": 20,
+      "servings": 4,
+      "difficulty": "medium",
+      "status": "draft",
+      "image": "/images/recipes/manoushe-with-zaatar-oil-tomatoes-and-cucumber.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=sH7m2raMwIg"
+    },
+    {
+      "title": "Shakshuka (Baked Eggs With Spicy Tomato Sauce)",
+      "title_ar": "شكشوكة بالبيض وصلصة الطماطم الحارة",
+      "description": "Eggs baked in a spiced tomato sauce and served with pita. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "بيض مطهو في صلصة طماطم متبلة، يقدم مع خبز البيتا. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Preheat the oven to 350°F.\nTo make the spicy tomato sauce, in a large saucepan over low heat, combine the olive oil, garlic, tomatoes, Maras pepper, and hawayej. Simmer until the tomatoes are soft and melted, about 15 minutes. It is important to cook the sauce slowly so the tomatoes are soft enough to puree but don’t reduce too much. Set the sauce aside to cool slightly.\nUsing an immersion blender and starting at low speed, puree the sauce, gradually increasing the speed as the mixture becomes smoother and resembles a silky tomato soup. Stir in the lemon juice and season with salt and pepper to taste. Cover and refrigerate up for up to 1 week or use immediately.\nWhen you are ready to make the shakshuka, gently reheat the sauce and pour it into a 9x13-inch glass baking dish or six soufflé ramekins or small cazuelas (4 to 5 inches in diameter and at least 1-inch high).\nTo make in a 9x13-inch dish, first crack each egg into a small bowl or ramekin to ensure that the yolks stay intact. Using the back of a spoon, make a divot for each egg and slide it into the sauce, one at a time, so that it doesn’t float on top; leave a little space between each egg.\nTo make in individual baking dishes, set the ramekins onto a baking sheet. Ladle about 1/2 cup sauce into each dish and, using the back of a spoon, make a divot for the egg. To ensure that the yolks stay intact, first crack each egg into a small bowl or ramekin, then slide it into the sauce.\nLightly season the eggs with salt and transfer to the oven. Bake until the egg whites are just barely set and the yolks are very loose, about 20 minutes.\nRemove the shakshuka from the oven. Scoop one egg on top of each pita bread and carefully spoon a generous amount of tomato sauce from the pan over the top of the egg. Place 1 teaspoon of zhoug on top of each serving and pass around additional zhoug at the table. If serving the shakshuka individually, top each shakshuka with 2 teaspoons of zhoug and serve them with a spoon and the bread on the side so that you can use the bread or spoon to scoop up the sauce. Serve immediately with additional zhoug.",
+      "instructions_ar": [
+        "اطهي الثوم والطماطم والفلفل والتوابل بزيت الزيتون على نار هادئة حتى تلين الطماطم.",
+        "اهرسي الصلصة بالخلاط اليدوي، ثم أضيفي الليمون والملح والفلفل.",
+        "اسكبي الصلصة في طبق فرن، واصنعي تجاويف للبيض ثم ضعي البيض فيها.",
+        "اخبزي حتى يتماسك بياض البيض ويبقى الصفار طرياً. قدميه مع خبز البيتا وزوغ حسب الوصفة."
+      ],
+      "ingredients": [
+        "2 tablespoons extra-virgin olive oil",
+        "4 teaspoons finely chopped garlic",
+        "1 (28-ounce) can diced tomatoes, including the liquid",
+        "1 teaspoon Maras pepper",
+        "1 1/2 teaspoons hawayei (see Cooks' Note), or 1 teaspoon curry powder",
+        "1 1/2 teaspoons freshly squeezed lemon juice",
+        "Kosher salt and freshly ground black pepper",
+        "6 eggs",
+        "6 (6-inch) store-bought pita breads or 3 Sofra Pita Breads, split in half widthwise",
+        "1/2 cup Zhoug"
+      ],
+      "category": "Levantine",
+      "preparation_time": 20,
+      "cooking_time": 40,
+      "servings": 6,
+      "difficulty": "medium",
+      "status": "draft",
+      "image": "/images/recipes/shakshuka-baked-eggs-with-spicy-tomato-sauce.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=voinXU09-Ns"
+    },
+    {
+      "title": "Mujadara",
+      "title_ar": "مجدرة",
+      "description": "A Levantine lentil and rice dish topped with deeply browned onions. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "طبق شامي من العدس والأرز يعلوه البصل المحمر. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "1. Heat the olive oil in a very large nonstick skillet over low heat (if you only have smaller skillets, divide the oil and onions between two). When the oil shimmers, add the onions and cook, stirring frequently, until golden, 15 to 20 minutes. Season with salt and pepper to taste.\n2. Meanwhile, bring 4 1/2 cups water to a boil in a large saucepan or small stockpot and add the lentils. Simmer, uncovered, for 20 minutes, then add the rice and half the cooked onions. Season with salt and pepper to taste. Simmer, covered, over very low heat until the lentils and rice are tender, about 20 minutes more. You may need to add more water toward the end; check after 15 minutes. Remove from the heat and let rest, covered, for 5 minutes.\n3. While the rice and lentils are cooking, cook the onions remaining in the skillet over low heat, stirring often, until dark brown and nearly crisp, 15 to 20 minutes.\n4. Serve hot or at room temperature, with browned onions sprinkled on top. Add a dollop of the yogurt or sour cream if desired.",
+      "instructions_ar": [
+        "اطهي البصل ببطء في زيت الزيتون حتى يصبح ذهبياً، ثم تبليه بالملح والفلفل.",
+        "اسلقي العدس حتى يقترب من النضج، ثم أضيفي الأرز ونصف كمية البصل والماء والتوابل.",
+        "غطي القدر واطهي على نار هادئة حتى ينضج العدس والأرز، ثم اتركيه مغطى خمس دقائق.",
+        "قدمي المجدرة مع بقية البصل المحمر، ويمكن تقديم اللبن بجانبها."
+      ],
+      "ingredients": [
+        "1/3 cup olive oil",
+        "4 or 5 large onions, halved and thinly sliced (use the slicing blade on your food processor, or a mandoline if you have one)",
+        "Salt and pepper",
+        "N/A freshly ground black pepper",
+        "1 1/2 cups brown or green lentils, sorted and rinsed",
+        "1 1/4 cups long-grain white rice",
+        "Plain yogurt or sour cream, optional, for serving"
+      ],
+      "category": "Levantine",
+      "preparation_time": 15,
+      "cooking_time": 45,
+      "servings": 4,
+      "difficulty": "easy",
+      "status": "draft",
+      "image": "/images/recipes/mujadara-51100640.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=Xffanry66Ro"
+    },
+    {
+      "title": "Lebanese Style Stuffed Eggplant",
+      "title_ar": "باذنجان محشي على الطريقة اللبنانية",
+      "description": "Lebanese-style baby eggplants stuffed with rice and meat and simmered in tomato sauce. Preparation time, cooking time, and serving yield are estimates; the dataset did not specify them.",
+      "description_ar": "حبات باذنجان صغيرة محشوة بالأرز واللحم، مطهوة بصلصة الطماطم على الطريقة اللبنانية. أوقات التحضير والطهي وعدد الحصص تقديرية لأن المصدر لم يذكرها.",
+      "instructions": "Hollow out each eggplant with a melon-ball cutter, working from bottom end and leaving about 1/3 inch eggplant flesh along interior walls.\nRinse rice in a sieve under cold water until water runs clear. Drain well.\nHeat oil in a 12-inch heavy skillet over medium-high heat until it shimmers. Fry pine nuts, stirring frequently, until golden, about 3 minutes, then transfer with a slotted spoon to a bowl. Sauté onion and garlic, stirring occasionally, until golden, 6 to 8 minutes. Transfer 1/2 cup onion mixture to bowl with pine nuts. Add stock, tomatoes, 3/4 teaspoon salt, and 1/4 teaspoon pepper to skillet and simmer, uncovered, while stuffing eggplant.\nAdd rice, meat, allspice, 1 teaspoon salt, and 1/2 teaspoon pepper to bowl with onion mixture and mix well with your hands.\nStuff eggplant with meat mixture, being careful not to pack tightly (rice will expand during cooking). Transfer stuffed eggplants to skillet with tomato sauce and simmer, covered, carefully turning once, until rice is cooked through, 50 minutes to 1 hour (cut 1 in half to test).\nIf sauce is watery, transfer eggplant to a plate and boil sauce, stirring occasionally, until thickened slightly, 3 to 5 minutes, then adjust seasoning if necessary. Return stuffed eggplant to sauce. Squeeze lemon over dish and sprinkle with parsley before serving.",
+      "instructions_ar": [
+        "افرغي حبات الباذنجان مع إبقاء طبقة من اللب حول الجوانب.",
+        "اغسلي الأرز. حمصي الصنوبر بالزيت، ثم اطهي البصل والثوم وأضيفي المرق والطماطم والملح والفلفل.",
+        "اخلطي الأرز واللحم والبهار الحلو مع جزء من خليط البصل والصنوبر، ثم احشي الباذنجان دون ضغط الحشوة.",
+        "ضعي الباذنجان في صلصة الطماطم واطهيه مغطى حتى ينضج الأرز واللحم.",
+        "أضيفي الليمون والبقدونس وقدميه."
+      ],
+      "ingredients": [
+        "6 (5- to 6-inch long) bambino (also called Baby Bell) eggplants (about 6 ounces each)",
+        "1/2 cup long-grain or jasmine rice",
+        "1/4 cup olive oil",
+        "3 tablespoons pine nuts",
+        "1 large onion, finely chopped",
+        "2 garlic cloves, finely chopped",
+        "2 cups chicken stock or reduced-sodium chicken broth",
+        "1 (14 1/2-ounce) can diced tomatoes in juice",
+        "3/4 pound ground lamb or beef chuck (not lean)",
+        "1 teaspoon ground allspice",
+        "1/2 lemon",
+        "3 tablespoons chopped flat-leaf parsley"
+      ],
+      "category": "Lebanese",
+      "preparation_time": 30,
+      "cooking_time": 60,
+      "servings": 6,
+      "difficulty": "medium",
+      "status": "draft",
+      "image": "/images/recipes/lebanese-style-stuffed-eggplant-358052.jpg",
+      "source_url": "https://www.kaggle.com/datasets/pes12017000148/food-ingredients-and-recipe-dataset-with-images",
+      "source_name": "Food Ingredients and Recipes Dataset with Images (Kaggle), CC BY-SA 3.0",
+      "meal_types": [
+        "lunch",
+        "dinner"
+      ],
+      "tags": [
+        "traditional-levantine",
+        "dataset-import"
+      ],
+      "video_url": "https://www.youtube.com/watch?v=Z8ttzbyUGzw"
+    }
+  ]
+}

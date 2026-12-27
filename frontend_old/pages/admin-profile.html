@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha Admin - Your Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/admin-profile.css">
+    <link rel="stylesheet" href="../css/admin-api.css?v=20261220-2">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
+    <link rel="stylesheet" href="../css/admin-sidebar.css">
+</head>
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <div class="dashboard-layout">
+        <aside data-admin-sidebar></aside>
+        <script src="../javascript/admin-sidebar.js"></script>
+
+        <main id="main-content" class="main-content">
+            <div class="admin-header">
+                <div>
+                    <span class="section-label">Admin Workspace</span>
+                    <h1>Your admin profile</h1>
+                    <p class="text-muted">Manage your account and update your details.</p>
+                </div>
+                <div class="admin-header-actions">
+                    <button type="button" class="btn btn-primary" data-action="sign-out">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign out
+                    </button>
+                </div>
+            </div>
+
+            <section class="admin-edit-card profile-actions-card">
+                <div>
+                    <span class="section-label">Your details</span>
+                    <h2>Profile settings</h2>
+                    <p class="text-muted">Update the name and email address for your administrator account.</p>
+                </div>
+                <div class="profile-actions">
+                    <button type="button" class="btn btn-outline" id="changePasswordBtn"><i class="fa-solid fa-lock"></i> Change password</button>
+                    <button type="button" class="btn btn-primary" id="openAdminProfileBtn"><i class="fa-solid fa-pen"></i> Edit profile</button>
+                </div>
+            </section>
+
+            <div class="modal-overlay profile-edit-modal" id="adminProfileModal">
+                <form class="modal-content profile-edit-form" id="adminProfileForm" role="dialog" aria-modal="true" aria-labelledby="profileEditTitle">
+                    <div class="modal-heading-row">
+                        <div><span class="section-label">Your details</span><h3 id="profileEditTitle">Edit profile</h3></div>
+                        <button type="button" class="modal-close" data-close-profile aria-label="Close profile form">×</button>
+                    </div>
+                    <p>Change the account name and email address. Your changes take effect after saving.</p>
+                    <div class="profile-form-scroll">
+                        <input type="hidden" id="adminPhoneField" value="">
+                        <div class="input-group"><label for="adminFirstName">First name (English)</label><input type="text" id="adminFirstName" class="input-field" autocomplete="given-name" required></div>
+                        <div class="input-group"><label for="adminLastName">Last name (English)</label><input type="text" id="adminLastName" class="input-field" autocomplete="family-name"></div>
+                        <div class="input-group"><label for="adminEmailField">Email address</label><input type="email" id="adminEmailField" class="input-field" placeholder="Enter your email address" autocomplete="email" required></div>
+                        <p class="text-muted text-sm">Phone number and profile photo are not stored for admin accounts yet.</p>
+                    </div>
+                    <div class="modal-actions profile-form-actions">
+                        <button type="button" class="btn btn-outline" data-close-profile>Cancel</button>
+                        <button type="button" class="btn btn-primary" id="saveAdminProfileBtn"><i class="fa-solid fa-check"></i> Save changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Change password modal -->
+            <div class="modal-overlay" id="changePasswordModal">
+                <div class="modal-content">
+                    <h3>Change password</h3>
+                    <p>Choose a new password. Requirements update as you type.</p>
+
+                    <div class="input-group">
+                        <label for="currentPass">Current password</label>
+                        <input type="password" id="currentPass" class="input-field" autocomplete="current-password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="newPass">New password</label>
+                        <input type="password" id="newPass" class="input-field" placeholder="••••••••" autocomplete="new-password">
+                    </div>
+                    <ul class="pw-checklist" id="modalPwChecklist">
+                        <li data-rule="length"><i class="fa-regular fa-circle-check"></i> Password must be at least 8 characters.</li>
+                        <li data-rule="number"><i class="fa-regular fa-circle-check"></i> Have at least 1 number.</li>
+                        <li data-rule="special"><i class="fa-regular fa-circle-check"></i> Contain at least 1 special character ((!@#$%&amp;))</li>
+                    </ul>
+
+                    <div class="input-group" style="margin-top: 16px;">
+                        <label for="confirmPass">Confirm password</label>
+                        <input type="password" id="confirmPass" class="input-field" placeholder="••••••••" autocomplete="new-password">
+                    </div>
+                    <div class="pw-match" id="modalPwMatch">
+                        <i class="fa-regular fa-circle-check"></i>
+                        <span>Passwords match.</span>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" id="cancelPassBtn">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="savePassBtn">Update password</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-profile-grid">
+                <!-- Left: identity card -->
+                <div class="admin-hero-card">
+                    <div>
+                        <div class="admin-avatar-preview" id="adminIdentityAvatar" style="width: 72px; height: 72px; font-size: 1.7rem; margin-bottom: 16px;" aria-label="Administrator avatar"></div>
+                        <span class="role-pill">Administrator</span>
+                        <h3 id="adminHeroName">—</h3>
+                        <p class="text-sm" id="adminHeroEmail" style="opacity: 0.85;">—</p>
+                        <p class="text-sm" id="adminCreatedAt" style="opacity: 0.7; margin-top: 8px;">Account details</p>
+                    </div>
+                </div>
+
+                <!-- Right: account details -->
+                <div class="info-card">
+                    <h3>Account details</h3>
+                    <div class="info-row">
+                        <span class="text-muted">Display name</span>
+                        <span class="info-value" id="adminDisplayName">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-muted">Email</span>
+                        <span class="info-value" id="adminEmailText">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-muted">Role</span>
+                        <span class="info-value">Administrator</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-muted">Two-factor authentication</span>
+                        <span class="info-value"><span style="background:#E8F5E9; color:#2E7D32; padding:4px 12px; border-radius:50px; font-size:0.75rem; font-weight:600;">Enabled</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-muted">Last sign-in</span>
+                        <span class="info-value">October 14, 2026 · 09:24</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-muted">Session location</span>
+                        <span class="info-value">Amman, Jordan</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- shared.js provides window.showToast and window.renderHeaderAvatars -->
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+    <script src="../javascript/auth-presentation.js"></script>
+</body>
+</html>

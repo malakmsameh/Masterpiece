@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha Admin - AI Generated Recipes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-ai-recipes.css">
+    <link rel="stylesheet" href="../css/admin-api.css?v=20261220-2">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+</head>
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <div class="dashboard-layout">
+        <aside data-admin-sidebar></aside>
+        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
+        <main id="main-content" class="main-content">
+            <div class="admin-header">
+                <div>
+                    <span class="section-label">Admin Workspace</span>
+                    <h1>AI Generated Recipes</h1>
+                    <p class="text-muted">Review AI-generated recipes before they are published to the platform.</p>
+                </div>
+                <button type="button" class="btn btn-outline" data-action="export-ai-report">Export Report</button>
+            </div>
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 style="font-size: 1.1rem;">Recent AI Generations (<span id="aiRecipeCount">0</span>)</h3>
+                    <div class="flex gap-2">
+                        <select id="aiStatusFilter" class="input-field" aria-label="Filter AI recipes by status">
+                            <option value="">All statuses</option>
+                            <option value="draft">Draft</option>
+                            <option value="published">Published</option>
+                        </select>
+                    </div>
+                </div>
+                <table id="aiRecipeTable">
+                    <thead>
+                        <tr><th>Generated Recipe</th><th>User</th><th>Generation Date</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+</body>
+</html>

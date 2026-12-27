@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - Your Healthy Day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/healthy-day.css">
+    <link rel="stylesheet" href="../css/healthy-day-trackers.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/reference-pages.css?v=20261227-compact">
+    <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
+</head>
+<body class="reference-page healthy-day-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <header class="site-header" data-public-header></header>
+
+        <section class="container page-header" id="main-content">
+        <span class="section-label">Your account and recipe collection</span>
+        <h1>Your healthy day.</h1>
+        <p class="text-muted">See your nutrition targets, log meals, and track your daily totals.</p>
+    </section>
+    <section class="container mb-6" aria-labelledby="dailyTrackersHeading">
+        <div class="daily-trackers-heading"><div><span class="section-label">Your daily progress</span><h2 id="dailyTrackersHeading">Water & fasting</h2></div></div>
+        <div class="daily-tracker-grid">
+            <article class="daily-tracker-card water-tracker-summary">
+                <div class="daily-tracker-top"><span class="daily-tracker-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg></span><span class="daily-tracker-kicker">WATER TODAY</span></div>
+                <div class="daily-tracker-number"><strong id="dashboardWaterAmount">0 ml</strong><span id="dashboardWaterGoal">of 2,000 ml</span></div>
+                <div class="dashboard-tracker-bar"><span id="dashboardWaterBar"></span></div>
+                <p id="dashboardWaterGlasses">0 glasses logged</p>
+                <a href="water.html" class="daily-tracker-link">Open water tracker <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+            <article class="daily-tracker-card fasting-tracker-summary" id="dashboardFastingCard">
+                <div class="daily-tracker-top">
+                    <span class="daily-tracker-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+                    <span class="daily-tracker-kicker" id="dashboardFastingLabel">FASTING TIMER</span>
+                </div>
+                <div class="daily-tracker-number"><strong id="dashboardFastingTime" dir="ltr" role="timer">—</strong><span id="dashboardFastingPlan" dir="auto"></span></div>
+                <p id="dashboardFastingState" role="status"></p>
+                <progress id="dashboardFastingProgress" hidden value="0" max="1" aria-labelledby="dashboardFastingLabel"></progress>
+                <a href="fasting.html" class="daily-tracker-link">Open fasting timer <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+        </div>
+    </section>
+    <section class="container mb-6">
+        <div class="summary-grid">
+            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-summary"><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><div class="calorie-progress">
+                <label for="dailyCalorieProgress">Calories logged today</label>
+                <progress id="dailyCalorieProgress" value="0" max="1" hidden></progress>
+                <span id="dailyCalorieProgressText" aria-live="polite">Loading your food log…</span>
+            </div></div><div class="wellness-shortcuts">
+                <a class="btn btn-outline" href="profile.html">Edit profile targets</a>
+                <a class="btn btn-outline" href="meal-planner.html">Meal Planner</a>
+                <a class="btn btn-outline" href="ai-recipe.html">AI Chef</a>
+            </div></div>
+            <div class="macro-card"><span class="section-label">For today</span><h3>Log a meal</h3><form id="foodLogForm"><label for="foodRecipe">Recipe</label><select id="foodRecipe" class="input-field" required><option value="">Loading recipes…</option></select><div class="food-log-pair"><div><label for="foodMealType">Meal</label><select id="foodMealType" class="input-field"><option value="">Choose meal type</option></select></div><div><label for="foodServings">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" step="0.25" value="1" required></div></div><button class="btn btn-primary" type="submit">Add to today</button></form><p id="foodLogMessage" class="text-muted" role="status"></p></div>
+        </div>
+    </section>
+    <section class="container mb-6 meals-section"><h2>Today's meals</h2><dl class="daily-nutrients" id="foodLogTotals" aria-label="Today’s nutrition" aria-live="polite"></dl><div id="foodLogList" class="table-container"></div></section>
+    <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Tabkha</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div><a href="recipes.html" class="btn btn-primary healthy-recipes-link">Browse all recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
+    <footer class="site-footer tabkha-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
+                    <p>Good food brings us together. Discover, cook, and share with the world.</p>
+                </div>
+                <nav aria-label="Explore">
+                    <h2>Explore</h2>
+                    <div class="footer-links">
+                        <a href="recipes.html">All recipes</a>
+                        <a href="ai-recipe.html">AI Chef</a>
+                        <a href="ai-generator.html">Recipe Generator</a>
+                        <a href="community.html">Community</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your kitchen">
+                    <h2>Your kitchen</h2>
+                    <div class="footer-links">
+                        <a href="healthy-day.html">Healthy Day</a>
+                        <button type="button" data-requires-login="true" data-action="meal-planner">Meal Planner</button>
+                        <a href="nutrition.html">Nutrition advice</a>
+                        <a href="fasting.html">Fasting timer</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your account">
+                    <h2>Your account</h2>
+                    <div class="footer-links">
+                        <button type="button" data-requires-login="true" data-action="profile">Your profile</button>
+                        <button type="button" data-requires-login="true" data-action="favorites">Saved recipes</button>
+                    </div>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
+                <span class="footer-signoff">Made with care, served with joy.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/fasting-sync.js?v=20261227-1"></script>
+    <script src="../javascript/healthy-day-api.js?v=20261227-compact"></script>
+</body>
+</html>

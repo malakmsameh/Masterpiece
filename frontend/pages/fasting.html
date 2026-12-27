@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - Intermittent Fasting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/fasting.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
+</head>
+<body><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <header class="site-header" data-public-header></header>
+
+    <section class="container page-header" id="main-content">
+        <a href="healthy-day.html" class="btn btn-outline btn-sm" style="margin-bottom: 12px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Healthy Day
+        </a>
+        <span class="section-label">A rhythm for your day</span>
+        <h1>Intermittent fasting.</h1>
+        <p class="text-muted">Pick a plan, start the timer, and keep a record of how each day went.</p>
+    </section>
+
+    <section class="container">
+        <div class="fasting-section">
+            <div class="fasting-header">
+                <div>
+                    <span class="section-label">Your current plan</span>
+                    <h2 id="fastingTitle" style="font-size: 1.5rem;">16:8</h2>
+                    <p class="text-muted text-sm">16 hours fasting · 8 hours eating window.</p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="openFastingSettings">
+                    <i class="fa-solid fa-sliders"></i> Change plan
+                </button>
+            </div>
+
+            <div class="fasting-body">
+                <div class="fasting-timer-wrap">
+                    <svg class="fasting-ring" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="88" class="ring-bg"></circle>
+                        <circle cx="100" cy="100" r="88" class="ring-fill" id="fastingRingFill"></circle>
+                    </svg>
+                    <div class="fasting-timer-text">
+                        <div class="fasting-state" id="fastingState">Not started</div>
+                        <div class="fasting-time" id="fastingTime">00:00:00</div>
+                        <div class="fasting-target" id="fastingTarget">Goal: 16h fasting</div>
+                    </div>
+                </div>
+
+                <div class="fasting-info">
+                    <div class="fasting-stat-row">
+                        <div class="fasting-stat">
+                            <span class="fs-label">Plan</span>
+                            <strong id="fastingPlanLabel">16:8</strong>
+                        </div>
+                        <div class="fasting-stat">
+                            <span class="fs-label">Started</span>
+                            <strong id="fastingStartLabel">—</strong>
+                        </div>
+                        <div class="fasting-stat">
+                            <span class="fs-label">Today</span>
+                            <strong id="fastingTodayLabel">0h 0m</strong>
+                        </div>
+                    </div>
+
+                    <div class="fasting-actions">
+                        <button type="button" class="btn btn-primary" id="startFastBtn" disabled>
+                            <i class="fa-solid fa-play"></i> Start fasting
+                        </button>
+                        <button type="button" class="btn btn-outline" id="endFastBtn" disabled>
+                            <i class="fa-solid fa-stop"></i> End fast
+                        </button>
+                    </div>
+
+                    <div class="fasting-tip">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Your timer keeps running even if you close this page — just come back any time.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fasting-history">
+                <div class="fasting-history-head">
+                    <h3 style="font-size: 1.05rem; margin: 0;">This week</h3>
+                    <span class="text-muted text-sm" id="fastingSummaryText">0 of 0 days met goal</span>
+                </div>
+                <div class="fasting-week" id="fastingWeek"></div>
+            </div>
+        </div>
+    </section>
+
+    <dialog class="fasting-modal-content" id="fastingPlanModal"
+            aria-labelledby="fastingPlanTitle" aria-describedby="fastingPlanDescription">
+        <h3 id="fastingPlanTitle" tabindex="-1" autofocus>Choose your fasting plan</h3>
+        <p id="fastingPlanDescription">How many hours would you like to fast each day?</p>
+
+        <div class="fasting-plans" id="fastingPlans"></div>
+
+        <div class="input-group" style="margin-top: 16px;">
+            <label for="customFastHours">Custom fasting hours (optional)</label>
+            <input type="number" id="customFastHours" class="input-field"
+                   placeholder="e.g., 13" min="8" max="23" step="1">
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="cancelPlanBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="savePlanBtn">Save plan</button>
+        </div>
+    </dialog>
+
+    <footer class="site-footer tabkha-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="../index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
+                    <p>Good food brings us together. Discover, cook, and share with the world.</p>
+                </div>
+                <nav aria-label="Explore">
+                    <h2>Explore</h2>
+                    <div class="footer-links">
+                        <a href="recipes.html">All recipes</a>
+                        <a href="ai-recipe.html">AI Chef</a>
+                        <a href="ai-generator.html">Recipe Generator</a>
+                        <a href="community.html">Community</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your kitchen">
+                    <h2>Your kitchen</h2>
+                    <div class="footer-links">
+                        <a href="healthy-day.html">Healthy Day</a>
+                        <button type="button" data-requires-login="true" data-action="meal-planner">Meal Planner</button>
+                        <a href="nutrition.html">Nutrition advice</a>
+                        <a href="fasting.html">Fasting timer</a>
+                    </div>
+                </nav>
+                <nav aria-label="Your account">
+                    <h2>Your account</h2>
+                    <div class="footer-links">
+                        <button type="button" data-requires-login="true" data-action="profile">Your profile</button>
+                        <button type="button" data-requires-login="true" data-action="favorites">Saved recipes</button>
+                    </div>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
+                <span class="footer-signoff">Made with care, served with joy.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/fasting-sync.js?v=20261227-1"></script>
+    <script>
+    (function () {
+        'use strict';
+
+        const api = window.SahteinApi;
+        const fasting = window.TabkhaFasting;
+        let activeSession = null;
+        let savedPlanHours = 16;
+        let log = {};
+        let pending = false;
+        let loaded = false;
+        let refreshId = 0;
+        let loadedToken = '';
+
+        const $ = id => document.getElementById(id);
+        const getPlan = () => savedPlanHours;
+        const getLog = () => log;
+        function getState() {
+            const start = loadedToken === api.token() ? fasting.timestamp(activeSession?.started_at) : null;
+            return start === null ? null : {start};
+        }
+
+        function ymd(date) {
+            const d = new Date(date);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+        function fmtHMS(ms) {
+            if (ms < 0) ms = 0;
+            const totalSec = Math.floor(ms / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return String(h).padStart(2, '0') + ':' +
+                   String(m).padStart(2, '0') + ':' +
+                   String(s).padStart(2, '0');
+        }
+        function fmtHM(ms) {
+            if (ms < 0) ms = 0;
+            const totalMin = Math.floor(ms / 60000);
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return window.SahteinLang?.isArabic?.() ? `${h} س ${m} د` : h + 'h ' + m + 'm';
+        }
+        function fmtClock(ts) {
+            if (!ts) return '—';
+            const d = new Date(ts);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        let ticker = null;
+        function getGoalMs() { return getPlan() * 60 * 60 * 1000; }
+
+        function render() {
+            const plan = getPlan();
+            const goalMs = getGoalMs();
+            const state = getState();
+
+            if ($('fastingPlanLabel')) $('fastingPlanLabel').textContent = plan + ':' + (24 - plan);
+            if ($('fastingTarget'))    $('fastingTarget').textContent    = 'Goal: ' + plan + 'h fasting';
+            if ($('fastingTitle')) {
+                $('fastingTitle').textContent = plan + ':' + (24 - plan);
+                const sub = $('fastingTitle').parentElement.querySelector('p');
+                if (sub) sub.textContent = plan + ' hours fasting · ' + (24 - plan) + ' hours eating window.';
+            }
+
+            let elapsed = 0;
+
+            if (state && state.start) {
+                elapsed = Date.now() - state.start;
+                if ($('fastingState')) $('fastingState').textContent = 'Fasting';
+                if ($('fastingStartLabel')) $('fastingStartLabel').textContent = fmtClock(state.start);
+                if ($('startFastBtn')) $('startFastBtn').disabled = true;
+                if ($('endFastBtn'))   $('endFastBtn').disabled   = pending || !loaded;
+            } else {
+                if ($('fastingState')) $('fastingState').textContent = 'Not started';
+                if ($('fastingStartLabel')) $('fastingStartLabel').textContent = '—';
+                if ($('startFastBtn')) $('startFastBtn').disabled = pending || !loaded || !api.token();
+                if ($('endFastBtn'))   $('endFastBtn').disabled   = true;
+            }
+
+            if ($('fastingTime')) $('fastingTime').textContent = fmtHMS(elapsed);
+
+            const ratio = Math.min(elapsed / goalMs, 1);
+            const circumference = 552.92;
+            const ringFill = $('fastingRingFill');
+            if (ringFill) {
+                ringFill.style.strokeDashoffset = String(circumference * (1 - ratio));
+                ringFill.classList.toggle('complete', ratio >= 1);
+            }
+
+            const today = ymd(new Date());
+            const log = getLog();
+            const todayHours = log[today] && typeof log[today].hours === 'number'
+                ? log[today].hours
+                : (state && state.start ? elapsed / 3600000 : 0);
+            if ($('fastingTodayLabel')) {
+                $('fastingTodayLabel').textContent = fmtHM(todayHours * 3600000);
+            }
+
+            renderWeek(log, plan, state);
+        }
+
+        function renderWeek(log, plan, state) {
+            const container = $('fastingWeek');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const today = new Date();
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const start = new Date(today);
+            start.setDate(today.getDate() - today.getDay());
+
+            let metCount = 0, loggedCount = 0;
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                const key = ymd(d);
+                const isToday = key === ymd(today);
+                const entry = log[key];
+
+                let hours = 0;
+                let status = 'empty';
+                let label = '—';
+
+                if (entry && typeof entry.hours === 'number') {
+                    hours = entry.hours;
+                    loggedCount++;
+                    if (hours >= plan) { status = 'met'; label = 'Met'; metCount++; }
+                    else               { status = 'missed'; label = 'Missed'; }
+                } else if (isToday && state && state.start) {
+                    const liveHours = (Date.now() - state.start) / 3600000;
+                    hours = liveHours;
+                    label = 'Live';
+                    status = liveHours >= plan ? 'met' : 'empty';
+                }
+
+                const cell = document.createElement('div');
+                cell.className = 'fasting-day ' + status + (isToday ? ' today' : '');
+                cell.innerHTML =
+                    '<span class="fd-name">' + dayNames[d.getDay()] + ' ' + d.getDate() + '</span>' +
+                    '<span class="fd-hours">' + (hours > 0 ? hours.toFixed(1) + 'h' : '—') + '</span>' +
+                    '<span class="fd-status">' + label + '</span>';
+                container.appendChild(cell);
+            }
+
+            if ($('fastingSummaryText')) {
+                $('fastingSummaryText').textContent =
+                    metCount + ' of ' + loggedCount + ' logged day' +
+                    (loggedCount === 1 ? '' : 's') + ' met goal';
+            }
+        }
+
+        function startTicker() {
+            stopTicker();
+            ticker = setInterval(render, 1000);
+        }
+        function stopTicker() {
+            if (ticker) { clearInterval(ticker); ticker = null; }
+        }
+
+        async function startFast() {
+            const token = api.token();
+            if (!loaded || pending || !token || getState()) return;
+            pending = true;
+            render();
+            try {
+                const result = await api.request('/user/fasting/sessions', {method:'POST'});
+                if (token !== api.token()) return;
+                if (fasting.timestamp(result.session?.started_at) === null) throw new Error('Your fast started, but its start time could not be loaded.');
+                activeSession = result.session;
+                loadedToken = token;
+                window.showToast?.('Fasting started. Good luck!');
+            } catch(error) {
+                window.showToast?.(error.message,true);
+            } finally {
+                pending = false;
+                fasting.changed();
+                loadFastingData();
+                render();
+            }
+        }
+
+        async function endFast() {
+            const token = api.token();
+            const state = getState();
+            if (!loaded || pending || !token || !state || !activeSession) return;
+            pending = true;
+            render();
+            try {
+                await api.request(`/user/fasting/sessions/${activeSession.id}/finish`, {method:'PATCH'});
+                if (token !== api.token()) return;
+                activeSession = null;
+                window.showToast?.('Fast ended and logged.');
+            } catch(error) {
+                window.showToast?.(error.message,true);
+            } finally {
+                pending = false;
+                fasting.changed();
+                loadFastingData();
+                render();
+            }
+        }
+
+        let selectedPlan = 16;
+
+        function renderPlanChips() {
+            const wrap = $('fastingPlans');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            PLANS.forEach(function (h) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'fasting-plan-chip' + (h === selectedPlan ? ' selected' : '');
+                chip.dataset.hours = h;
+                chip.innerHTML = '<strong dir="ltr">' + h + ':' + (24 - h) + '</strong><span>Hours of fasting</span>';
+                chip.setAttribute('aria-pressed', String(h === selectedPlan));
+                chip.addEventListener('click', function () {
+                    selectedPlan = h;
+                    if ($('customFastHours')) $('customFastHours').value = '';
+                    wrap.querySelectorAll('.fasting-plan-chip').forEach(button => {
+                        button.classList.toggle('selected', button === chip);
+                        button.setAttribute('aria-pressed', String(button === chip));
+                    });
+                });
+                wrap.appendChild(chip);
+            });
+        }
+
+        function openPlanModal() {
+            selectedPlan = getPlan();
+            if ($('customFastHours')) $('customFastHours').value = '';
+            renderPlanChips();
+            $('fastingPlanModal').showModal();
+        }
+        function closePlanModal() {
+            $('fastingPlanModal').close();
+        }
+
+        async function savePlan() {
+            const field = $('customFastHours');
+            if (!field.reportValidity()) return;
+            const hours = field.value === '' ? selectedPlan : field.valueAsNumber;
+
+            try {
+                await window.SahteinApi.request('/user/fasting/schedule',{method:'PUT',body:{name:`${hours}:${24-hours}`,fasting_hours:hours,eating_hours:24-hours}});
+                savedPlanHours=hours;
+                fasting.changed();
+            } catch(error) { window.showToast?.(error.message,true); return; }
+            closePlanModal();
+            render();
+            if (window.showToast) window.showToast('Fasting plan set to ' + hours + ':' + (24 - hours) + '.');
+        }
+
+        async function init() {
+            if ($('openFastingSettings')) $('openFastingSettings').addEventListener('click', openPlanModal);
+            if ($('cancelPlanBtn'))       $('cancelPlanBtn').addEventListener('click', closePlanModal);
+            if ($('savePlanBtn'))         $('savePlanBtn').addEventListener('click', savePlan);
+            if ($('startFastBtn'))        $('startFastBtn').addEventListener('click', startFast);
+            if ($('endFastBtn'))          $('endFastBtn').addEventListener('click', endFast);
+
+            const modal = $('fastingPlanModal');
+            if (modal) {
+                modal.addEventListener('click', function (event) {
+                    const bounds = modal.getBoundingClientRect();
+                    if (event.target === modal && (event.clientX < bounds.left || event.clientX > bounds.right ||
+                        event.clientY < bounds.top || event.clientY > bounds.bottom)) closePlanModal();
+                });
+            }
+
+            loadFastingData();
+            fasting.watch(loadFastingData);
+            startTicker();
+            render();
+        }
+
+        async function loadFastingData() {
+            if (pending) return;
+            const request = ++refreshId;
+            const token = api.token();
+            if (token !== loadedToken) {
+                activeSession = null;
+                savedPlanHours = 16;
+                log = {};
+                loaded = false;
+                render();
+            }
+            if (!token) return;
+            const isCurrent = () => !pending && request === refreshId && token === api.token();
+            try {
+                const {schedule, active_session: session} = await fasting.status();
+                if (!isCurrent()) return;
+                activeSession = session;
+                loadedToken = token;
+                loaded = true;
+                const hours = Number(schedule?.fasting_hours);
+                savedPlanHours = hours >= 8 && hours <= 23 ? hours : 16;
+                render();
+            } catch (error) {
+                if (!isCurrent()) return;
+                window.showToast?.(`Fasting data could not be loaded: ${error.message}`,true);
+                return;
+            }
+            try {
+                const {sessions = []} = await api.request('/user/fasting/sessions?from='+ymd(new Date(Date.now()-7*86400000)), {cache:'no-store'});
+                if (!isCurrent()) return;
+                const entries = {};
+                for (const session of sessions) {
+                    if (session.status === 'active') continue;
+                    const start = fasting.timestamp(session.started_at);
+                    const end = fasting.timestamp(session.ended_at);
+                    if (start === null || end === null || end < start) continue;
+                    const key = ymd(new Date(start));
+                    entries[key] ||= {hours:0,goal:getPlan(),endedAt:null};
+                    entries[key].hours += (end-start)/3600000;
+                }
+                log = entries;
+                render();
+            } catch (error) {
+                if (isCurrent()) window.showToast?.(`Fasting history could not be loaded: ${error.message}`,true);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+    </script>
+</body>
+</html>

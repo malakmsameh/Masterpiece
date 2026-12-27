@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha - Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261220-1">
+    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css">
+</head>
+<body class="account-entry"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <main class="account-shell">
+        <div class="account-visual">
+            <img src="../assets/editorial/kitchen-prep.webp" width="900" height="1350" alt="">
+            <h2>Make yourself at home.</h2>
+            <p>Save the recipes you love and plan what to cook next.</p>
+        </div>
+        <div class="account-form-area" id="main-content" tabindex="-1">
+    <div class="auth-card">
+        <div class="account-tools">
+            <a href="../index.html" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Tabkha</a>
+            <div class="account-controls"></div>
+        </div>
+
+        <div class="auth-logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></div>
+        <h1 class="account-title">Your kitchen, your way.</h1>
+        <p class="auth-subtitle">Sign in or create your Tabkha account.</p>
+
+        <!-- Tabs: Sign in / Sign up -->
+        <div class="auth-tabs" role="group" aria-label="Account access">
+            <button type="button" class="auth-tab active" data-tab="signin" aria-pressed="true" aria-controls="signinForm">Sign in</button>
+            <button type="button" class="auth-tab" data-tab="signup" aria-pressed="false" aria-controls="signupForm">Create account</button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form class="auth-form active" id="signinForm" action="../index.html" method="get">
+            <div class="input-group">
+                <label for="signin-email">Email address</label>
+                <input type="email" id="signin-email" class="input-field" autocomplete="username"
+                       placeholder="you@example.com" required>
+            </div>
+            <div class="input-group">
+                <label for="signin-password">Password</label>
+                <input type="password" id="signin-password" class="input-field" autocomplete="current-password"
+                       placeholder="••••••••" required>
+            </div>
+            <p class="auth-form-message" role="alert"></p>
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign in
+            </button>
+            <p class="form-helper">
+                New to Tabkha? <a href="#" data-switch="signup">Create an account</a>
+            </p>
+
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form class="auth-form" id="signupForm" hidden action="../index.html" method="get">
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="signup-firstname">First name</label>
+                    <input type="text" id="signup-firstname" class="input-field" autocomplete="given-name"
+                           placeholder="First name" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-lastname">Last name</label>
+                    <input type="text" id="signup-lastname" class="input-field" autocomplete="family-name"
+                           placeholder="Last name" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="signup-email">Email address</label>
+                <input type="email" id="signup-email" class="input-field" autocomplete="email"
+                       placeholder="you@example.com" required>
+            </div>
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" class="input-field" autocomplete="new-password"
+                           placeholder="••••••••" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-confirm">Confirm</label>
+                    <input type="password" id="signup-confirm" class="input-field" autocomplete="new-password"
+                           placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <!-- Password requirements checklist -->
+            <ul class="pw-checklist" id="pwChecklist">
+                <li data-rule="length"><i class="fa-regular fa-circle-check"></i> Password must be at least 8 characters.</li>
+                <li data-rule="number"><i class="fa-regular fa-circle-check"></i> Have at least 1 number.</li>
+                <li data-rule="special"><i class="fa-regular fa-circle-check"></i> Contain at least 1 special character ((!@#$%&))</li>
+            </ul>
+            <div class="pw-match" id="pwMatch">
+                <i class="fa-regular fa-circle-check"></i>
+                <span>Passwords match.</span>
+            </div>
+
+            <p class="auth-form-message" role="alert"></p>
+            <button type="submit" class="btn-submit">
+                <i class="fa-solid fa-user-plus"></i> Create account
+            </button>
+            <p class="form-helper">
+                Already have an account? <a href="#" data-switch="signin">Sign in</a>
+            </p>
+        </form>
+        <p class="form-helper" style="text-align:center;margin:16px auto 0;">Administrator? <a href="admin-login.html">Admin sign in</a></p>
+    </div>
+        </div>
+    </main>
+
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+	 <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
+
+    <script src="../javascript/auth-presentation.js"></script>
+    <script src="../javascript/login.js?v=20261220-1"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>الدفع التجريبي | Tabkha</title>
+    <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/test-billing.css?v=3">
+</head>
+<body class="billing-page">
+    <header class="billing-top" data-no-translate>
+        <a href="../index.html" aria-label="طبخة · Tabkha"><img src="../assets/brand/symbol.svg" width="35" height="35" alt=""> <span data-copy="brand">طبخة</span></a>
+        <div><button type="button" class="btn btn-outline" id="billingLang">English</button>
+        <a href="meal-planner.html" data-copy="planner">مخطّط الوجبات</a></div>
+    </header>
+    
+<main class="billing-shell billing-shell-narrow" id="billingCheckout" data-no-translate>
+    <a href="subscribe.html" id="billingBack" class="billing-back" data-copy="back">رجوع للباقات</a>
+    <div class="billing-hero billing-hero-compact">
+        <p class="billing-kicker" data-copy="checkout">الدفع التجريبي</p>
+        <h1 id="checkoutTitle" data-copy="review">راجعي اشتراكك</h1>
+        <p class="billing-lead" data-copy="reviewNote">تأكّدي من الباقة والسعر قبل الانتقال لصفحة Stripe.</p>
+    </div>
+    <section class="billing-card billing-review" id="billingReview" hidden>
+        <div class="billing-summary">
+            <p class="billing-caption" data-copy="summary">ملخّص اشتراكك</p>
+            <h2 id="planLabel"></h2>
+            <p class="billing-price" id="planPrice"></p>
+        </div>
+        <div class="billing-payment">
+            <h2 data-copy="secure">الدفع عبر Stripe</h2>
+            <p data-copy="hosted">بيانات البطاقة بتندخل على صفحة Stripe، مش على طبخة.</p>
+            <div class="billing-test-card">
+                <strong data-copy="testCard">بطاقة الاختبار</strong>
+                <bdi class="billing-card-number" dir="ltr">4242 4242 4242 4242</bdi>
+                <small data-copy="expiryNote">تاريخ مستقبلي وأي ٣ أرقام للـCVC. لا تستخدمي بطاقة حقيقية.</small>
+            </div>
+            <button class="btn btn-primary" type="button" id="billingPay" data-copy="pay" disabled>كمّلي على Stripe</button>
+        </div>
+    </section>
+    <aside class="billing-notice" aria-label="Stripe test mode"><span class="billing-dot" aria-hidden="true"></span><div><strong data-copy="sandbox">وضع الاختبار</strong><p data-copy="test">الأسعار للعرض التجريبي، وما في خصم حقيقي.</p><p id="billingStatus" class="billing-status" role="status"></p></div></aside>
+    <div class="billing-actions">
+        <button type="button" class="btn btn-outline" id="billingRefresh" data-copy="refresh" hidden>تحقّقي من الدفع</button>
+        <a href="meal-planner.html" class="btn btn-primary" id="billingSuccessLink" hidden data-copy="planner">مخطّط الوجبات</a>
+    </div>
+</main>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261227-pot"></script>
+    <script src="../javascript/auth-guard.js?v=20261227-billing"></script>
+    <script src="../javascript/test-billing.js?v=3"></script>
+</body>
+</html>

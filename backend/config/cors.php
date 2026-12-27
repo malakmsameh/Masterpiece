@@ -19,7 +19,11 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => [env('FRONTEND_URL', 'http://localhost:3000')],
+    'allowed_origins' => array_values(array_unique(array_filter(array_merge(
+        ['http://localhost', 'http://127.0.0.1', 'http://localhost:5500', 'http://127.0.0.1:5500', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:8080', 'http://127.0.0.1:8080'],
+        explode(',', (string) env('FRONTEND_URLS', '')),
+        [env('FRONTEND_URL', '')]
+    )))),
 
     'allowed_origins_patterns' => [],
 

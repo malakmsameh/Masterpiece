@@ -1,0 +1,18 @@
+.daily-trackers-heading{margin:26px 0 14px;display:flex;justify-content:space-between;align-items:end}
+.daily-trackers-heading h2{font-family:var(--font-serif);font-size:1.5rem;margin-top:2px}
+.daily-tracker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.daily-tracker-card{min-width:0;padding:22px 24px;border:1px solid var(--border-color);border-radius:18px;background:var(--bg-white);box-shadow:var(--shadow-sm)}
+.daily-tracker-top{display:flex;align-items:center;gap:10px}
+.daily-tracker-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#eaf5fb;color:#2875a1;font-size:1.05rem}
+.fasting-tracker-summary .daily-tracker-icon{background:var(--accent-orange-light);color:var(--accent-orange)}
+.daily-tracker-kicker{font-size:.68rem;font-weight:700;letter-spacing:1.1px;color:var(--text-muted)}
+.daily-tracker-number{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:18px 0 6px}
+.daily-tracker-number strong{font-family:var(--font-serif);font-size:clamp(1.7rem,3vw,2.25rem);line-height:1.1;color:var(--text-main)}
+.daily-tracker-number span{font-size:.82rem;color:var(--text-muted)}
+.daily-tracker-card>p{font-size:.8rem;color:var(--text-muted);margin:10px 0 14px}
+.dashboard-tracker-bar{height:8px;overflow:hidden;border-radius:999px;background:var(--bg-cream);margin:12px 0}
+.dashboard-tracker-bar span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#78c8e9,#2473a1);transition:width .35s ease}
+.daily-tracker-link{display:inline-flex;align-items:center;gap:8px;margin-top:4px;color:var(--accent-green);font-size:.84rem;font-weight:700}
+.daily-tracker-link i{transition:transform .2s ease}
+.daily-tracker-link:hover i{transform:translateX(3px)}
+@media(max-width:700px){.daily-tracker-grid{grid-template-columns:1fr}.daily-tracker-card{padding:20px}}

@@ -1,0 +1,659 @@
+/* =========================================================================
+   Sahtein — shared.js
+   Loaded on every page (right before </body>).
+   - Highlights the current nav link.
+   - Wires up the mobile hamburger menu.
+   - Provides a global showToast() to replace alert().
+   - Provides a catch-all toast for unhandled data-action buttons.
+   - Syncs the header avatar from localStorage.
+   - Handles toggle-favorite globally (heart icon toggle on any card).
+   ========================================================================= */
+(function () {
+    'use strict';
+
+    const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    window.SahteinApi = window.SahteinApi || {
+        base: apiBase,
+        token: function () { try { return localStorage.getItem('sahtein_user_token') || ''; } catch (_) { return ''; } },
+        user: function () { try { return JSON.parse(localStorage.getItem('sahtein_user') || 'null'); } catch (_) { return null; } },
+        saveSession: function (payload) {
+            localStorage.setItem('sahtein_user_token', payload.token);
+            localStorage.setItem('sahtein_user', JSON.stringify(payload.user));
+            localStorage.setItem('sahtein_logged_in', 'true');
+        },
+        clearSession: function () {
+            localStorage.removeItem('sahtein_user_token');
+            localStorage.removeItem('sahtein_user');
+            localStorage.removeItem('sahtein_logged_in');
+        },
+        request: async function (path, options) {
+            const config = options || {};
+            const locale = window.SahteinLang?.getLanguage?.() || window.SahteinLang?.locale || 'ar';
+            if (/^\/(?:recipes(?:\/|\?|$)|categories(?:\?|$)|lookups(?:\?|$)|recipe-assistant(?:\/|\?|$)|user\/(?:favorites|meal-plans|food-logs|disliked-ingredients|preferences|recipe-assistant\/conversations)(?:\/|\?|$))/.test(path) && !/[?&]locale=/.test(path)) {
+                path += `${path.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`;
+            }
+            const headers = Object.assign({ Accept: 'application/json' }, config.headers || {});
+            const token = this.token();
+            if (token) headers.Authorization = `Bearer ${token}`;
+            if (config.body && typeof config.body !== 'string') {
+                headers['Content-Type'] = 'application/json';
+                config.body = JSON.stringify(config.body);
+            }
+            let response;
+            try {
+                const includeGuestCookie = /^\/ai-recipes(?:\/|\?|$)/.test(path);
+                response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers, credentials: includeGuestCookie ? 'include' : (config.credentials || 'same-origin') }));
+            } catch (error) {
+                if (error instanceof TypeError) {
+                    throw new Error(`Cannot reach the Tabkha API at ${this.base}. Make sure Laravel is running and this page's local origin is allowed by the backend CORS settings.`);
+                }
+                throw error;
+            }
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
+                const error = new Error(validation || payload.message || 'The request could not be completed.');
+                error.status = response.status;
+                throw error;
+            }
+            return payload;
+        }
+    };
+
+    // Signed-in users get the recipe helper as a floating site-wide widget.
+    // Admin workspace and authentication screens keep their own focused UI.
+    const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const isAdminScreen = currentFile.startsWith('admin-');
+    const isAuthScreen = currentFile === 'login.html' || currentFile === 'admin-login.html';
+    if (!isAdminScreen && !isAuthScreen && isLoggedIn()) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = (/\/pages\//.test(location.pathname) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
+        document.head.appendChild(css);
+        const widgetScript = document.createElement('script');
+        widgetScript.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261227-mini-chef-avatar';
+        widgetScript.defer = true;
+        document.body.appendChild(widgetScript);
+    }
+
+    /* ---------- Login flag (shared) ---------- */
+    function isLoggedIn() {
+        try {
+            return Boolean(localStorage.getItem('sahtein_user_token'));
+        } catch (err) {
+            return false;
+        }
+    }
+
+    /* ---------- Shared public navigation ---------- */
+    const header = document.querySelector('.site-header');
+    const inPages = /\/pages\//.test(location.pathname);
+    const pages = inPages ? '' : 'pages/';
+    if (header?.hasAttribute('data-public-header')) {
+        mountPublicHeader();
+    }
+
+    function mountPublicHeader() {
+        const home = inPages ? '../index.html' : 'index.html';
+        header.innerHTML = `
+            <div class="container header-inner">
+                <a href="${home}" class="logo"><span class="brand-lockup" data-no-translate>
+                    <span class="brand-symbol" data-header-brand-motion aria-hidden="true"></span>
+                    <span class="brand-en" lang="en" dir="ltr">tabkha</span>
+                    <span class="brand-ar" lang="ar" dir="rtl">طبخة</span>
+                </span></a>
+                <nav class="nav-links" aria-label="Main navigation"></nav>
+                <div class="header-actions">
+                    <button type="button" class="icon-btn" data-requires-login="true" data-action="favorites"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+                    <button type="button" class="icon-btn" data-requires-login="true" data-action="profile"><i class="fa-regular fa-user" aria-hidden="true"></i></button>
+                </div>
+            </div>`;
+        mountHeaderBrandMotion(home);
+        const links = [
+            [home, 'Home'],
+            [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html']],
+            [`${pages}healthy-day.html`, 'Healthy Day', ['water.html', 'fasting.html']],
+            [`${pages}meal-planner.html`, 'Meal Planner'],
+            [`${pages}community.html`, 'Community'],
+            [`${pages}nutrition.html`, 'Nutrition'],
+            [`${pages}ai-recipe.html`, 'AI Chef'],
+            [`${pages}ai-generator.html`, 'Recipe Generator'],
+        ];
+        const nav = header.querySelector('.nav-links');
+        for (const [href, label, related = []] of links) {
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = label;
+            const isCurrent = href.split('/').pop() === currentFile;
+            if (isCurrent || related.includes(currentFile)) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', isCurrent ? 'page' : 'location');
+            }
+            nav.append(link);
+        }
+    }
+
+    function mountHeaderBrandMotion(home) {
+        const mark = header.querySelector('[data-header-brand-motion]');
+        const link = mark?.closest('a');
+        if (!link || !window.matchMedia) return;
+        const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const assetPath = home.replace(/index\.html$/, 'assets/brand/');
+        let image = null;
+        let replay = 0;
+        let timeout;
+
+        function settle() {
+            clearTimeout(timeout);
+            image?.remove();
+            image = null;
+            mark.classList.remove('brand-symbol-playing');
+        }
+
+        function play() {
+            if (preference.matches || image) return;
+            const clip = new Image();
+            clip.alt = '';
+            clip.className = 'header-brand-clip';
+            image = clip;
+            clip.addEventListener('load', () => {
+                if (image !== clip) return;
+                mark.classList.add('brand-symbol-playing');
+                clearTimeout(timeout);
+                timeout = setTimeout(settle, 2400);
+            }, { once: true });
+            clip.addEventListener('error', () => { if (image === clip) settle(); }, { once: true });
+            mark.append(clip);
+            const dark = document.documentElement.dataset.theme === 'dark';
+            timeout = setTimeout(settle, 5000);
+            clip.src = assetPath + (dark ? 'pot-motion-dark.svg' : 'pot-motion.svg') + '?play=' + Date.now() + '-' + (++replay);
+        }
+
+        link.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') play(); });
+        link.addEventListener('focus', () => { if (link.matches(':focus-visible')) play(); });
+        preference.addEventListener('change', settle);
+        if (currentFile === 'index.html') {
+            let seen = false;
+            try {
+                seen = sessionStorage.getItem('tabkha-header-brand-played') === '1';
+                if (!seen && !preference.matches) sessionStorage.setItem('tabkha-header-brand-played', '1');
+            } catch (_) {}
+            if (!seen) requestAnimationFrame(play);
+        }
+    }
+
+    /* ---------- Styled header icon tooltips ---------- */
+    function translated(value) {
+        return window.SahteinLang?.t?.(value) || value;
+    }
+
+    function refreshHeaderLabels() {
+        document.querySelectorAll('.header-actions .icon-btn').forEach(function (button) {
+            const action = button.dataset.action;
+            let label = button.getAttribute('title');
+            if (action === 'profile') label = isLoggedIn() ? 'Your profile' : 'Sign in to view profile';
+            else if (action === 'favorites') label = isLoggedIn() ? 'Saved recipes' : 'Sign in to save favorites';
+            else if (action === 'sign-out') {
+                label = 'Sign out';
+                const icon = button.querySelector('svg');
+                if (icon) icon.style.transform = document.documentElement.dir === 'rtl' ? 'scaleX(-1)' : '';
+            }
+            if (!label) return;
+            label = translated(label);
+            button.setAttribute('data-tooltip', label);
+            button.setAttribute('aria-label', label);
+            if (action && `${action}.html` === currentFile) button.setAttribute('aria-current', 'page');
+            button.removeAttribute('title');
+        });
+    }
+    refreshHeaderLabels();
+
+    /* ---------- Mobile hamburger menu ---------- */
+    if (header) {
+        let toggle = header.querySelector('.nav-toggle');
+        if (!toggle) {
+            toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'nav-toggle';
+            toggle.setAttribute('aria-label', translated('Toggle menu'));
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+
+            const actions = header.querySelector('.header-actions');
+            if (actions && actions.parentNode) {
+                actions.parentNode.insertBefore(toggle, actions.nextSibling);
+            } else {
+                const inner = header.querySelector('.header-inner');
+                if (inner) inner.appendChild(toggle);
+            }
+        }
+
+        const navLinks = header.querySelector('.nav-links');
+        const collapsedMenu = window.matchMedia('(max-width: 1199px)');
+        if (navLinks) {
+            navLinks.id ||= 'siteNavigation';
+            navLinks.setAttribute('aria-label', translated('Main navigation'));
+            toggle.setAttribute('aria-controls', navLinks.id);
+        }
+
+        function addMenuLink(action, label, href, requiresLogin) {
+            if (!navLinks || navLinks.querySelector(`[data-menu-account-link="${action}"]`)) return;
+            const link = document.createElement('a');
+            link.href = href;
+            if (action !== 'sign-in') link.dataset.action = action;
+            link.dataset.menuAccountLink = action;
+            if (requiresLogin) link.dataset.requiresLogin = 'true';
+            if (href.split('/').pop() === currentFile) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
+            link.textContent = translated(label);
+            navLinks.appendChild(link);
+        }
+
+        function refreshAccountLinks() {
+            const signedIn = isLoggedIn();
+            const actions = header.matches('[data-public-header]') ? header.querySelector('.header-actions') : null;
+            const oldIcon = actions?.querySelector('[data-action="sign-out"]');
+            if (signedIn && actions && !oldIcon) {
+                const logout = document.createElement('button');
+                logout.type = 'button';
+                logout.className = 'icon-btn';
+                logout.dataset.action = 'sign-out';
+                logout.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-5-5 5 5-5 5"/></svg>';
+                const profile = actions.querySelector('[data-action="profile"]');
+                if (profile) profile.after(logout);
+                else actions.append(logout);
+            }
+            if (!signedIn) oldIcon?.remove();
+            if (navLinks) {
+                addMenuLink('profile', 'Your profile', pages+'profile.html', true);
+                addMenuLink('favorites', 'Saved recipes', pages+'favorites.html', true);
+                if (!signedIn) addMenuLink('sign-in', 'Sign in', pages+'login.html', false);
+                else if (!actions) addMenuLink('sign-out', 'Sign out', '#', false);
+                navLinks.querySelectorAll('[data-menu-account-link]').forEach(link => {
+                    const key = link.dataset.menuAccountLink;
+                    if ((key === 'sign-in' && signedIn) || (key === 'sign-out' && (!signedIn || actions))) {
+                        link.remove();
+                        return;
+                    }
+                    const label = key === 'profile' ? 'Your profile' : key === 'favorites' ? 'Saved recipes' : key === 'sign-out' ? 'Sign out' : 'Sign in';
+                    link.textContent = translated(label);
+                });
+            }
+            refreshHeaderLabels();
+        }
+
+        refreshAccountLinks();
+
+        function setOpen(isOpen, restoreFocus) {
+            const collapsible = collapsedMenu.matches;
+            const menuOpen = collapsible && isOpen;
+            header.classList.toggle('nav-open', menuOpen);
+            toggle.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+            document.body.classList.toggle('nav-menu-open', menuOpen);
+            if (navLinks) {
+                navLinks.setAttribute('aria-hidden', collapsible && !menuOpen ? 'true' : 'false');
+                navLinks.inert = collapsible && !menuOpen;
+            }
+            const icon = toggle.querySelector('i');
+            if (icon) {
+                icon.className = menuOpen
+                    ? 'fa-solid fa-xmark'
+                    : 'fa-solid fa-bars';
+            }
+            if (!isOpen && restoreFocus) toggle.focus();
+        }
+
+        function refreshToggleLabel() {
+            toggle.setAttribute('aria-label', translated('Toggle menu'));
+            navLinks?.setAttribute('aria-label', translated('Main navigation'));
+        }
+        refreshToggleLabel();
+
+        setOpen(false);
+
+        toggle.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const opening = !header.classList.contains('nav-open');
+            setOpen(opening);
+            if (opening) navLinks?.querySelector('a[href]')?.focus({ preventScroll: true });
+        });
+
+        navLinks?.addEventListener('click', function (event) {
+            if (event.target.closest('a[href]')) setOpen(false, header.classList.contains('nav-open'));
+        });
+
+        header.addEventListener('focusout', function (event) {
+            if (event.relatedTarget && !header.contains(event.relatedTarget) && header.classList.contains('nav-open')) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (header.classList.contains('nav-open') && !header.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && header.classList.contains('nav-open')) setOpen(false, true);
+        });
+
+        collapsedMenu.addEventListener('change', () => setOpen(false));
+
+        window.addEventListener('tabkha:language-ready', refreshAccountLinks);
+        window.addEventListener('tabkha:language-ready', refreshToggleLabel);
+        window.addEventListener('tabkha:language-ready', refreshHeaderLabels);
+        window.addEventListener('tabkha:language-changed', refreshAccountLinks);
+        window.addEventListener('tabkha:language-changed', refreshToggleLabel);
+        window.addEventListener('tabkha:language-changed', refreshHeaderLabels);
+    }
+
+    /* ---------- Global toast helper ---------- */
+    function ensureToastElement() {
+        let toast = document.getElementById('sahteinToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'sahteinToast';
+            toast.className = 'sahtein-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.setAttribute('aria-atomic', 'true');
+            const icon = document.createElement('i');
+            icon.setAttribute('aria-hidden', 'true');
+            const message = document.createElement('span');
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'sahtein-toast-dismiss';
+            close.setAttribute('aria-label', window.SahteinLang?.t('Dismiss notification') || 'Dismiss notification');
+            close.textContent = '×';
+            close.addEventListener('click', function () {
+                clearTimeout(window.__sahteinToastTimer);
+                toast.classList.remove('show');
+            });
+            toast.append(icon, message, close);
+            document.body.appendChild(toast);
+        }
+        return toast;
+    }
+
+    window.showToast = function (message, isError) {
+        const toast = ensureToastElement();
+        const msg = toast.querySelector('span');
+        const icon = toast.querySelector('i');
+        msg.textContent = window.SahteinLang?.t(message) || message;
+        toast.classList.toggle('error', !!isError);
+        toast.setAttribute('role', isError ? 'alert' : 'status');
+        toast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+        icon.className = isError
+            ? 'fa-solid fa-circle-exclamation'
+            : 'fa-solid fa-circle-check';
+        toast.querySelector('.sahtein-toast-dismiss')?.setAttribute('aria-label', window.SahteinLang?.t('Dismiss notification') || 'Dismiss notification');
+        toast.classList.add('show');
+
+        clearTimeout(window.__sahteinToastTimer);
+        window.__sahteinToastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+        }, isError ? 6500 : 4500);
+    };
+
+    function openTabkhaDialog(options) {
+        const settings = options || {};
+        const t = value => window.SahteinLang?.t(value) || value;
+        const previousFocus = document.activeElement;
+        const backdrop = document.createElement('div');
+        backdrop.className = 'tabkha-dialog-backdrop';
+        const form = document.createElement('form');
+        form.className = 'tabkha-dialog';
+        form.setAttribute('role', 'dialog');
+        form.setAttribute('aria-modal', 'true');
+        const titleId = `tabkhaDialogTitle-${Date.now()}`;
+        form.setAttribute('aria-labelledby', titleId);
+        const title = document.createElement('h2');
+        title.id = titleId;
+        title.textContent = t(settings.title || (settings.input ? 'Update details' : 'Please confirm'));
+        const message = document.createElement('p');
+        message.textContent = t(settings.message || '');
+        form.append(title, message);
+
+        let field = null;
+        if (settings.input) {
+            const label = document.createElement('label');
+            label.textContent = t(settings.inputLabel || 'Value');
+            field = document.createElement('input');
+            field.type = settings.inputType || 'text';
+            field.value = settings.defaultValue ?? '';
+            if (settings.inputType === 'number') {
+                field.min = settings.min ?? '0.01';
+                field.step = settings.step ?? 'any';
+                field.inputMode = 'decimal';
+            }
+            label.appendChild(field);
+            form.appendChild(label);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'tabkha-dialog-actions';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.textContent = t(settings.cancelLabel || 'Cancel');
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.dataset.dialogSubmit = '';
+        submit.textContent = t(settings.confirmLabel || (settings.input ? 'Save' : 'Continue'));
+        actions.append(cancel, submit);
+        if (document.body.classList.contains('admin-workspace')) {
+            const body = document.createElement('div');
+            body.className = 'admin-dialog-body';
+            body.append(...form.children);
+            form.classList.add('admin-dialog-pinned');
+            form.appendChild(body);
+        }
+        form.appendChild(actions);
+        backdrop.appendChild(form);
+
+        return new Promise(resolve => {
+            let finished = false;
+            const finish = value => {
+                if (finished) return;
+                finished = true;
+                document.removeEventListener('keydown', onKeyDown, true);
+                backdrop.remove();
+                document.body.classList.toggle('modal-open', Boolean(document.querySelector('.modal-overlay.active,.tax-modal.open')));
+                if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+                resolve(value);
+            };
+            const focusable = () => [...form.querySelectorAll('button:not([disabled]),input:not([disabled])')];
+            const onKeyDown = event => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    finish(settings.input ? null : false);
+                } else if (event.key === 'Tab') {
+                    const items = focusable();
+                    const first = items[0], last = items[items.length - 1];
+                    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+                }
+            };
+            cancel.addEventListener('click', () => finish(settings.input ? null : false));
+            backdrop.addEventListener('click', event => {
+                if (event.target === backdrop) finish(settings.input ? null : false);
+            });
+            form.addEventListener('submit', event => {
+                event.preventDefault();
+                if (field && !field.reportValidity()) return;
+                finish(field ? field.value : true);
+            });
+            document.addEventListener('keydown', onKeyDown, true);
+            document.body.appendChild(backdrop);
+            document.body.classList.add('modal-open');
+            (field || cancel).focus();
+        });
+    }
+
+    window.confirmDialog = message => openTabkhaDialog({ message });
+    window.promptDialog = (message, defaultValue, options) => openTabkhaDialog({ ...(options || {}), message, defaultValue, input: true });
+
+    /* ---------- Global avatar sync ---------- */
+    function getStoredProfile(key) {
+        try {
+            return JSON.parse(localStorage.getItem(key)) || {};
+        } catch (err) {
+            return {};
+        }
+    }
+
+    function renderHeaderAvatars() {
+        const user = getStoredProfile('sahtein_user');
+        const admin = getStoredProfile('sahtein_admin');
+        const src = isLoggedIn() ? (user.avatar || admin.avatar || '') : '';
+
+        document.querySelectorAll('.header-actions .icon-btn[data-action="profile"]').forEach(function (btn) {
+            if (src) {
+                const image = document.createElement('img');
+                image.src = src;
+                image.alt = 'Profile';
+                image.style.cssText = 'width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;';
+                btn.replaceChildren(image);
+            } else {
+                btn.innerHTML = '<i class="fa-regular fa-user"></i>';
+            }
+        });
+    }
+
+    window.renderHeaderAvatars = renderHeaderAvatars;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderHeaderAvatars);
+    } else {
+        renderHeaderAvatars();
+    }
+
+    /* ---------- Gate the "Admin workspace" quick-link (profile page) ---------- */
+    /* The admin link is shown on profile.html. Hide it for non-admin users.  */
+    document.querySelectorAll('[data-action="admin"]').forEach(function (el) {
+        const admin = getStoredProfile('sahtein_admin');
+        const hasAdmin = !!(admin && admin.username);
+        if (!hasAdmin) {
+            el.style.display = 'none';
+            el.setAttribute('aria-hidden', 'true');
+            el.setAttribute('tabindex', '-1');
+        }
+    });
+
+    /* ---------- Global toggle-favorite handler ---------- */
+    /* On any page with a recipe card heart, toggle the heart icon and      */
+    /* show a toast. Pages with their own toggle-favorite handler (e.g.     */
+    /* favorites.html, which removes the card) mark the event as handled    */
+    /* by calling stopImmediatePropagation, so this won't run there.        */
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action="toggle-favorite"]');
+        if (!btn) return;
+        if (e.defaultPrevented) return;
+
+        // favorites.html handles its own removal — skip here
+        if (window.__sahteinFavoriteHandledByPage) return;
+
+        // If not logged in, let auth-guard handle the redirect
+        if (!isLoggedIn()) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const icon = btn.querySelector('i');
+        if (!icon) return;
+
+        const isSaved = icon.classList.contains('fa-solid');
+        if (isSaved) {
+            icon.classList.remove('fa-solid');
+            icon.classList.add('fa-regular');
+            if (window.showToast) window.showToast('Removed from favorites.');
+        } else {
+            icon.classList.remove('fa-regular');
+            icon.classList.add('fa-solid');
+            if (window.showToast) window.showToast('Saved to favorites.');
+        }
+    });
+
+    /* ---------- Catch-all toast for unhandled demo actions ---------- */
+    /* Any button with data-action that isn't picked up by another handler  */
+    /* (auth-guard.js or page-specific JS) gets a friendly toast instead    */
+    /* of doing nothing. If another handler called preventDefault() or      */
+    /* stopImmediatePropagation() first, we skip.                          */
+    const HANDLED_ELSEWHERE = [
+        // ---------- auth-guard.js ----------
+        'sign-out', 'exit-admin',
+        'favorites', 'profile', 'meal-planner', 'healthy-day',
+        'community', 'ai-recipe', 'admin',
+
+        // ---------- admin-dashboard.html ----------
+        'approve-recipe', 'reject-recipe', 'view-recipe',
+        'approve-publish', 'reject-with-reason',
+        'filter-pending', 'open-guidelines',
+        'view-post', 'view-thread', 'remove-post',
+        'warn-user', 'dismiss-report',
+
+        // ---------- admin-recipes.html ----------
+        'open-add-recipe', 'edit-recipe', 'close-recipe-modal', 'save-recipe',
+        'delete-recipe', 'close-delete-modal', 'confirm-delete-recipe',
+        'filter-recipes', 'export-recipes', 'bulk-recipes',
+
+        // ---------- admin-categories.html ----------
+        'switch-category-tab', 'open-add-category', 'edit-category',
+        'delete-category', 'close-category-modal', 'save-category',
+        'close-delete-modal', 'confirm-delete-category',
+
+        // ---------- admin-ai-recipes.html ----------
+        'publish-ai', 'unpublish-ai', 'reject-ai', 'delete-ai',
+        'review-ai', 'view-ai', 'view-ai-reason',
+        'filter-ai-status', 'bulk-ai-actions', 'export-ai-report',
+
+        // ---------- admin-users.html ----------
+        'view-user', 'message-user', 'suspend-user', 'restore-user',
+        'delete-user', 'search-users', 'export-users', 'bulk-users',
+
+        // ---------- admin-ingredients.html ----------
+        'add-ingredient', 'edit-ingredient', 'delete-ingredient',
+        'filter-ingredients', 'export-ingredients', 'bulk-ingredients',
+
+        // ---------- ai-recipe.html (inline) ----------
+        'generate-recipe',
+
+        // ---------- favorites.html (inline) ----------
+        'toggle-favorite',
+
+        // ---------- profile.html (inline) ----------
+        'edit-preferences',
+
+        // ---------- recipe-detail.html (inline) ----------
+        'save-favorite', 'add-to-plan', 'write-review', 'submit-review',
+
+        // ---------- pages with only a page-level handler on some actions ----------
+        // These get a toast on pages that lack a handler, which is the
+        // intended behavior. Add them here so they don't ALSO try to
+        // trigger a second toast via this catch-all on top of the page's
+        // own toast (defensive only — no real double-fire happens today).
+        'add-recipe', 'create-post', 'edit-goals', 'edit-meal',
+        'export-shopping-list', 'focus-post', 'join-community',
+        'like-post', 'log-meal', 'personalised-plan', 'remove-meal',
+        'reply-post', 'save-draft', 'save-nutrition-tips', 'share-post'
+    ];
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        if (e.defaultPrevented) return;
+
+        const action = btn.dataset.action;
+        if (!action) return;
+        if (HANDLED_ELSEWHERE.indexOf(action) !== -1) return;
+
+        // Only show a toast for genuinely unimplemented demo actions
+        if (window.showToast) {
+            window.showToast('This action is not available in the demo.');
+        }
+        e.preventDefault();
+    });
+})();

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabkha Admin - Ingredient Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Linked CSS Files -->
+    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-ingredients.css">
+    <link rel="stylesheet" href="../css/admin-api.css?v=20261220-2">
+    <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
+    <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/ingredient-workspace.css">
+</head>
+<body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
+    <div class="dashboard-layout">
+        <aside data-admin-sidebar></aside>
+        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
+        <main id="main-content" class="main-content ingredient-workspace">
+            <div class="admin-header">
+                <div>
+                    <h1>Ingredient Management</h1>
+                    <p class="text-muted">Manage the master list of ingredients and their nutritional data.</p>
+                </div>
+                <button type="button" class="btn btn-primary" data-action="add-ingredient"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add ingredient</button>
+            </div>
+            <form id="ingredientFilters" class="ingredient-filters" role="search">
+                <label for="ingredientSearch">Ingredient Name
+                    <span class="ingredient-search-field">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="ingredientSearch" name="search" class="input-field" placeholder="Search ingredients by name...">
+                    </span>
+                </label>
+                <label for="ingredientMinCalories">Min calories
+                    <input type="number" id="ingredientMinCalories" name="min_calories" class="input-field" min="0" max="999999.99" step="any">
+                </label>
+                <label for="ingredientMaxCalories">Max calories
+                    <input type="number" id="ingredientMaxCalories" name="max_calories" class="input-field" min="0" max="999999.99" step="any">
+                </label>
+                <div class="ingredient-filter-actions">
+                    <button type="submit" class="btn btn-primary">Apply filters</button>
+                    <button type="reset" class="btn btn-outline">Clear filters</button>
+                </div>
+            </form>
+            <div class="table-container ingredient-table-panel">
+                <div class="table-header">
+                    <div>
+                        <h2 id="ingredientTableTitle">Ingredient catalog <bdi class="ingredient-count" id="ingredientCount" aria-live="polite">—</bdi></h2>
+                        <p>Nutrition values and calorie filters are per 100 g.</p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline" data-action="export-ingredients"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</button>
+                </div>
+                <div class="ingredient-table-scroll" role="region" aria-labelledby="ingredientTableTitle" tabindex="0">
+                    <table id="ingredientsTable">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ingredient Name</th>
+                                <th scope="col">Default Unit</th>
+                                <th scope="col">Calories</th>
+                                <th scope="col">Protein (g)</th>
+                                <th scope="col">Carbs (g)</th>
+                                <th scope="col">Fat (g)</th>
+                                <th scope="col">Fiber (g)</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="8">Loading ingredients…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/admin-connect.js?v=ingredient-workspace-1"></script>
+</body>
+</html>

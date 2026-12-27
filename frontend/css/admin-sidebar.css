@@ -1,0 +1,182 @@
+.admin-sidebar .sidebar-menu {
+    flex: 0 0 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+    justify-content: flex-start;
+}
+
+.admin-sidebar .sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    flex: 0 0 auto;
+    border-radius: var(--radius-sm);
+    font-size: .9rem;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.admin-sidebar .sidebar-menu a i {
+    flex: 0 0 1.2em;
+    text-align: center;
+}
+
+.admin-sidebar .sidebar-footer {
+    padding: 16px 24px;
+    border-block-start: 1px solid var(--border-color);
+}
+
+.admin-sidebar .sidebar-exit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .85rem;
+    font-weight: 500;
+}
+
+.admin-sidebar .sidebar-group-label {
+    display: block;
+    margin-block: 8px 2px;
+    padding-inline: 16px;
+    color: var(--sage);
+    font-size: .74rem;
+    font-weight: 700;
+}
+
+.admin-sidebar .sidebar-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 8px;
+}
+
+.admin-workspace :is(.main-content, .tax-main) { min-width: 0; }
+.admin-workspace :is(.main-content, .tax-main) .admin-header h1 {
+    font-size: clamp(1.8rem, 3.1vw, 2.75rem);
+    line-height: 1.16;
+}
+.admin-workspace :is(.filter-bar, .tax-tools) {
+    padding: 12px;
+    gap: 8px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+.admin-workspace :is(.filter-bar, .tax-tools, .ai-prompt-card) .input-field {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--bg-cream);
+    text-align: start;
+}
+.admin-workspace :is(.filter-bar, .tax-tools) input[type="search"] { flex: 1 1 210px; }
+.admin-workspace :is(.table-container, .category-card, .admin-edit-card, .info-card, .admin-hero-card, .stat-card) { border-radius: 14px; }
+.admin-workspace :is(.main-content, .tax-main) :is(th,td) { padding-block: 10px; }
+.admin-workspace :is(.main-content,.tax-main) tbody tr:nth-child(odd) { background: var(--bg-white); }
+.admin-workspace :is(.main-content,.tax-main) tbody tr:nth-child(even) { background: var(--bg-cream); }
+.admin-workspace :is(.main-content,.tax-main) tbody tr:hover { background: var(--accent-green-light); }
+.admin-workspace .main-content .admin-chart-card { background: var(--bg-white); }
+.admin-workspace .main-content .stat-card { min-block-size: 128px; border: 1px solid var(--border-color); }
+.admin-workspace .main-content .stat-card .label { order: -1; }
+.admin-workspace .main-content .stat-card:first-child { border-color: var(--forest); }
+.admin-workspace .category-card { display: grid; align-content: start; gap: 6px; border-color: var(--border-color); background: var(--bg-white); }
+.admin-workspace .category-card h3 { color: var(--accent-green); }
+.admin-workspace :is(.main-content,.tax-main) :is(.admin-header,.filter-bar) .btn { border-radius: 50px; }
+.admin-workspace .admin-hero-card { background: var(--forest); color: #fff8eb; }
+.admin-workspace #aiRecipeTable .admin-table-empty { padding: 36px 20px; text-align: center; }
+
+.admin-workspace .admin-dialog-pinned {
+    --dialog-padding: clamp(16px, 3vw, 26px);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: min(90dvh, calc(100dvh - 28px));
+    padding: 0;
+    overflow: hidden;
+}
+.admin-dialog-pinned > .admin-dialog-body {
+    min-height: 0;
+    padding: var(--dialog-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.admin-workspace .admin-dialog-pinned > :is(.modal-actions,.tax-actions,.tabkha-dialog-actions,.ai-prompt-actions) {
+    position: static;
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 12px var(--dialog-padding);
+    border-block-start: 1px solid var(--border-color);
+    background: var(--bg-white);
+}
+#adminEntityModal .admin-dialog-pinned:has([name="calories_per_100g"]) { width: min(100%, 620px); }
+#adminEntityModal .admin-dialog-body:has([name="calories_per_100g"]) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+#adminEntityModal .admin-dialog-body :is(.modal-heading-row,.admin-form-error,.ingredient-form-section,label:has([name="name"],[name="default_unit"])) { grid-column: 1 / -1; }
+#adminEntityModal .ingredient-form-section { font-size: .98rem; margin-block: 4px 0; }
+#adminEntityModal .admin-form-error:empty { display: none; }
+
+@media (min-width: 769px) {
+    :is(.dashboard-layout, .tax-layout) > .admin-sidebar {
+        position: sticky;
+        inset-block-start: 0;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        width: clamp(230px, 20vw, 280px);
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 14px 0 0;
+        overflow: hidden;
+        border: 0;
+        border-inline-end: 1px solid var(--border-color);
+    }
+
+    .admin-sidebar .sidebar-logo {
+        flex: none;
+        padding: 0 18px 12px;
+        margin: 0 0 4px;
+        border-block-end: 1px solid var(--border-color);
+    }
+
+    .admin-sidebar .sidebar-menu {
+        display: flex;
+        padding: 2px 12px 6px;
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+    }
+    .admin-sidebar .sidebar-menu::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    .admin-sidebar .sidebar-footer {
+        margin-block-start: auto;
+        padding: 10px 18px 14px;
+        flex: none;
+    }
+}
+
+/* When there is too little height for the pinned controls, the page owns scrolling. */
+@media (min-width: 769px) and (max-height: 440px) {
+    :is(.dashboard-layout, .tax-layout) > .admin-sidebar {
+        position: static;
+        align-self: stretch;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+    .admin-sidebar .sidebar-menu { flex: 0 0 auto; overflow: visible; }
+}

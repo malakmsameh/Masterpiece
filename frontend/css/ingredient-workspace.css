@@ -1,0 +1,123 @@
+.admin-workspace .ingredient-workspace {
+    padding: clamp(18px, 3.2vw, 48px);
+    overflow: visible;
+}
+
+.ingredient-workspace .admin-header {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-block-end: 0;
+    padding: 0;
+    margin-block-end: 24px;
+}
+
+.admin-workspace .ingredient-workspace .admin-header h1 {
+    font-size: clamp(1.7rem, 3vw, 2.65rem);
+}
+
+.ingredient-workspace :is(.admin-header, .ingredient-table-panel) .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    border-radius: 10px;
+}
+
+.ingredient-filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(115px, .85fr)) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 16px;
+    margin-block-end: 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--accent-green-light);
+}
+
+.ingredient-filters label {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    color: var(--text-main);
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.ingredient-workspace .ingredient-filters .input-field {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--bg-white);
+    font: inherit;
+    font-weight: 400;
+    text-align: start;
+}
+
+.ingredient-search-field { position: relative; }
+.ingredient-search-field i {
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+.ingredient-workspace .ingredient-search-field .input-field { padding-inline-start: 36px; }
+.ingredient-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ingredient-filter-actions .btn { min-height: 44px; padding: 7px 12px; border-radius: 9px; }
+.ingredient-filter-actions .btn-outline { background: var(--bg-white); }
+
+.ingredient-workspace .ingredient-table-panel { overflow: hidden; }
+.ingredient-workspace .table-header { gap: 12px; flex-wrap: wrap; padding: 16px 20px; }
+.ingredient-workspace .table-header h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-green);
+    font-size: 1.16rem;
+}
+.ingredient-workspace .table-header p { color: var(--text-muted); font-size: .84rem; margin-block-start: 3px; }
+.ingredient-count, .ingredient-unit {
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-green-light);
+    color: var(--accent-green);
+    font-size: .78rem;
+}
+.ingredient-table-scroll { overflow-x: auto; }
+.ingredient-table-scroll:focus-visible { outline-offset: -3px; }
+.ingredient-workspace #ingredientsTable { min-width: 690px; text-align: start; }
+.ingredient-workspace #ingredientsTable :is(th, td) { padding: 9px 10px; vertical-align: middle; letter-spacing: normal; }
+.ingredient-workspace #ingredientsTable :is(th, td):first-child { padding-inline-start: 20px; }
+.ingredient-workspace #ingredientsTable :is(th, td):last-child { padding-inline-end: 20px; }
+.ingredient-workspace #ingredientsTable thead th { font-weight: 700; background: var(--cream-warm); }
+.ingredient-workspace #ingredientsTable :is(th, td):nth-child(n+3):nth-child(-n+7) { text-align: center; font-variant-numeric: tabular-nums; }
+.ingredient-workspace #ingredientsTable tbody th { background: transparent; color: var(--text-main); font-size: .9rem; text-transform: none; }
+.ingredient-workspace .ingredient-calories { color: var(--accent-green); font-weight: 700; }
+.ingredient-workspace .ingredient-unknown { color: var(--text-muted); font-weight: 400; }
+.ingredient-workspace #ingredientsTable .action-links { flex-wrap: nowrap; gap: 5px; }
+.ingredient-workspace #ingredientsTable .action-links button {
+    min-height: 36px;
+    margin: 0;
+    padding-inline: 8px;
+    gap: 5px;
+    white-space: nowrap;
+}
+.ingredient-workspace #ingredientsTable .ingredient-empty { text-align: center; padding: 28px 16px; color: var(--text-muted); }
+
+@media (max-width: 1200px) {
+    .ingredient-filters { grid-template-columns: minmax(170px, 1fr) repeat(2, minmax(100px, .7fr)); }
+    .ingredient-filter-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+    .ingredient-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 10px; }
+    .ingredient-filters label:first-child { grid-column: 1 / -1; }
+    .ingredient-workspace .table-header { padding: 12px; }
+}

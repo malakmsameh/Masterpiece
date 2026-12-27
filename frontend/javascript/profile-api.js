@@ -1,0 +1,202 @@
+(function () {
+    'use strict';
+    window.SAHTEIN_PROFILE_API = true;
+    const api = window.SahteinApi;
+    const $ = id => document.getElementById(id);
+    const say = (message, error) => window.showToast?.(message, error);
+    const profileView = ['prefCaloriesView','prefCuisineView','prefDietView','prefMeasurementView','prefServingsView','prefFastingView','prefWaterView'];
+
+    function setIdentity(user) {
+        const parts = String(user.name || '').trim().split(/\s+/);
+        const first = parts.shift() || '';
+        const last = parts.join(' ');
+        if ($('profFirstName')) $('profFirstName').value = first;
+        if ($('profLastName')) $('profLastName').value = last;
+        if ($('profEmail')) $('profEmail').value = user.email || '';
+        if ($('profPhone')) $('profPhone').value = user.phone || '';
+        if ($('profileName')) $('profileName').textContent = user.name || 'Your profile';
+        const initials = [first, last].filter(Boolean).map(name => name[0]).join('').toUpperCase() || '?';
+        ['avatarPreview','profileAvatar'].forEach(id => { if ($(id)) $(id).textContent = initials; });
+        try { localStorage.setItem('sahtein_user', JSON.stringify(user)); } catch (_) {}
+    }
+
+    function setProfile(profile) {
+        profile = profile || {};
+        if ($('prefCaloriesView')) $('prefCaloriesView').textContent = profile.daily_calorie_target ? `${profile.daily_calorie_target} kcal` : 'Not set';
+        if ($('prefCuisineView')) $('prefCuisineView').textContent = profile.activity_level || 'Not set';
+        if ($('prefDietView')) $('prefDietView').textContent = profile.fitness_goal || 'Not set';
+        if ($('prefMeasurementView')) $('prefMeasurementView').textContent = profile.height_cm ? `${profile.height_cm} cm` : 'Not set';
+        if ($('prefServingsView')) $('prefServingsView').textContent = profile.current_weight ? `${profile.current_weight} kg` : 'Not set';
+        if ($('prefFastingView')) $('prefFastingView').textContent = profile.target_weight ? `${profile.target_weight} kg` : 'Not set';
+        if ($('prefWaterView')) $('prefWaterView').textContent = profile.daily_water_target ? `${profile.daily_water_target} ml` : 'Not set';
+        if ($('prefCalories')) $('prefCalories').value = profile.daily_calorie_target || '';
+        if ($('prefCuisine')) $('prefCuisine').value = profile.activity_level || 'light';
+        if ($('prefDiet')) $('prefDiet').value = profile.fitness_goal || 'maintain';
+        if ($('prefMeasurement')) $('prefMeasurement').value = profile.height_cm || '';
+        if ($('prefServings')) $('prefServings').value = profile.current_weight || '';
+        if ($('prefFasting')) $('prefFasting').value = profile.target_weight || '';
+        if ($('prefWaterTarget')) $('prefWaterTarget').value = profile.daily_water_target || '';
+    }
+
+    function renderSavedCount(payload) {
+        const count = document.querySelector('.profile-stats');
+        if (!count) return;
+        const saved = payload.total || 0;
+        count.innerHTML = `<div><strong>${saved}</strong><span>saved recipes</span></div><div><strong>${payload.plans || 0}</strong><span>meal plans</span></div>`;
+    }
+
+    async function load() {
+        // Login already stores the user's basic identity. Paint it immediately so
+        // the profile does not look stuck while secondary endpoints are loading.
+        const cachedUser = api?.user?.();
+        if (cachedUser) setIdentity(cachedUser);
+
+        try {
+            const result = await api.request('/user');
+            setIdentity(result.user);
+            setProfile(result.user.profile);
+        } catch (error) {
+            // Keep a cached identity visible if the API is temporarily unavailable.
+            if (!cachedUser) say(`Your account data could not be loaded. Please sign in again. ${error.message}`, true);
+            return;
+        }
+
+        // These are supplementary sections. A slow/failing count or lookup must
+        // not hold back the user's name, profile details, or the other sections.
+        const [favoritesResult, plansResult, dislikesResult, lookupsResult, preferencesResult] = await Promise.allSettled([
+            api.request('/user/favorites?page=1'),
+            api.request('/user/meal-plans?page=1'),
+            api.request('/user/disliked-ingredients'),
+            api.request('/lookups?groups=ingredients,allergies,dietary_preferences'),
+            api.request('/user/preferences')
+        ]);
+        const value = result => result.status === 'fulfilled' ? result.value : {};
+        const favorites = value(favoritesResult);
+        const plans = value(plansResult);
+        const dislikes = value(dislikesResult);
+        const lookups = value(lookupsResult);
+        const preferences = value(preferencesResult);
+        renderSavedCount({...favorites, plans:plans.total||0});
+        const select=$('dislikedIngredients');
+        if(select){const selected=new Set((dislikes.ingredients||[]).map(item=>String(item.id)));select.innerHTML=(lookups.ingredients||[]).map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');}
+        const fillSelect=(id,items,selectedIds)=>{const el=$(id);if(!el)return;const selected=new Set(selectedIds.map(String));el.innerHTML=items.map(item=>`<option value="${item.id}" ${selected.has(String(item.id))?'selected':''}>${String(window.SahteinLang?.value(item)||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');};
+        fillSelect('userAllergies',lookups.allergies||[],(preferences.allergies||[]).map(item=>item.id));
+        fillSelect('userDietaryPreferences',lookups.dietary_preferences||[],(preferences.dietary_preferences||[]).map(item=>item.id));
+    }
+
+    $('saveProfileBtn')?.addEventListener('click', async () => {
+        const first = $('profFirstName').value.trim();
+        const last = $('profLastName').value.trim();
+        const button = $('saveProfileBtn');
+        if (!first || !$('profEmail').value.trim()) { say('First name and email are required.', true); return; }
+        button.disabled = true;
+        try {
+            const result = await api.request('/user', { method: 'PATCH', body: {
+                name: [first, last].filter(Boolean).join(' '),
+                email: $('profEmail').value.trim(),
+                phone: $('profPhone').value.trim() || null
+            }});
+            const dislikedIds=[...($('dislikedIngredients')?.selectedOptions||[])].map(option=>Number(option.value));
+            await api.request('/user/disliked-ingredients',{method:'PUT',body:{ingredient_ids:dislikedIds}});
+            const allergyIds=[...($('userAllergies')?.selectedOptions||[])].map(option=>Number(option.value));
+            await api.request('/user/preferences',{method:'PUT',body:{allergies:allergyIds.map(id=>({id,severity:'moderate'})),dietary_preference_ids:[...($('userDietaryPreferences')?.selectedOptions||[])].map(option=>Number(option.value))}});
+            setIdentity(result.user);
+            say('Profile saved to your account.');
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    const preferencesModal = $('preferencesModal');
+    let activeModal = null;
+    let modalReturnFocus = null;
+    const openModal = modal => {
+        if (!modal) return;
+        modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        activeModal = modal;
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        const heading = modal.querySelector('h1, h2, h3, h4');
+        if (heading?.id) modal.setAttribute('aria-labelledby', heading.id);
+        modal.classList.add('active');
+        document.body.classList.add('modal-open');
+        const firstField = modal.querySelector('input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
+        firstField?.focus();
+    };
+    const closeModal = modal => {
+        if (!modal) return;
+        modal.classList.remove('active');
+        if (activeModal === modal) {
+            activeModal = null;
+            document.body.classList.toggle('modal-open', Boolean(document.querySelector('.modal-overlay.active,.tax-modal.open')));
+            if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
+            modalReturnFocus = null;
+        }
+    };
+    document.addEventListener('keydown', event => {
+        if (!activeModal) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal(activeModal);
+            return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [...activeModal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length > 0);
+        if (!focusable.length) { event.preventDefault(); activeModal.focus(); return; }
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }, true);
+    [preferencesModal, $('changePasswordModal')].forEach(modal => modal?.addEventListener('click', event => {
+        if (event.target === modal) closeModal(modal);
+    }));
+    document.querySelectorAll('[data-action="edit-preferences"]').forEach(button => button.addEventListener('click', event => {
+        event.preventDefault();
+        openModal(preferencesModal);
+    }));
+    $('cancelPrefsBtn')?.addEventListener('click', () => closeModal(preferencesModal));
+    $('savePrefsBtn')?.addEventListener('click', async () => {
+        const button = $('savePrefsBtn');
+        button.disabled = true;
+        try {
+            const result = await api.request('/user', { method: 'PATCH', body: {
+                height_cm: Number($('prefMeasurement').value),
+                current_weight: Number($('prefServings').value),
+                target_weight: Number($('prefFasting').value),
+                activity_level: $('prefCuisine').value,
+                fitness_goal: $('prefDiet').value,
+                daily_calorie_target: Number($('prefCalories').value),
+                daily_water_target: Number($('prefWaterTarget').value)
+            }});
+            setProfile(result.user.profile);
+            closeModal(preferencesModal);
+            say('Your profile goals were saved.');
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    const passwordModal = $('changePasswordModal');
+    $('changePasswordBtn')?.addEventListener('click', () => openModal(passwordModal));
+    $('cancelPassBtn')?.addEventListener('click', () => closeModal(passwordModal));
+    $('savePassBtn')?.addEventListener('click', async () => {
+        const current = $('currentPass').value;
+        const password = $('newPass').value;
+        const confirmation = $('confirmPass').value;
+        if (!current || password.length < 8 || password !== confirmation) { say('Enter your current password and a matching new password of at least 8 characters.', true); return; }
+        const button = $('savePassBtn');
+        button.disabled = true;
+        try {
+            const result = await api.request('/user/password', { method: 'PUT', body: {
+                current_password: current, password, password_confirmation: confirmation
+            }});
+            $('currentPass').value = $('newPass').value = $('confirmPass').value = '';
+            closeModal(passwordModal);
+            say(result.message);
+        } catch (error) { say(error.message, true); }
+        finally { button.disabled = false; }
+    });
+
+    // Hide controls whose data is not stored in the current schema.
+    $('avatarInput')?.closest('.avatar-column')?.querySelector('label[for="avatarInput"]')?.remove();
+    load();
+})();
