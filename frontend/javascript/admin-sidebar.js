@@ -9,7 +9,6 @@
             </div>
             <button type="button" class="sidebar-toggle" aria-controls="adminSidebarMenu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
             <nav class="sidebar-menu" id="adminSidebarMenu">
-                <span class="sidebar-group-label">Overview</span>
                 <a href="admin-dashboard.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Dashboard</a>
                 <a href="admin-recipes.html"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Recipe Management</a>
                 <a href="admin-ingredients.html"><i class="fa-solid fa-carrot" aria-hidden="true"></i> Ingredient Management</a>
