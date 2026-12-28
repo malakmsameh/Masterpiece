@@ -17,16 +17,17 @@
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-catalog-polish.css?v=5">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
 
     <div class="dashboard-layout">
         <!-- SIDEBAR -->
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
+        <script src="../javascript/admin-sidebar.js?v=20261227-analytics"></script>
 
         <!-- MAIN CONTENT -->
-        <main id="main-content" class="main-content">
+        <main id="main-content" class="main-content users-workspace">
             <!-- PAGE HEADER -->
             <div class="admin-header">
                 <div>
@@ -39,7 +40,7 @@
 
             <!-- FILTER BAR -->
             <div class="filter-bar">
-                <input type="text" id="userSearch" class="input-field" placeholder="Search users by name or email...">
+                <input type="search" id="userSearch" aria-label="Search users" class="input-field" placeholder="Search users by name or email...">
                 <select id="userStatusFilter" class="input-field">
                     <option value="">All Statuses</option>
                     <option value="active">Active</option>
@@ -57,17 +58,17 @@
                         <button type="button" class="btn btn-sm btn-outline" data-action="export-users">Export CSV</button>
                     </div>
                 </div>
-                <table id="usersTable">
-                    <thead>
-                        <tr>
+                <table id="usersTable" role="table">
+                    <thead role="rowgroup">
+                        <tr role="row">
                             <th>Member</th>
-                            <th>Role / Joined</th>
+                            <th>Joined</th>
                             <th>Account Status</th>
                             <th>User Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody></tbody>
+                    <tbody role="rowgroup"></tbody>
                 </table>
             </div>
         </main>
@@ -75,8 +76,8 @@
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
-    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+<script src="../javascript/admin-connect.js?v=20261227-admin-refine"></script>
 </body>
 </html>

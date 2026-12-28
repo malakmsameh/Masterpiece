@@ -351,3 +351,21 @@
     .profile-grid { grid-template-columns: 1fr; }
     .page-header h1 { font-size: 1.8rem; }
 }
+.nutrition-estimate-fields, .nutrition-result-grid { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 10px; }
+.nutrition-estimate-fields label { display: grid; gap: 4px; min-inline-size: 0; }
+.nutrition-confirm { display: flex; align-items: start; gap: 8px; margin-block: 10px; font-size: .9rem; }
+.nutrition-confirm input { margin-block-start: .35em; accent-color: var(--accent-green); }
+.nutrition-result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nutrition-result-grid[hidden] { display: none; }
+.nutrition-result-grid > div, .nutrition-recommendations > li {
+    background: var(--bg-cream); border: 1px solid var(--border-color); border-radius: 10px; padding: 9px 10px;
+}
+.nutrition-result-grid dt, .nutrition-result-grid small { color: var(--text-muted); font-size: .8rem; }
+.nutrition-result-grid dd { margin: 0; font-weight: 700; color: var(--accent-green); }
+.nutrition-result-grid small { display: block; font-weight: 400; }
+.nutrition-recommendations { list-style: none; padding: 0; display: grid; gap: 8px; }
+.nutrition-recommendations > li > div { display: flex; flex-wrap: wrap; gap: 6px; }
+#profileGoalSaveStatus:empty, #estimateResult:empty { display: none; }
+@media (max-width: 440px) {
+    .nutrition-result-grid { grid-template-columns: minmax(0, 1fr); }
+}

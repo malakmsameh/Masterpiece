@@ -1,0 +1,112 @@
+.admin-review-panel {
+    min-inline-size: 0;
+    padding: clamp(14px, 2.2vw, 24px);
+    border: 1px solid var(--border-light, #d9d3c3);
+    border-radius: 16px;
+    background: var(--cream-warm, #f5f0e6);
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+.review-source { margin-block: 12px; }
+.review-source h3, .review-preview h3, .review-preview h4, .review-source h4 { margin: 0; }
+.review-source h4, .review-preview h4 { margin-block-start: 12px; }
+.review-source p, .review-preview p, .review-publication p { margin-block: 5px; }
+.review-source-meta, .review-heading, .review-publish-actions {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+.review-source-meta { justify-content: start; color: var(--text-muted); }
+.review-source a { text-decoration: underline; text-underline-offset: .18em; }
+.review-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+    gap: 8px;
+    margin-block: 8px 0;
+}
+.review-facts > div {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--cream-soft, var(--cream, #fffdf7));
+}
+.review-facts dt { color: var(--text-muted); font-size: .84rem; }
+.review-facts dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.review-publication { margin-block-end: 20px; }
+.review-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-block: 14px;
+}
+.review-preview[lang="ar"] { font-family: 'Tabkha Cairo', Cairo, Tahoma, sans-serif; }
+.review-preview[lang="en"] { font-family: 'DM Sans', system-ui, sans-serif; }
+.review-preview :is(h3,h4) { font-family: inherit; }
+.review-ingredients { list-style: none; margin: 6px 0; padding: 0; }
+.review-ingredients li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 4px;
+    border-block-end: 1px solid var(--border-light, #d9d3c3);
+}
+.review-ingredients bdi { white-space: nowrap; }
+.review-request-error, .review-field-error { color: var(--danger, #a83827); }
+.review-field-error { display: block; font-size: .85rem; }
+.review-request-error:empty, .admin-form-error:empty { display: none; }
+.review-publish-actions .review-request-error { flex-basis: 100%; }
+.review-publication button:disabled { opacity: .55; cursor: not-allowed; }
+.translation-tabs [aria-pressed="true"] {
+    border-bottom-color: var(--accent-green, #244b3b);
+    color: var(--accent-green, #244b3b);
+    font-weight: 700;
+}
+.api-ingredient-row.recipe-review-row {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+}
+.recipe-review-row label { min-inline-size: 0; }
+.recipe-review-row button { align-self: center; }
+@media (max-width: 760px) {
+    .review-preview-grid { grid-template-columns: minmax(0, 1fr); }
+    .api-ingredient-row.recipe-review-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .recipe-review-row label:first-child { grid-column: 1 / -1; }
+}
+
+/* Translation is the first task; recipe facts remain available on demand. */
+.recipe-review-workspace { padding:clamp(12px,3vw,34px); }
+.recipe-review-workspace .detail-back { margin-block-end:10px; }
+.recipe-review-workspace #recipeDetail > .detail-title { margin:0 0 12px; gap:7px; }
+.recipe-review-workspace h1 { font-size:clamp(1.45rem,3vw,2.35rem); line-height:1.2; overflow-wrap:anywhere; }
+.recipe-review-workspace :is(.detail-card,.translation-management) { margin:0 0 9px; padding:clamp(11px,2vw,19px); }
+.recipe-review-workspace .translation-management .detail-title { flex-direction:row; flex-wrap:wrap; margin:0; }
+.recipe-review-workspace .translation-editor { border:0; padding:0; gap:9px; }
+.recipe-review-workspace .translation-editor h2 { margin:0; }
+.recipe-review-workspace .translation-tabs { width:fit-content; max-width:100%; background:var(--bg-cream); border:1px solid var(--border-color); border-radius:11px; padding:3px; }
+.recipe-review-workspace .translation-tabs button { display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:6px 10px; color:var(--text-main); min-height:42px; }
+.recipe-review-workspace .translation-tabs button[aria-pressed="true"] { background:var(--accent-green-light); color:var(--accent-green); }
+.translation-command { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:9px 11px; border:1px solid var(--border-color); border-radius:11px; background:var(--bg-cream); }
+.translation-command > div { flex:1 1 245px; min-width:0; }
+.translation-command p { margin:0; font-size:.85rem; }
+.translation-command .btn { min-height:42px; border-radius:8px; white-space:normal; }
+.translation-progress:not(:empty) { flex-basis:100%; color:var(--accent-green); }
+.translation-progress:empty { display:none; }
+.recipe-review-workspace .translation-editor .input-field { padding:7px 10px; min-height:42px; font:inherit; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-white); color:var(--text-main); }
+.recipe-review-workspace .translation-editor textarea { min-height:60px; }
+.recipe-review-workspace .translation-editor textarea[name="instructions"] { min-height:100px; }
+.recipe-review-workspace .translation-editor label { gap:4px; font-size:.88rem; }
+.recipe-review-workspace .translation-editor details,.recipe-review-workspace .review-preview-fold { padding:6px 10px; border:1px solid var(--border-color); border-radius:9px; }
+.recipe-review-workspace details summary { cursor:pointer; color:var(--accent-green); font-weight:700; padding-block:4px; }
+.recipe-facts-fold summary h2 { display:inline; margin:0; font-size:1rem; }
+.recipe-review-workspace .translation-editor .action-links { border-block-start:1px solid var(--border-color); padding-block-start:8px; }
+.recipe-review-workspace .translation-editor .action-links .btn { width:auto; border-radius:9px; }
+.recipe-review-workspace .review-preview-grid { margin-block:7px 0; gap:8px; }
+.recipe-review-workspace .review-preview { padding:11px; }
+.recipe-review-workspace .review-preview-fold { margin-block:6px; }
+.recipe-review-workspace .review-publication h2 { margin:0; }
+.recipe-review-workspace .recipe-detail-image { margin:9px 0; }
+.recipe-review-workspace .recipe-detail-image img { max-height:210px; }
+@media(max-width:680px) {
+    .recipe-review-workspace .translation-command .btn { width:100%; }
+    .recipe-review-workspace .translation-tabs button { font-size:.84rem; }
+}

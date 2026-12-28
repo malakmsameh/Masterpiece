@@ -67,25 +67,29 @@ class UserAuthController extends Controller
         $user = $request->user();
         $profileKeys = ['height_cm', 'current_weight', 'target_weight', 'activity_level', 'fitness_goal', 'daily_calorie_target', 'daily_water_target'];
         $hasProfileInput = collect($profileKeys)->contains(fn ($key) => $request->exists($key));
-        $profileRequired = $hasProfileInput && ! $user->profile()->exists();
+        // Older demo databases still use the original non-null profile fields.
+        $optionalProfile = $hasProfileInput && collect(\Illuminate\Support\Facades\Schema::getColumns('user_profiles'))
+            ->contains(fn (array $column) => $column['name'] === 'fitness_goal' && $column['nullable']);
+        $profileRule = $optionalProfile ? ['sometimes', 'nullable']
+            : ($hasProfileInput && ! $user->profile()->exists() ? ['required'] : ['sometimes']);
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'email' => ['sometimes', 'required', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'phone' => ['sometimes', 'nullable', 'string', 'max:25'],
             'date_of_birth' => ['sometimes', 'nullable', 'date', 'before_or_equal:today'],
             'gender' => ['sometimes', 'in:female,male,prefer not to say'],
-            'height_cm' => [$profileRequired ? 'required' : 'sometimes', 'numeric', 'min:50', 'max:260'],
-            'current_weight' => [$profileRequired ? 'required' : 'sometimes', 'numeric', 'min:20', 'max:500'],
-            'target_weight' => [$profileRequired ? 'required' : 'sometimes', 'numeric', 'min:20', 'max:500'],
-            'activity_level' => [$profileRequired ? 'required' : 'sometimes', 'in:light,moderate,active'],
-            'fitness_goal' => [$profileRequired ? 'required' : 'sometimes', 'in:lose,maintain,gain,bulk'],
-            'daily_calorie_target' => [$profileRequired ? 'required' : 'sometimes', 'integer', 'min:800', 'max:6000'],
-            'daily_water_target' => [$profileRequired ? 'required' : 'sometimes', 'integer', 'min:250', 'max:10000'],
+            'height_cm' => [...$profileRule, 'numeric', 'min:50', 'max:260'],
+            'current_weight' => [...$profileRule, 'numeric', 'min:20', 'max:500'],
+            'target_weight' => [...$profileRule, 'numeric', 'min:20', 'max:500'],
+            'activity_level' => [...$profileRule, 'in:light,moderate,active'],
+            'fitness_goal' => [...$profileRule, 'in:'.implode(',', \App\Services\AdultEnergyEstimate::GOALS)],
+            'daily_calorie_target' => [...$profileRule, 'integer', 'min:800', 'max:6000'],
+            'daily_water_target' => [...$profileRule, 'integer', 'min:250', 'max:10000'],
         ]);
 
         $user->fill(collect($data)->only(['name', 'email', 'phone', 'date_of_birth', 'gender'])->all())->save();
         $profileData = collect($data)->only($profileKeys)->all();
-        if ($profileData !== []) {
+        if ($profileData !== [] && (array_filter($profileData, fn ($value) => $value !== null) !== [] || $user->profile()->exists())) {
             $user->profile()->updateOrCreate(['user_id' => $user->id], $profileData);
         }
 

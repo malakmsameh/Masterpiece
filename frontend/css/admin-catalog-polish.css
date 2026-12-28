@@ -1,0 +1,167 @@
+/* Catalog workspace: headings, filters and actions follow the page's writing direction. */
+:is(.recipe-inventory,.ingredient-workspace,.category-workspace,.tax-workspace) {
+    --catalog-radius: 14px;
+}
+:is(.recipe-inventory,.ingredient-workspace,.category-workspace,.tax-workspace) :focus-visible {
+    outline:2px solid var(--focus,var(--accent-green)); outline-offset:2px;
+}
+:is(.recipe-inventory,.ingredient-workspace,.category-workspace,.tax-workspace) .admin-header { text-align:start; }
+:is(.recipe-inventory,.ingredient-workspace,.tax-workspace) .table-header {
+    gap:12px; padding:12px 16px; flex-wrap:wrap;
+}
+:is(.recipe-inventory,.ingredient-workspace,.tax-workspace) .table-header :is(h2,h3) {
+    margin:0; color:var(--accent-green); font-weight:750; font-size:1.05rem;
+}
+.catalog-count {
+    display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px;
+    color:var(--accent-green); background:var(--accent-green-light); font-size:.74rem; font-weight:700;
+}
+.catalog-empty { color:var(--text-muted); padding:18px !important; text-align:center !important; }
+:is(.recipe-inventory,.ingredient-workspace,.tax-workspace) tbody tr:hover { background:var(--bg-cream); }
+.recipe-inventory .recipe-inventory-table :is(th,td),
+.ingredient-workspace #ingredientsTable :is(th,td),
+.tax-workspace #taxTable :is(th,td) { text-align:start; padding-inline:10px; }
+.recipe-inventory .recipe-inventory-table .inventory-name { direction:inherit; }
+.recipe-inventory .inventory-identity { text-align:start; justify-content:flex-start; }
+.recipe-inventory .inventory-actions > div { justify-content:flex-start; }
+.recipe-inventory .inventory-translation { gap:6px; }
+.recipe-inventory .inventory-translation abbr { min-inline-size:4.3em; }
+.recipe-inventory .recipe-inventory-table :is(th,td):first-child { padding-inline-start:16px; }
+.recipe-inventory .recipe-inventory-table :is(th,td):last-child { padding-inline-end:14px; }
+.recipe-inventory .recipe-inventory-table .inventory-empty { text-align:center; }
+.recipe-inventory .recipe-inventory-tools { padding:12px; border-radius:var(--catalog-radius); }
+
+.ingredient-workspace .ingredient-filters { background:var(--bg-white); }
+.ingredient-workspace .ingredient-filters .input-field { background:var(--bg-cream); }
+.ingredient-workspace #ingredientsTable { min-width:0; }
+.ingredient-workspace #ingredientsTable :is(th,td):nth-child(n+3):nth-child(-n+7) { text-align:start; }
+.ingredient-workspace #ingredientsTable tbody th { font-weight:750; overflow-wrap:anywhere; }
+.ingredient-workspace #ingredientsTable .action-links { justify-content:flex-start; flex-wrap:wrap; }
+.ingredient-workspace #ingredientsTable .action-links button,
+.tax-workspace #taxTable .action-links button { min-block-size:40px; border-radius:8px; margin:0; padding-inline:8px; }
+.ingredient-macros { display:flex; flex-wrap:wrap; gap:5px 10px; margin:0; }
+.ingredient-macros div { display:grid; gap:0; min-width:3.55em; }
+.ingredient-macros :is(dt,dd) { margin:0; }
+.ingredient-macros dt { color:var(--text-muted); font-size:.69rem; }
+.ingredient-macros dd { font-size:.82rem; font-weight:700; }
+.ingredient-unit-cell,.ingredient-calories { white-space:nowrap; }
+.ingredient-calories small { color:var(--text-muted); font-weight:400; }
+
+.category-workspace .tabs,.tax-workspace .tax-tabs {
+    display:flex; flex-wrap:wrap; gap:5px; padding:4px; border:1px solid var(--border-color);
+    border-radius:var(--catalog-radius); background:var(--bg-white); inline-size:fit-content;
+    max-inline-size:100%; margin-block:0 14px;
+}
+.category-workspace .tabs .tab,.tax-workspace .tax-tabs .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; min-block-size:41px;
+    margin:0; border:0; border-radius:10px; color:var(--text-main); padding:6px 12px;
+    text-align:start; white-space:normal; font-size:.87rem;
+}
+.category-workspace .tabs .tab.active,.tax-workspace .tax-tabs .btn.active {
+    color:var(--accent-green); background:var(--accent-green-light); font-weight:750;
+}
+.category-workspace .category-grid { gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); }
+.category-workspace .category-card { display:flex; flex-direction:column; padding:13px; min-width:0; gap:8px; }
+.category-workspace .category-card header { display:flex; justify-content:space-between; align-items:flex-start; gap:7px; }
+.category-workspace .category-card h3 { margin:0; font-size:1rem; font-weight:750; overflow-wrap:anywhere; }
+.category-workspace .category-card p { margin:0; color:var(--text-muted); font-size:.85rem; overflow-wrap:anywhere; }
+.catalog-card-actions { display:flex; gap:6px; flex-wrap:wrap; margin-block-start:auto; padding-block-start:8px; border-block-start:1px solid var(--border-color); }
+.catalog-card-actions .btn { min-block-size:39px; border-radius:8px; padding-inline:10px; margin:0; }
+.catalog-card-actions .btn-danger { background:transparent; border:1px solid var(--border-color); color:var(--danger); }
+.catalog-card-actions .btn-danger:hover { border-color:var(--danger); }
+.tax-workspace.tax-main { padding:clamp(14px,3vw,36px); }
+.tax-workspace .tax-tools {
+    display:grid; grid-template-columns:minmax(140px,1fr) minmax(135px,.35fr) auto;
+    gap:10px; align-items:end; margin:0 0 14px; padding:12px;
+}
+.tax-workspace .tax-tools label { display:grid; gap:4px; min-width:0; color:var(--text-muted); font-size:.84rem; }
+.tax-search-field { position:relative; display:block; }
+.tax-search-field i { position:absolute; inset-inline-start:12px; inset-block-start:50%; translate:0 -50%; color:var(--accent-green); pointer-events:none; }
+.tax-workspace .tax-tools input#taxSearch { padding-inline-start:34px; }
+.tax-workspace .tax-tools :is(input,select) { width:100%; max-width:none; min-width:0; }
+.tax-workspace .tax-tools select { padding-inline-end:28px; }
+.tax-workspace .tax-filter-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.admin-workspace .tax-workspace .tax-tools .btn { min-block-size:44px; border-radius:9px; padding-inline:12px; }
+.tax-filter-status:empty { display:none; }
+.tax-workspace .tax-filter-status { margin:0 0 9px; font-size:.84rem; }
+.tax-workspace #taxTitle { display:flex; gap:7px; align-items:center; }
+.tax-workspace #taxTable { min-width:0; }
+.tax-workspace #taxTable tbody th { font-weight:700; color:var(--text-main); background:transparent; overflow-wrap:anywhere; }
+.tax-workspace #taxTable :is(th,td):first-child { padding-inline-start:16px; }
+.tax-workspace #taxTable .action-links { justify-content:flex-start; gap:5px; }
+.tax-slug { display:inline-block; overflow-wrap:anywhere; background:var(--bg-cream); border-radius:6px; padding:2px 6px; font: .77rem/1.45 ui-monospace,monospace; }
+.tax-workspace #taxTable .status-badge { padding:3px 8px; border-radius:999px; display:inline-block; }
+.tax-workspace #taxTable .status-active { background:var(--accent-green-light); color:var(--accent-green); }
+
+@media(max-width:1020px) {
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) { display:block; width:100%; min-width:0; }
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) tbody { display:grid; gap:8px; padding:8px; }
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) tbody tr {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center;
+        border:1px solid var(--border-color); border-radius:10px; gap:6px; padding:10px; background:var(--bg-white);
+    }
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) tbody :is(th,td) {
+        display:block; min-width:0; width:auto; padding:0; border:0; white-space:normal; text-align:start;
+    }
+    :is(.ingredient-workspace,.tax-workspace) :is(#ingredientsTable,#taxTable) tbody :is(th,td[colspan],.ingredient-macros-cell,.ingredient-actions-cell,.tax-actions-cell) {
+        grid-column:1/-1;
+    }
+    .tax-workspace #taxTable tbody td[data-label]::before {
+        display:block; content:attr(data-label); font-size:.72rem; color:var(--text-muted);
+    }
+    :is(#ingredientsTable,#taxTable) :is(.ingredient-actions-cell,.tax-actions-cell) { border-block-start:1px solid var(--border-color) !important; padding-block-start:5px !important; }
+}
+@media(max-width:650px) {
+    .tax-workspace .tax-tools { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .tax-workspace .tax-search-label { grid-column:1/-1; }
+}
+@media(max-width:400px) {
+    .tax-workspace .tax-filter-actions { grid-column:1/-1; }
+}
+
+/* Cells follow the table reading order; individual names/slugs keep their own bidi isolation. */
+:is(.recipe-inventory,.ingredient-workspace,.tax-workspace) :is(table,thead,tbody,tr,th,td) { direction:inherit; }
+.category-workspace .category-card :is(header,h3,p) { direction:inherit; text-align:start; }
+.tax-workspace #taxTable .catalog-empty { text-align:center; }
+
+.tax-workspace .tax-tools input#taxSearch,.tax-workspace .tax-tools input#taxSearch::placeholder,
+.ingredient-macros :is(dt,dd) { direction:inherit; text-align:start; }
+
+@media(max-width:400px) {
+    .tax-workspace .tax-tools label:not(.tax-search-label) { grid-column:1/-1; }
+    .tax-workspace .tax-filter-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .tax-workspace .tax-filter-actions .btn { min-inline-size:0; }
+}
+
+/* Admin member directory. */
+.users-workspace .table-container { border-radius:14px; overflow:hidden; }
+.users-workspace .table-header { padding:12px 16px; gap:8px; flex-wrap:wrap; }
+.users-workspace #usersTable { min-width:0; }
+.users-workspace #usersTable :is(th,td) { direction:inherit; text-align:start; padding:10px 12px; vertical-align:middle; }
+.users-workspace #usersTable tbody th { background:transparent; }
+.users-workspace #usersTable tbody tr:hover { background:var(--bg-cream); }
+.user-card-name { font-weight:750; color:var(--accent-green); display:block; }
+.user-card-name:hover { text-decoration:underline; }
+.user-card-email { display:block; color:var(--text-muted); font-weight:400; overflow-wrap:anywhere; }
+.user-table-actions { display:flex; justify-content:flex-start; gap:5px; flex-wrap:wrap; }
+.user-table-actions .btn { display:inline-flex; align-items:center; justify-content:center; width:auto; min-height:40px; padding:5px 9px; font-size:.82rem; border-radius:8px; margin:0; }
+.user-table-actions .user-action-danger { color:var(--danger); }
+.users-workspace .filter-bar { align-items:center; }
+.users-workspace .filter-bar #userSearch { flex:1 1 225px; direction:inherit; text-align:start; }
+.tax-technical { grid-column:1/-1; padding:7px 9px; border:1px solid var(--border-color); border-radius:9px; }
+.tax-technical summary { cursor:pointer; font-weight:650; }
+.tax-technical p { font-size:.78rem; margin:4px 0 0; }
+.tax-technical label { margin-block-start:7px; }
+@media(max-width:940px) {
+    .users-workspace #usersTable,.users-workspace #usersTable tbody { display:block; }
+    .users-workspace #usersTable thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .users-workspace #usersTable tbody { display:grid; gap:8px; padding:8px; }
+    .users-workspace #usersTable tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid var(--border-color); border-radius:11px; }
+    .users-workspace #usersTable tbody :is(th,td) { display:block; width:auto; padding:0; border:0; min-width:0; }
+    .users-workspace #usersTable tbody :is(th,.user-actions-cell,td[colspan]) { grid-column:1/-1; }
+    .users-workspace #usersTable td[data-label]::before { display:block; content:attr(data-label); color:var(--text-muted); font-size:.73rem; }
+    .user-table-actions { padding-top:5px; border-block-start:1px solid var(--border-color); }
+}
+
+.users-workspace #usersTable tbody th { text-transform:none; letter-spacing:normal; }

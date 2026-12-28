@@ -64,7 +64,7 @@ class AiCompletionService
                     ? ['type' => 'json_schema', 'json_schema' => ['name' => 'tabkha_'.$feature, 'strict' => true, 'schema' => $schema]]
                     : ['type' => 'json_object'];
             }
-            $request = Http::acceptJson()->withToken($key)
+            $request = Http::acceptJson()->withToken($key)->withoutRedirecting()
                 ->connectTimeout(config('ai.connect_timeout', 5))
                 ->timeout(config('ai.timeout', 24));
             // Wamp PHP can have no usable CA bundle even when Windows trusts the chain.

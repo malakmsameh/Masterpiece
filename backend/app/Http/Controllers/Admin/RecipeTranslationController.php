@@ -19,10 +19,19 @@ class RecipeTranslationController extends Controller
     public function generate(Request $request, Recipe $recipe, string $locale, AiCompletionService $ai): JsonResponse
     {
         $this->assertLocale($locale);
-        $data = $request->validate(['source_locale' => ['required', 'string', 'in:ar,en']]);
+        $data = $request->validate(['source_locale' => ['required', 'string', 'in:ar,en'], 'save_empty_draft' => ['prohibited']]);
         $sourceLocale = $data['source_locale'];
         abort_if($sourceLocale === $locale, 422, 'Choose the other language as the source.');
-        $source = $recipe->translations()->where('locale', $sourceLocale)->firstOrFail();
+        $source = $recipe->translations()->where('locale', $sourceLocale)->first();
+        if (! $source || ! $this->hasUsableSourceText($source->title)
+            || ! $this->hasUsableSourceText($source->description) || ! $this->hasUsableSourceText($source->instructions)) {
+            return response()->json([
+                'message' => $locale === 'ar'
+                    ? 'اكتبي عنوانًا وخطوات تحضير واضحة باللغة الأصلية واحفظيها قبل الترجمة.'
+                    : 'Save a clear title, description, and cooking steps in the source language before translating.',
+                'failure_code' => 'source_content_incomplete',
+            ], 422);
+        }
         $nameField = $sourceLocale === 'ar' ? 'name_ar' : 'name';
         $noteField = $sourceLocale === 'ar' ? 'notes_ar' : 'notes';
         $sourceUnits = $source->ingredientUnits()->get()->keyBy('recipe_ingredient_id');
@@ -81,7 +90,7 @@ class RecipeTranslationController extends Controller
             $message = $locale === 'ar'
                 ? 'تعذر إنشاء ترجمة مكتملة. لم يُحفظ أي محتوى؛ حاول مرة أخرى أو حرّر الترجمة يدوياً.'
                 : 'The translator could not create a complete result. Nothing was saved; try again or edit the translation manually.';
-            return response()->json(['message' => $message, 'failure_code' => $completion['failure_code']], 502);
+            return response()->json(['message' => $message, 'failure_code' => $completion['failure_code'] ?? 'incomplete_proposal'], 502);
         }
         $sourceFreeText = $source->title.' '.$source->description.' '.$source->instructions.' '.$source->nutrition_note.' '.collect($lines)->pluck('source_note')->implode(' ').' '.collect($lines)->pluck('source_unit_label')->implode(' ');
         $targetFreeText = $proposal['title'].' '.$proposal['description'].' '.$proposal['instructions'].' '.$proposal['nutrition_note'].' '.collect($proposal['ingredient_units'])->pluck('notes')->implode(' ').' '.collect($proposal['ingredient_units'])->pluck('unit_label')->implode(' ');
@@ -89,7 +98,7 @@ class RecipeTranslationController extends Controller
             $message = $locale === 'ar'
                 ? 'غيّرت الترجمة تفاصيل رقمية. لم يُحفظ شيء؛ حاول مجدداً أو حرّر الترجمة يدوياً.'
                 : 'The generated translation changed numeric details. Nothing was saved; regenerate or edit it manually.';
-            return response()->json(['message' => $message], 422);
+            return response()->json(['message' => $message, 'failure_code' => 'numeric_details_changed'], 422);
         }
 
         return response()->json(['source_locale' => $sourceLocale, 'target_locale' => $locale, 'proposal' => $proposal, 'saved' => false, 'message' => 'Review and edit this translation, then save it as a draft. It is not approved or public.']);
@@ -324,7 +333,8 @@ class RecipeTranslationController extends Controller
 
     private function assertComplete(RecipeTranslation $translation, Recipe $recipe): void
     {
-        if (! filled($translation->title) || ! filled($translation->description) || ! filled($translation->instructions)) {
+        if (! $this->hasUsableSourceText($translation->title) || ! $this->hasUsableSourceText($translation->description)
+            || ! $this->hasUsableSourceText($translation->instructions)) {
             throw ValidationException::withMessages(['content' => 'Add a title, description, and instructions before review.']);
         }
         if (! in_array($translation->content_source, ['original', 'manual', 'AI'], true) || ! in_array($translation->source_locale, ['ar', 'en'], true)) {
@@ -363,18 +373,26 @@ class RecipeTranslationController extends Controller
         abort_unless(in_array($locale, RecipeTranslation::LOCALES, true), 404);
     }
 
+    private function hasUsableSourceText(?string $text): bool
+    {
+        preg_match_all('/\p{L}/u', mb_strtolower($text ?? ''), $matches);
+
+        return count(array_unique($matches[0])) > 1;
+    }
+
     private function validTranslationProposal(array $proposal, array $sourceLines): bool
     {
         foreach (['title', 'description', 'instructions', 'nutrition_note'] as $field) {
-            if (! is_string($proposal[$field] ?? null) || mb_strlen($proposal[$field]) > ($field === 'instructions' ? 30000 : 15000)) return false;
+            if (! is_string($proposal[$field] ?? null) || mb_strlen($proposal[$field]) > match ($field) { 'title' => 255, 'instructions' => 30000, default => 15000 }) return false;
         }
-        if (trim($proposal['title']) === '' || trim($proposal['instructions']) === '' || ! is_array($proposal['ingredient_units'] ?? null)) return false;
+        if (! $this->hasUsableSourceText($proposal['title']) || ! $this->hasUsableSourceText($proposal['description'])
+            || ! $this->hasUsableSourceText($proposal['instructions']) || ! is_array($proposal['ingredient_units'] ?? null)) return false;
         if (count($proposal['ingredient_units']) !== count($sourceLines)) return false;
         foreach ($sourceLines as $index => $line) {
             $candidate = $proposal['ingredient_units'][$index] ?? null;
             if (! is_array($candidate)
                 || (int) ($candidate['recipe_ingredient_id'] ?? 0) !== $line['recipe_ingredient_id']
-                || ! is_string($candidate['unit_label'] ?? null) || trim($candidate['unit_label']) === ''
+                || ! is_string($candidate['unit_label'] ?? null) || trim($candidate['unit_label']) === '' || mb_strlen($candidate['unit_label']) > 255
                 || ! is_string($candidate['notes'] ?? null) || mb_strlen($candidate['notes']) > 5000) return false;
         }
 

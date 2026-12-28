@@ -11,14 +11,14 @@
     
     <!-- Linked CSS Files -->
     <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/profile.css">
+    <link rel="stylesheet" href="../css/profile.css?v=20261227-goals">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/reference-pages.css">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 </head>
-<body class="reference-page profile-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
+<body class="reference-page profile-reference" data-live-locale><a class="skip-to-content" href="#main-content">Skip to content</a>
     <header class="site-header" data-public-header></header>
 
     <section class="container page-header" id="main-content">
@@ -118,28 +118,31 @@
         <!-- Preferences Edit Modal -->
         <div class="modal-overlay" id="preferencesModal">
             <div class="modal-content" style="max-width: 480px;">
-                <h3 id="preferencesTitle">Edit your preferences</h3>
+                <h3 id="preferencesTitle" data-no-translate>My nutrition goal</h3>
                 <p>Update your goals and preferences. These help us tailor recipes and plans.</p>
 
                 <div class="input-group">
                     <label for="prefCalories">Daily calorie target (kcal)</label>
-                    <input type="number" id="prefCalories" class="input-field" placeholder="1800" min="800" max="5000">
+                    <input type="number" id="prefCalories" class="input-field" placeholder="1800" min="800" max="6000">
                 </div>
                 <div class="input-group">
                     <label for="prefCuisine">Activity level</label>
                     <select id="prefCuisine" class="input-field">
+                        <option value="">—</option>
                         <option value="light">Light</option>
                         <option value="moderate">Moderate</option>
                         <option value="active">Active</option>
                     </select>
                 </div>
                 <div class="input-group">
-                    <label for="prefDiet">Fitness goal</label>
-                    <select id="prefDiet" class="input-field">
+                    <label for="prefDiet" id="profileGoalLabel" data-no-translate>Nutrition goal (optional)</label>
+                    <select id="prefDiet" class="input-field" data-no-translate>
+                        <option value="">Skip for now</option>
                         <option value="lose">Lose weight</option>
-                        <option value="maintain">Maintain weight / Stay healthy</option>
+                        <option value="maintain">Maintain weight</option>
                         <option value="gain">Gain</option>
                         <option value="bulk">Build muscle</option>
+                        <option value="balanced">Eat balanced meals</option>
                     </select>
                 </div>
                 <div class="input-group">
@@ -173,9 +176,10 @@
                     <select id="userDietaryPreferences" class="input-field" multiple size="5"></select>
                 </div>
 
+                <p id="profileGoalSaveStatus" role="alert" data-no-translate></p>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-outline" id="cancelPrefsBtn">Cancel</button>
-                    <button type="button" class="btn btn-primary" id="savePrefsBtn">Save changes</button>
+                    <button type="button" class="btn btn-primary" id="savePrefsBtn" data-no-translate>Save preferences</button>
                 </div>
             </div>
         </div>
@@ -288,11 +292,11 @@
         </div>
     </footer>
 
-    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/lang.js?v=20261227-goals"></script>
     <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/profile-api.js?v=20261220-1"></script>
-    <script src="../javascript/nutrition-goals.js"></script>
+    <script src="../javascript/profile-api.js?v=20261227-live-goals"></script>
+    <script src="../javascript/nutrition-goals.js?v=20261227-goals"></script>
 
     <script src="../javascript/auth-presentation.js"></script>
 </body>

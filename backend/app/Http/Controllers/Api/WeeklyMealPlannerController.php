@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Recipe;
 use App\Models\User;
+use App\Services\AdultEnergyEstimate;
 use App\Services\AiCompletionService;
 use App\Services\RecipeNutrition;
 use App\Services\WeeklyPlannerAccess;
@@ -17,8 +18,6 @@ use Illuminate\Validation\Rule;
 
 final class WeeklyMealPlannerController extends Controller
 {
-    private const GOALS = ['lose','gain','maintain','bulk','balanced'];
-
     public function status(Request $request, WeeklyPlannerAccess $access): JsonResponse
     {
         return response()->json($this->state($request->user(),$access));
@@ -27,7 +26,7 @@ final class WeeklyMealPlannerController extends Controller
     public function preferences(Request $request, WeeklyPlannerAccess $access): JsonResponse
     {
         $data = $request->validate([
-            'goal' => ['required',Rule::in(self::GOALS)],
+            'goal' => ['required',Rule::in(AdultEnergyEstimate::GOALS)],
             'adult_confirmed' => ['required','boolean'],
             'daily_target' => ['nullable','integer','between:800,6000'],
             'max_minutes' => ['nullable','integer','between:10,180'],
@@ -70,7 +69,7 @@ final class WeeklyMealPlannerController extends Controller
             'start_date'=>['required','date_format:Y-m-d'],
             'meals_per_day'=>['required','integer','between:1,3'],
             'cuisine'=>['nullable',Rule::in(['levantine','all'])],
-            'goal'=>['nullable',Rule::in(self::GOALS)],
+            'goal'=>['nullable',Rule::in(AdultEnergyEstimate::GOALS)],
         ]);
         $locale = RecipeLocale::fromRequest($request);
         $user = $request->user();

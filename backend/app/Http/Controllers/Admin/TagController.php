@@ -16,8 +16,11 @@ class TagController extends Controller
     {
         $locale = RecipeLocale::fromRequest($request);
         $nameField = $locale === 'ar' ? 'name_ar' : 'name';
-        $filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'is_active' => ['nullable', 'boolean']]);
+        $filters = $request->validate(['search' => ['nullable', 'string', 'max:255'], 'is_active' => ['nullable', 'boolean'], 'hide_import_marker' => ['nullable', 'boolean']]);
         $query = Tag::query()->withCount('recipes');
+        if ($request->boolean('hide_import_marker')) {
+            $query->where('slug', '<>', 'dataset-import');
+        }
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(fn ($q) => $q->where($nameField, 'like', "%{$search}%")

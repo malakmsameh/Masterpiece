@@ -67,3 +67,5 @@
 @media (min-width:841px) {
   .weekly-ai-form { grid-template-columns:repeat(2,minmax(0,1.2fr)) repeat(2,minmax(0,1fr)) auto; }
 }
+.weekly-portion { max-inline-size: 9rem; }
+.weekly-portion input { inline-size: 100%; min-inline-size: 0; }

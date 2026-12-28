@@ -12,6 +12,7 @@
 
     function labelPage() {
         document.querySelectorAll('[data-weekly-copy]').forEach(el => { el.textContent = t(el.dataset.weeklyCopy); });
+        if ($('weeklyTestBilling')) $('weeklyTestBilling').textContent = ar() ? 'دفع تجريبي · بدون خصم حقيقي' : 'Test billing · No real charge';
         document.querySelectorAll('[data-weekly-goal]').forEach(select => {
             if (select.options.length === 0) select.replaceChildren(...goals.map(key => new Option(t(key),key)));
             else for (const option of select.options) option.text = t(option.value);
@@ -141,6 +142,7 @@
         fields.start_date.value = fields.start_date.min;
         pref.href = setupPath;
         let access, settings, current, busy=false;
+        const portionRequests = new Set();
         const shoppingChecked = new Set();
         function paintAccess() {
             $('weeklyAiTier').textContent = t(access.tier === 'plus' ? 'plus':'free');
@@ -177,7 +179,7 @@
             } catch(error) {message(banner,errorText(error),true);}
             finally {busy=false;trial.disabled=false;paintAccess();}
         });
-        function render(data, focusKey = '') {
+        function render(data, focusKey = '', focusField = 'key') {
             $('weeklyAiSource').textContent=t(data.source==='ai'?'aiSource':'catalogSource');
             const number=new Intl.NumberFormat(ar()?'ar-JO':'en',{maximumFractionDigits:1});
             daysHost.replaceChildren(...data.days.map((day, dayIndex)=>{
@@ -193,11 +195,52 @@
                         number.format(meal.calories)+' '+t('kcal'),
                         number.format(meal.protein)+' '+t('protein')
                     ].join(' · ')));
+                    const portionLabel = el('label', null, 'weekly-field weekly-portion');
+                    const portionInput = el('input');
+                    portionInput.type = 'number';
+                    portionInput.min = '0.25';
+                    portionInput.max = '100';
+                    portionInput.step = '0.25';
+                    portionInput.required = true;
+                    portionInput.value = meal.servings;
+                    portionInput.dataset.portion = dayIndex + ':' + mealIndex;
+                    portionInput.disabled = portionRequests.has(meal);
+                    portionLabel.append(el('span', ar() ? 'عدد الحصص' : 'Servings'), portionInput);
+                    row.append(portionLabel);
+                    portionInput.addEventListener('change', async () => {
+                        if (!portionInput.reportValidity()) {
+                            portionInput.value = meal.servings;
+                            message(banner, ar() ? 'اختاري من ربع حصّة إلى ١٠٠ حصّة، بزيادات ربع حصّة.' : 'Choose 0.25–100 servings in quarter-serving steps.', true);
+                            return;
+                        }
+                        const quantity = portionInput.valueAsNumber;
+                        if (quantity === meal.servings) return;
+                        portionRequests.add(meal);
+                        portionInput.disabled = true;
+                        $('weeklyAiApply').disabled = true;
+                        message(banner, ar() ? 'جارٍ حساب الحصّة…' : 'Calculating the portion…');
+                        try {
+                            const { portion } = await api.request(`/recipes/${meal.recipe_id}?portions=${quantity}`);
+                            const values = portion.nutrition.portion;
+                            if (!Number.isFinite(values.calories) || !Number.isFinite(values.protein)) throw new Error();
+                            if (current === data && day.meals[mealIndex] === meal) {
+                                Object.assign(meal, { servings: quantity, calories: values.calories, protein: values.protein });
+                                message(banner, '');
+                            }
+                        } catch (_) {
+                            if (current === data) message(banner, ar() ? 'تعذّر حساب الحصّة. ضلّت القيمة السابقة.' : 'Could not calculate this portion. The previous portion was kept.', true);
+                        } finally {
+                            portionRequests.delete(meal);
+                            $('weeklyAiApply').disabled = portionRequests.size > 0;
+                            if (current === data) render(data, portionInput.dataset.portion, 'portion');
+                        }
+                    });
                     const alternatives = (data.alternatives || []).filter(candidate =>
                         !day.meals.some(existing=>existing.recipe_id === candidate.recipe_id));
                     if (alternatives.length) {
                         const select = el('select',null,'weekly-swap');
                         select.dataset.key=dayIndex+':'+mealIndex;
+                        select.disabled = portionRequests.has(meal);
                         select.setAttribute('aria-label', t('swap')+': '+meal.title);
                         select.add(new Option(t('swap'),''));
                         alternatives.forEach(candidate=>select.add(new Option(candidate.title,String(candidate.recipe_id))));
@@ -228,7 +271,7 @@
             if (!ingredients.size) shopping.append(el('p',t('shoppingEmpty'),'weekly-secondary'));
             panel.hidden=false;
             if (focusKey) {
-                daysHost.querySelector('[data-key="'+focusKey+'"]')?.focus({preventScroll:true});
+                daysHost.querySelector('[data-'+focusField+'="'+focusKey+'"]')?.focus({preventScroll:true});
             } else {
                 $('weeklyAiPreviewHeading').focus({preventScroll:true});
                 panel.scrollIntoView({block:'nearest'});
@@ -244,7 +287,7 @@
             if (goal!=='balanced' && !settings.adult_confirmed) {message(banner,t('blocked'),true);pref.focus();return;}
             busy=true;current=null;panel.hidden=true;paintAccess();message(banner,t('waiting'));
             try {
-                current=await request('/preview',{method:'POST',body:{start_date:date,meals_per_day:count,goal,cuisine}});
+                current=await request('/preview?locale='+(ar()?'ar':'en'),{method:'POST',body:{start_date:date,meals_per_day:count,goal,cuisine}});
                 access=current.access;
                 message(banner,'');
                 shoppingChecked.clear();
@@ -255,12 +298,17 @@
             } finally {busy=false;paintAccess();}
         });
         $('weeklyAiApply').addEventListener('click',async ()=>{
-            if(!current || !window.TabkhaApplyWeeklyDraft) return;
+            if(!current || portionRequests.size || !window.TabkhaApplyWeeklyDraft) return;
             const success=await window.TabkhaApplyWeeklyDraft({
                 title:t('draftName'),confirmText:t('replace'),start:current.start_date,end:current.end_date,
                 meals:current.days.flatMap(day=>day.meals)
             });
             if(success){message($('mealPlannerMessage'),t('done'));panel.hidden=true;current=null;}
+        });
+        window.addEventListener('tabkha:language-ready', () => {
+            if (access) paintAccess();
+            if (settings?.allergy_ids?.length) message(banner,t('allergyNote'));
+            if (current) render(current, 'keep');
         });
         load();
     }

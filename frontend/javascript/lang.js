@@ -240,7 +240,7 @@
         window.dispatchEvent(new CustomEvent('tabkha:language-changed', { detail: { language } }));
         // Reload page data through locale-scoped API queries. This prevents already
         // rendered cards, forms, and dynamic messages from retaining the old locale.
-        window.location.reload();
+        if (!document.body.hasAttribute('data-live-locale')) window.location.reload();
     }
 
     setDocumentDirection();

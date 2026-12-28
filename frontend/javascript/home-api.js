@@ -53,11 +53,14 @@
     }).catch(() => message(recipes, 'Recipes could not be loaded.'));
 
     api.request('/lookups?groups=categories').then(({categories = []}) => {
-        const visible = categories.filter(category => local(category));
+        const visible = categories
+            .map(category => ({ id: category.id, name: (local(category) || '').trim() }))
+            // Keep the legacy test category off the homepage without deleting stored data.
+            .filter(category => category.name && category.name.toLowerCase() !== 'rr');
         if (!visible.length) {
             message(cuisines, 'No cuisines have been added yet.');
             return;
         }
-        cuisines.innerHTML = visible.map(category => `<a class="home-cuisine-link" href="pages/recipes.html?category_id=${encodeURIComponent(category.id)}"><span class="notranslate">${esc(local(category))}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`).join('');
+        cuisines.innerHTML = visible.map(category => `<a class="home-cuisine-link" href="pages/recipes.html?category_id=${encodeURIComponent(category.id)}"><span class="notranslate">${esc(category.name)}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`).join('');
     }).catch(() => message(cuisines, 'Cuisines could not be loaded.'));
 })();

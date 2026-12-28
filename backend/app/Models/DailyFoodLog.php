@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DailyFoodLog extends Model
 {
@@ -12,4 +13,5 @@ class DailyFoodLog extends Model
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function recipe(): BelongsTo { return $this->belongsTo(Recipe::class); }
     public function mealType(): BelongsTo { return $this->belongsTo(MealType::class); }
+    public function items(): HasMany { return $this->hasMany(DailyFoodLogItem::class); }
 }

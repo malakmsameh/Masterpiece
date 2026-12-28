@@ -17,12 +17,13 @@
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-catalog-polish.css?v=4">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
-        <main id="main-content" class="main-content">
+        <script src="../javascript/admin-sidebar.js?v=20261227-analytics"></script>
+        <main id="main-content" class="main-content category-workspace">
             <div class="admin-header">
                 <div>
                     <span class="section-label">Admin Workspace</span>
@@ -36,13 +37,13 @@
 
             <div class="tabs">
                 <button type="button" class="tab active" data-tab="cuisines"  data-action="switch-category-tab">
-                    <i class="fa-solid fa-globe"></i> Cuisines <span class="badge" id="count-cuisines">0</span>
+                    <i class="fa-solid fa-globe"></i> Cuisines <span class="badge" id="count-cuisines">–</span>
                 </button>
                 <button type="button" class="tab" data-tab="mealtypes" data-action="switch-category-tab">
-                    <i class="fa-solid fa-clock"></i> Meal Types <span class="badge" id="count-mealtypes">0</span>
+                    <i class="fa-solid fa-clock"></i> Meal Types <span class="badge" id="count-mealtypes">–</span>
                 </button>
                 <button type="button" class="tab" data-tab="dietary" data-action="switch-category-tab">
-                    <i class="fa-solid fa-heart-pulse"></i> Dietary & Goals <span class="badge" id="count-dietary">0</span>
+                    <i class="fa-solid fa-heart-pulse"></i> Dietary & Goals <span class="badge" id="count-dietary">–</span>
                 </button>
             </div>
 
@@ -61,8 +62,8 @@
 <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
 
-    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+<script src="../javascript/admin-connect.js?v=20261227-catalog3"></script>
 </body>
 </html>

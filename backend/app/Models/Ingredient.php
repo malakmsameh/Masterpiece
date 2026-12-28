@@ -18,7 +18,18 @@ class Ingredient extends Model
 			'fat_per_100g',
 			'fiber_per_100g',
 			'default_unit',
+            'nutrition_reference',
 	];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $ingredient): void {
+            if ($ingredient->nutrition_reference && ! $ingredient->isDirty('nutrition_reference')
+                && $ingredient->isDirty(['name', 'calories_per_100g', 'protein_per_100g', 'carbohydrates_per_100g', 'fat_per_100g', 'fiber_per_100g'])) {
+                $ingredient->nutrition_reference = null;
+            }
+        });
+    }
 
 	protected function casts(): array
 	{
@@ -28,6 +39,7 @@ class Ingredient extends Model
 			'carbohydrates_per_100g' => 'float',
 			'fat_per_100g' => 'float',
 			'fiber_per_100g' => 'float',
+            'nutrition_reference' => 'array',
 		];
 	}
 

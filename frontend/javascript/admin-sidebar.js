@@ -9,7 +9,7 @@
             </div>
             <button type="button" class="sidebar-toggle" aria-controls="adminSidebarMenu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i><span>Menu</span></button>
             <nav class="sidebar-menu" id="adminSidebarMenu">
-                <a href="admin-dashboard.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Dashboard</a>
+                <a href="admin-dashboard.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> <span data-stats-nav data-no-translate>Site analytics</span></a>
                 <a href="admin-recipes.html"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Recipe Management</a>
                 <a href="admin-ingredients.html"><i class="fa-solid fa-carrot" aria-hidden="true"></i> Ingredient Management</a>
                 <a href="admin-categories.html"><i class="fa-solid fa-folder" aria-hidden="true"></i> Category Management</a>
@@ -26,6 +26,18 @@
                 <div class="sidebar-controls"></div>
             </div>
         </aside>`;
+    const paintStatsLink=event=>{
+        const locale=event?.detail?.language||document.documentElement.lang;
+        const label=locale==='ar'?'إحصاءات الموقع':'Site analytics';
+        const nav=document.querySelector('[data-stats-nav]');
+        if(nav)nav.textContent=label;
+        const heading=document.querySelector('[data-stats-heading]');
+        if(heading)heading.textContent=label;
+    };
+    paintStatsLink();
+    window.addEventListener('tabkha:language-ready',paintStatsLink);
+    window.addEventListener('tabkha:language-changed',paintStatsLink);
+    document.addEventListener('DOMContentLoaded',paintStatsLink,{once:true});
     const current = location.pathname.split('/').pop();
     const section = {
         'admin-recipe-detail.html': 'admin-recipes.html',

@@ -15,6 +15,22 @@ final class RecipeNutrition
         'fiber' => 'fiber_per_100g',
     ];
 
+    public function portionForLogging(Recipe $recipe, float $portions): ?array
+    {
+        $keys = ['calories', 'protein', 'carbs', 'fat'];
+        $calculated = array_intersect_key($this->calculate($recipe, $portions)['portion'], array_flip($keys));
+        if (! in_array(null, $calculated, true)) return $calculated;
+        if ($recipe->nutrition_status === 'unverified') return null;
+
+        $stored = [];
+        foreach ($keys as $key) {
+            $value = $recipe->{$key.'_per_serving'};
+            if ($value === null || ! is_numeric($value) || ! is_finite((float) $value) || $value < 0) return null;
+            $stored[$key] = round((float) $value * $portions, 2);
+        }
+        return $stored;
+    }
+
     public function calculate(Recipe $recipe, float $portions = 1): array
     {
         if (! is_finite($portions) || $portions < 0.25 || $portions > 100 || $recipe->servings < 1) {

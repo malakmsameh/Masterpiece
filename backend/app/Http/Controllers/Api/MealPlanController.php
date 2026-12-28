@@ -12,7 +12,9 @@ use App\Support\RecipeLocale;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class MealPlanController extends Controller
 {
@@ -55,7 +57,25 @@ class MealPlanController extends Controller
         if ($meals !== null) $this->assertRecipesAvailable($meals, $locale);
         unset($data['meals']);
         DB::transaction(function () use ($mealPlan, $data, $meals) {
-            MealPlan::query()->whereKey($mealPlan->id)->lockForUpdate()->firstOrFail();
+            $mealPlan = MealPlan::query()->whereKey($mealPlan->id)->lockForUpdate()->firstOrFail();
+            $start = Carbon::parse($data['start_date'] ?? $mealPlan->start_date)->toDateString();
+            $end = Carbon::parse($data['end_date'] ?? $mealPlan->end_date)->toDateString();
+            if ($end < $start) {
+                throw ValidationException::withMessages(['end_date' => 'The end date must be on or after the start date.']);
+            }
+            if ($meals === null) {
+                if ($mealPlan->meals()->where(fn ($query) => $query->whereDate('scheduled_date', '<', $start)
+                    ->orWhereDate('scheduled_date', '>', $end))->exists()) {
+                    throw ValidationException::withMessages(['meals' => 'Move or remove meals outside the updated plan dates.']);
+                }
+            } else {
+                foreach ($meals as $index => $meal) {
+                    $date = Carbon::parse($meal['scheduled_date'])->toDateString();
+                    if ($date < $start || $date > $end) {
+                        throw ValidationException::withMessages(["meals.$index.scheduled_date" => 'The meal date must fall within the plan.']);
+                    }
+                }
+            }
             $mealPlan->update($data);
             if ($meals !== null) {
                 $mealPlan->meals()->delete();
@@ -79,13 +99,13 @@ class MealPlanController extends Controller
             'title' => [$required, 'string', 'max:150'],
             'plan_type' => [$required, Rule::in(['daily', 'weekly'])],
             'start_date' => [$required, 'date'],
-            'end_date' => [$required, 'date', 'after_or_equal:start_date'],
+            'end_date' => $partial ? ['sometimes', 'date'] : ['required', 'date', 'after_or_equal:start_date'],
             'daily_calorie_target' => ['sometimes', 'nullable', 'integer', 'min:500', 'max:10000'],
             'status' => ['sometimes', Rule::in(['active', 'archived'])],
             'meals' => ['sometimes', 'array', 'max:100'],
             'meals.*.recipe_id' => ['nullable', 'integer', 'exists:recipes,id'],
             'meals.*.meal_type_id' => ['nullable', 'integer', 'exists:meal_types,id'],
-            'meals.*.scheduled_date' => ['required_with:meals', 'date', 'after_or_equal:start_date', 'before_or_equal:end_date'],
+            'meals.*.scheduled_date' => $partial ? ['required', 'date'] : ['required', 'date', 'after_or_equal:start_date', 'before_or_equal:end_date'],
             'meals.*.servings' => ['sometimes', 'numeric', 'min:0.25', 'max:100'],
             'meals.*.custom_meal_name' => ['nullable', 'string', 'max:200'],
             'meals.*.custom_calories' => ['nullable', 'numeric', 'min:0', 'max:100000'],

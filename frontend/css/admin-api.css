@@ -144,3 +144,9 @@
   .tax-main .table-header { padding:16px; }
   .tax-main tbody { padding:9px; gap:9px; }
 }
+
+.admin-workspace .admin-delete-popup .modal-content { width:min(420px,100%); }
+.admin-workspace .admin-delete-popup .modal-actions { justify-content:flex-end; }
+.admin-workspace .admin-delete-popup .modal-actions .btn { flex:0 1 auto; min-width:72px; }
+.admin-workspace .admin-delete-popup .admin-dialog-body { text-align:start; }
+.admin-workspace .tabkha-notice { width:min(420px,calc(100% - 24px)); }

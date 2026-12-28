@@ -111,12 +111,23 @@
     $('mealAgendaDays').addEventListener('error', event => {
         if (event.target.matches('.meal-agenda-photo')) event.target.remove();
     }, true);
+    let dateNoteCount = 0;
     function addRow(meal = {}) {
         const wrap = document.createElement('div'); wrap.className = 'planned-meal-row';
         const opts = recipes.map(r => `<option value="${r.id}">${esc(recipeLabel(r))}</option>`).join('');
         const types = mealTypes.map(t => `<option value="${t.id}">${esc(window.SahteinLang?.value(t) || t.name)}</option>`).join('');
         wrap.innerHTML = `<label>${esc(ui('Date','\u0627\u0644\u062a\u0627\u0631\u064a\u062e'))}<input type="date" class="input-field" data-date required value="${esc(form.elements.start_date.value)}"></label><label>Meal type<select class="input-field" data-type><option value="">Choose meal type</option>${types}</select></label><label>Recipe<select class="input-field" data-recipe><option value="">${esc(ui('Choose a recipe','\u0627\u062e\u062a\u0627\u0631\u064a \u0648\u0635\u0641\u0629'))}</option>${opts}</select></label><label>Servings<input class="input-field" data-servings type="number" min="0.25" max="100" step="0.25" value="1" required></label><button class="btn btn-outline" type="button" data-remove aria-label="Remove meal">Remove</button>`;
-        wrap.querySelector('[data-remove]').addEventListener('click', () => wrap.remove());
+        const dateNote = document.createElement('small');
+        dateNote.className = 'planned-meal-date-error';
+        dateNote.hidden = true;
+        dateNote.id = 'planned-meal-date-error-' + (++dateNoteCount);
+        const dateInput = wrap.querySelector('[data-date]');
+        dateInput.setAttribute('aria-describedby', dateNote.id);
+        dateInput.parentElement.append(dateNote);
+        wrap.querySelector('[data-remove]').addEventListener('click', () => {
+            wrap.remove();
+            updateDateLimits();
+        });
         $('plannedMealRows').append(wrap);
         if (meal.recipe_id) wrap.querySelector('[data-recipe]').value = meal.recipe_id;
         if (meal.meal_type_id) wrap.querySelector('[data-type]').value = meal.meal_type_id;
@@ -176,9 +187,20 @@
         }
         const metadata = `<small class="calendar-meal-meta" data-no-translate>${details.filter(Boolean).map(value=>`<bdi>${esc(value)}</bdi>`).join(' <span aria-hidden="true">·</span> ')}</small>`;
         const contents = `${recipePhoto(meal.recipe)}<span class="calendar-meal-copy"><strong data-no-translate><bdi>${esc(label)}</bdi></strong>${metadata}${origin}</span>`;
-        return meal.recipe?.id
-            ? `<a class="calendar-meal" href="recipe-detail.html?id=${encodeURIComponent(meal.recipe.id)}">${contents}</a>`
-            : `<div class="calendar-meal">${contents}</div>`;
+        const recipeCard = meal.recipe?.id
+            ? '<a class="calendar-meal" href="recipe-detail.html?id=' + encodeURIComponent(meal.recipe.id) + '">' + contents + '</a>'
+            : '<div class="calendar-meal">' + contents + '</div>';
+        const date = String(meal.scheduled_date).slice(0, 10);
+        if (date > dateInput(new Date()) || (!meal.recipe?.id && !meal.custom_meal_name)) return recipeCard;
+        const query = new URLSearchParams({ from_plan: '1', date, servings: String(meal.servings || 1) });
+        if (meal.recipe?.id) query.set('recipe_id', meal.recipe.id);
+        else query.set('entry', 'ingredients');
+        if (meal.meal_type_id) query.set('meal_type_id', meal.meal_type_id);
+        return '<div class="calendar-meal-entry">' + recipeCard +
+            '<a class="calendar-log-meal" data-no-translate href="healthy-day.html?' + esc(query.toString()) +
+            '" aria-label="' + esc(ui('I ate this: ', 'أكلتها: ') + label) + '"><span aria-hidden="true">+</span> ' +
+            esc(ui('I ate this', 'أكلتها')) + '</a></div>';
+
     }
 
     function showAgenda() {
@@ -376,6 +398,12 @@
         for (const input of $('plannedMealRows').querySelectorAll('[data-date]')) {
             input.min = first;
             input.max = last;
+            const invalid = Boolean(input.value && ((first && input.value < first) || (last && input.value > last)));
+            if (invalid) input.setAttribute('aria-invalid', 'true');
+            else input.removeAttribute('aria-invalid');
+            const note = input.parentElement.querySelector('.planned-meal-date-error');
+            note.hidden = !invalid;
+            note.textContent = invalid ? ui('Move this meal inside the plan dates.', 'انقلي الوجبة لتاريخ ضمن الخطة.') : '';
         }
     }
     function updateDateLimits() {
@@ -384,7 +412,10 @@
         const end = form.elements.end_date.value;
         const outOfRange = [...$('plannedMealRows').querySelectorAll('[data-date]')].some(input =>
             input.value && (input.value < start || input.value > end));
-        showMessage(outOfRange ? ui('A meal date is outside this plan. Adjust it before saving.', 'في وجبة تاريخها برّا أيام الخطة. عدّلي التاريخ قبل الحفظ.') : '', outOfRange);
+        const reversed = Boolean(start && end && end < start);
+        showMessage(reversed
+            ? ui('The end date must be on or after the start date.', 'تاريخ النهاية لازم يكون بنفس يوم البداية أو بعده.')
+            : outOfRange ? ui('A meal date is outside this plan. Adjust it before saving.', 'في وجبة تاريخها برّا أيام الخطة. عدّلي التاريخ قبل الحفظ.') : '', reversed || outOfRange);
     }
     form.elements.start_date.addEventListener('change', updateDateLimits);
     form.elements.end_date.addEventListener('change', updateDateLimits);

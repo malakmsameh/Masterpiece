@@ -33,45 +33,36 @@
         @media(max-width:720px) { .tax-layout { display:flex; } .tax-main { padding:24px 20px; } .tax-grid { grid-template-columns:1fr; } .tax-grid .wide { grid-column:auto; } .tax-card { padding:18px; border-radius:16px; } .tax-actions { position:sticky; bottom:0; flex-direction:column-reverse; margin:18px -18px -18px; padding:14px 18px 18px; } .tax-actions .btn { width:100%; } }
     </style>
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
-    <style>
-        /* Keep this data table recognizable on phones; let the user scroll its columns. */
-        .tax-main .table-container { overflow-x:auto; overscroll-behavior-inline:contain; }
-        .tax-main #taxTable { width:100%; min-width:680px; table-layout:auto; }
-        @media (max-width:720px) {
-            .tax-main .table-container { overflow-x:auto; }
-            .tax-main #taxTable { min-width:680px; }
-            .tax-main #taxTable thead { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; white-space:normal; }
-            .tax-main #taxTable tbody { display:table-row-group; padding:0; }
-            .tax-main #taxTable tbody tr { display:table-row; overflow:visible; border:0; border-radius:0; box-shadow:none; }
-            .tax-main #taxTable tbody td { display:table-cell; min-height:0; padding:14px 12px; border-bottom:1px solid var(--border-color); overflow-wrap:anywhere; font-size:.88rem; }
-            .tax-main #taxTable tbody td::before { content:none; }
-            .tax-main #taxTable tbody td:last-child { white-space:nowrap; }
-            .tax-main #taxTable tbody td.action-links { display:table-cell; padding-block:10px; }
-            .tax-main #taxTable .action-links button { min-height:40px; }
-        }
-    </style>
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-catalog-polish.css?v=5">
+    <link rel="stylesheet" href="../css/admin-table-layout.css?v=2">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout tax-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
-        <main id="main-content" class="main-content tax-main">
+        <script src="../javascript/admin-sidebar.js?v=20261227-analytics"></script>
+        <main id="main-content" class="main-content tax-main tax-workspace">
             <div class="admin-header">
                 <div><span class="section-label">Admin workspace</span><h1>Tags &amp; allergies</h1><p class="text-muted">Manage recipe labels separately from user allergy records.</p></div>
                 <button class="btn btn-primary" id="taxAdd"><i class="fa-solid fa-plus"></i> Add entry</button>
             </div>
-            <div class="tax-tabs"><button class="btn btn-outline active" data-tax-type="tags">Recipe tags</button><button class="btn btn-outline" data-tax-type="allergies">Allergies</button></div>
-            <div class="tax-tools">
-                <input id="taxSearch" class="input-field" placeholder="Search English or Arabic names" aria-label="Search tags or allergies">
-                <select id="taxStatus" class="input-field" aria-label="Filter by status"><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select>
-                <button class="btn btn-primary" id="taxSearchBtn">Search</button>
-            </div>
+            <div class="tax-tabs"><button class="btn btn-outline active" data-tax-type="tags" data-no-translate>Recipe labels</button><button class="btn btn-outline" data-tax-type="allergies">Allergies</button></div>
+            <form id="taxFilters" class="tax-tools" role="search">
+                <label class="tax-search-label"><span id="taxSearchLabel">Search by name</span>
+                    <span class="tax-search-field"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="taxSearch" class="input-field" placeholder="Search tags or allergies" autocomplete="off"></span>
+                </label>
+                <label><span id="taxStatusLabel">Status</span>
+                    <select id="taxStatus" class="input-field"><option value="">All statuses</option><option value="1">Active</option><option value="0">Inactive</option></select>
+                </label>
+                <div class="tax-filter-actions"><button type="submit" class="btn btn-primary" id="taxSearchBtn">Search</button>
+                <button type="reset" class="btn btn-outline" id="taxResetBtn">Clear filters</button></div>
+            </form>
+            <p id="taxFilterStatus" class="tax-filter-status text-muted" role="status"></p>
             <div class="table-container" role="region" aria-label="Tags and allergies table" tabindex="0">
-                <div class="table-header"><h3 id="taxTitle">Recipe tags (<span id="taxCount">0</span>)</h3></div>
-                <table id="taxTable"><thead><tr id="taxHead"></tr></thead><tbody></tbody></table>
+                <div class="table-header"><h3 id="taxTitle">Recipe labels (<span id="taxCount">0</span>)</h3></div>
+                <table id="taxTable" role="table"><thead role="rowgroup"><tr role="row" id="taxHead"></tr></thead><tbody role="rowgroup"></tbody></table>
             </div>
         </main>
     </div>
@@ -82,7 +73,10 @@
             <p class="tax-help">Enter the name in the currently selected language. Switch languages to edit the other version.</p>
             <div class="tax-grid">
                 <label id="taxNameLabel">Name<input class="input-field" name="name" required maxlength="255"></label>
-                <label>Slug (URL-safe)<input class="input-field" name="slug" required maxlength="255"></label>
+                <details class="tax-technical"><summary data-no-translate id="taxTechnicalTitle">Advanced settings</summary>
+                    <label><span id="taxSlugLabel" data-no-translate>Internal identifier</span><input class="input-field" name="slug" required maxlength="255" dir="auto"></label>
+                    <p id="taxSlugHelp" class="text-muted" data-no-translate>Created automatically from the name. Leave it unchanged unless needed.</p>
+                </details>
                 <label id="taxExtraLabel">Color (optional)<input class="input-field" name="extra"></label>
                 <label class="wide" id="taxDescriptionEn">Description<textarea class="input-field" name="description" rows="2"></textarea></label>
                 <label><input type="checkbox" name="is_active" checked> Active</label>
@@ -92,8 +86,8 @@
     </div>
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
-    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/admin-connect.js?v=20261220-6"></script>
+    <script src="../javascript/admin-connect.js?v=20261227-admin-tables2"></script>
 </body>
 </html>

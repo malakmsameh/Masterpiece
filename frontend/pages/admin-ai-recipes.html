@@ -17,12 +17,13 @@
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/admin-table-layout.css?v=2">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
-        <main id="main-content" class="main-content">
+        <script src="../javascript/admin-sidebar.js?v=20261227-analytics"></script>
+        <main id="main-content" class="main-content ai-recipe-workspace">
             <div class="admin-header">
                 <div>
                     <span class="section-label">Admin Workspace</span>
@@ -31,31 +32,30 @@
                 </div>
                 <button type="button" class="btn btn-outline" data-action="export-ai-report">Export Report</button>
             </div>
-            <div class="table-container">
-                <div class="table-header">
-                    <h3 style="font-size: 1.1rem;">Recent AI Generations (<span id="aiRecipeCount">0</span>)</h3>
-                    <div class="flex gap-2">
-                        <select id="aiStatusFilter" class="input-field" aria-label="Filter AI recipes by status">
+            <section class="table-container" aria-labelledby="aiListHeading">
+                <div class="table-header ai-list-heading">
+                    <h2 id="aiListHeading" data-no-translate><span>Generated recipes</span><bdi class="catalog-count" id="aiRecipeCount" aria-live="polite">—</bdi></h2>
+                    <label class="ai-status-filter" data-no-translate><span>Status</span>
+                        <select id="aiStatusFilter" class="input-field">
                             <option value="">All statuses</option>
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>
                         </select>
-                    </div>
+                    </label>
                 </div>
-                <table id="aiRecipeTable">
-                    <thead>
-                        <tr><th>Generated Recipe</th><th>User</th><th>Generation Date</th><th>Status</th><th>Actions</th></tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+                <table id="aiRecipeTable" role="table" hidden><thead role="rowgroup"></thead><tbody role="rowgroup"></tbody></table>
+                <div id="aiRecipeEmpty" class="ai-list-empty" data-no-translate hidden>
+                    <span class="ai-empty-mark" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                    <h3></h3><p></p><button type="button" class="btn btn-outline" hidden></button>
+                </div>
+            </section>
         </main>
     </div>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
-    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-<script src="../javascript/admin-connect.js?v=20261220-5"></script>
+<script src="../javascript/admin-connect.js?v=20261227-admin-tables2"></script>
 </body>
 </html>

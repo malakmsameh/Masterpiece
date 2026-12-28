@@ -13,6 +13,7 @@ use App\Services\RecipeTranslationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use App\Support\RecipeLocale;
 
 class RecipeController extends Controller
@@ -98,6 +99,9 @@ class RecipeController extends Controller
     {
         $data = $request->validated();
         $locale = $data['locale'];
+        if (($data['status'] ?? null) === 'published') {
+            $this->requireTranslationReview($locale);
+        }
         unset($data['locale']);
         foreach (['title', 'description', 'instructions'] as $field) {
             $data[$locale === 'ar' ? $field.'_ar' : $field] = $data[$field];
@@ -156,6 +160,8 @@ class RecipeController extends Controller
         unset($data['ingredients'], $data['tag_ids'], $data['meal_type_ids'], $data['dietary_preference_ids']);
 
         $recipe = DB::transaction(function () use ($data, $ingredients, $tagIds, $mealTypeIds, $dietaryPreferenceIds, $recipe, $locale): Recipe {
+            $recipe = Recipe::query()->lockForUpdate()->findOrFail($recipe->id);
+            $publishing = ($data['status'] ?? null) === 'published' && $recipe->status !== 'published';
             $textFields = $locale === 'ar' ? ['title_ar', 'description_ar', 'instructions_ar'] : ['title', 'description', 'instructions'];
             $legacyContentChanged = false;
             foreach ($textFields as $field) {
@@ -200,6 +206,11 @@ class RecipeController extends Controller
                 }
             }
 
+            if ($publishing && $recipe->translations()->whereIn('locale', ['ar', 'en'])
+                ->where('status', 'approved')->distinct()->count('locale') !== 2) {
+                $this->requireTranslationReview($locale);
+            }
+
             return $recipe->fresh()->load(['category', 'ingredients.ingredient', 'tags', 'mealTypes', 'dietaryPreferences']);
         });
 
@@ -214,6 +225,13 @@ class RecipeController extends Controller
         $recipe->delete();
 
         return response()->json(['message' => 'Recipe deleted successfully.']);
+    }
+
+    private function requireTranslationReview(string $locale): never
+    {
+        throw ValidationException::withMessages(['status' => $locale === 'ar'
+            ? 'اعتمدي الترجمتين العربية والإنجليزية قبل نشر الوصفة.'
+            : 'Approve the Arabic and English translations before publishing the recipe.']);
     }
 
     private function syncRecipeIngredients(Recipe $recipe, array $ingredients): bool
@@ -269,7 +287,7 @@ class RecipeController extends Controller
                 'instructions' => $recipe->{$fields['instructions']},
                 'nutrition_note' => $locale === 'en' ? $recipe->nutrition_note : null,
                 'status' => 'draft',
-                'content_source' => 'manual',
+                'content_source' => $locale === $originalLocale ? 'original' : 'manual',
                 'source_locale' => $locale,
                 'created_by_admin_id' => $adminId,
             ]);

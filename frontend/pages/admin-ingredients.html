@@ -18,11 +18,14 @@
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-sidebar.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/ingredient-workspace.css">
+    <link rel="stylesheet" href="../css/admin-review.css?v=1">
+    <link rel="stylesheet" href="../css/admin-catalog-polish.css?v=4">
+    <link rel="stylesheet" href="../css/admin-table-layout.css?v=2">
 </head>
 <body class="admin-api-pending"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <div class="dashboard-layout">
         <aside data-admin-sidebar></aside>
-        <script src="../javascript/admin-sidebar.js?v=20261227-no-overview"></script>
+        <script src="../javascript/admin-sidebar.js?v=20261227-analytics"></script>
         <main id="main-content" class="main-content ingredient-workspace">
             <div class="admin-header">
                 <div>
@@ -58,20 +61,17 @@
                     <button type="button" class="btn btn-sm btn-outline" data-action="export-ingredients"><i class="fa-solid fa-download" aria-hidden="true"></i> Export CSV</button>
                 </div>
                 <div class="ingredient-table-scroll" role="region" aria-labelledby="ingredientTableTitle" tabindex="0">
-                    <table id="ingredientsTable">
-                        <thead>
-                            <tr>
+                    <table id="ingredientsTable" role="table">
+                        <thead role="rowgroup">
+                            <tr role="row">
                                 <th scope="col">Ingredient Name</th>
                                 <th scope="col">Default Unit</th>
                                 <th scope="col">Calories</th>
-                                <th scope="col">Protein (g)</th>
-                                <th scope="col">Carbs (g)</th>
-                                <th scope="col">Fat (g)</th>
-                                <th scope="col">Fiber (g)</th>
+                                <th scope="col">Nutrition per 100 g</th>
                                 <th scope="col">Actions</th>
                             </tr>
                         </thead>
-                        <tbody><tr><td colspan="8">Loading ingredients…</td></tr></tbody>
+                        <tbody role="rowgroup"><tr role="row"><td role="cell" colspan="5">Loading ingredients…</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -80,8 +80,8 @@
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261220-1"></script>
-    <script src="../javascript/admin-api.js"></script>
+    <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/admin-connect.js?v=ingredient-workspace-1"></script>
+    <script src="../javascript/admin-connect.js?v=20261227-admin-tables2"></script>
 </body>
 </html>

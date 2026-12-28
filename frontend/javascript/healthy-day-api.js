@@ -5,24 +5,25 @@
     const recipesHost = document.getElementById('healthyDayRecipes');
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const localeValue = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
-    const foodForm = document.getElementById('foodLogForm');
-    let recipeChoices = [];
-    const portionQuery = new URLSearchParams(location.search);
-    let requestedFoodRecipe = /^\d+$/.test(portionQuery.get('recipe_id') || '') ? portionQuery.get('recipe_id') : null;
     let activeFastStartedAt = null;
     let fastingGoalSeconds = 16 * 3600;
     let fastingRequest = 0;
     let dailyWaterTargetMl = 2000;
     let calorieTarget = null;
     let loggedCalories = null;
+    let loggedMeals = null;
     const t = label => window.SahteinLang?.t(label) || label;
     const ui = (english, arabic) => window.SahteinLang?.isArabic() ? arabic : english;
-    const localDateTime = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:00`; };
 
     function updateCalorieProgress() {
         const progress = document.getElementById('dailyCalorieProgress');
         const value = document.getElementById('dailyCalorieProgressText');
-        if (!progress || loggedCalories === null) return;
+        if (!progress) return;
+        if (loggedCalories === null) {
+            progress.hidden = true;
+            value.textContent = loggedMeals === 0 ? ui('No meals logged today', 'ما في وجبات مسجّلة اليوم') : ui('Unavailable', 'غير متاح');
+            return;
+        }
         const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
         progress.hidden = !calorieTarget;
         progress.max = calorieTarget || 1;
@@ -146,21 +147,6 @@
         if (!recipesHost) return;
         try {
             const response = await api.request('/recipes?page=1');
-            recipeChoices = response.data || [];
-            if (requestedFoodRecipe && !recipeChoices.some(recipe => String(recipe.id) === requestedFoodRecipe)) {
-                const {recipe} = await api.request(`/recipes/${requestedFoodRecipe}`).catch(() => ({}));
-                if (recipe) recipeChoices.push(recipe);
-            }
-            const select = document.getElementById('foodRecipe');
-            if (select) select.innerHTML = `<option value="">${ui('Choose a published recipe', 'اختاري وصفة')}</option>` + recipeChoices.map(r=>`<option value="${r.id}">${esc(localeValue(r,'title'))}</option>`).join('');
-            if (select && requestedFoodRecipe && recipeChoices.some(recipe => String(recipe.id) === requestedFoodRecipe)) {
-                select.value = requestedFoodRecipe;
-                const servings = Number(portionQuery.get('servings'));
-                if (servings >= 0.25 && servings <= 100 && Number.isInteger(servings * 4)) {
-                    document.getElementById('foodServings').value = servings;
-                }
-            }
-            requestedFoodRecipe = null;
             recipesHost.innerHTML = (response.data || []).slice(0, 6).map(recipe => {
                 const siteBase = api.base.replace(/\/api\/?$/, '');
                 const url = recipe.image ? (/^https?:\/\//i.test(recipe.image) ? recipe.image : `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}`) : '';
@@ -171,68 +157,19 @@
             }).join('') || `<p class="recipe-empty">${ui('No published recipes are available yet.', 'ما في وصفات منشورة حاليًا.')}</p>`;
         } catch (error) {
             recipesHost.textContent = ui('Could not load recipes. Refresh to try again.', 'تعذّر تحميل الوصفات. حدّثي الصفحة وحاولي مرة ثانية.');
-            const select = document.getElementById('foodRecipe');
-            if (select) select.replaceChildren(new Option(ui('Recipes unavailable', 'الوصفات غير متاحة'), ''));
         }
     }
 
-    async function loadFoodLogs() {
-        const host=document.getElementById('foodLogList'); if(!host)return;
-        const date=new Date(); const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-        try {
-            const {logs=[]}=await api.request(`/user/food-logs?date=${key}`);
-            const totals=logs.reduce((sum,row)=>({calories:sum.calories+Number(row.calories),protein:sum.protein+Number(row.protein),carbohydrates:sum.carbohydrates+Number(row.carbohydrates),fat:sum.fat+Number(row.fat)}),{calories:0,protein:0,carbohydrates:0,fat:0});
-            loggedCalories = totals.calories;
-            updateCalorieProgress();
-            const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
-            document.getElementById('foodLogTotals').innerHTML = [
-                ['calories', 'Calories', 'kcal'], ['protein', 'Protein', 'g'],
-                ['carbohydrates', 'Carbohydrates', 'g'], ['fat', 'Fat', 'g']
-            ].map(([key,label,unit]) => `<div><dt>${esc(t(label))}</dt><dd><bdi>${format.format(Math.round(totals[key]))}</bdi> ${esc(t(unit))}</dd></div>`).join('');
-            host.innerHTML=logs.map(log=>`<div class="flex-between" style="padding:14px 18px;border-bottom:1px solid var(--border-color)"><span>${esc(log.recipe?.title||log.notes||'Meal')} · ${esc(log.meal_type?.name||'Meal')} · ${esc(log.servings)} serving(s) · ${Math.round(log.calories)} kcal</span><div class="flex gap-2"><button class="btn btn-outline" data-edit-food="${log.id}">Edit servings</button><button class="btn btn-outline" data-delete-food="${log.id}">Remove</button></div></div>`).join('')||'<p style="padding:18px">No meals logged today yet.</p>';
-        } catch(error) { host.innerHTML=`<p style="padding:18px">${esc(error.message)}</p>`; }
-    }
-
-    async function nutritionForPortion(recipe, servings) {
-        const {portion} = await api.request(`/recipes/${recipe.id}?portions=${encodeURIComponent(servings)}`);
-        const values = portion.nutrition.portion;
-        const measured = {calories: values.calories, protein: values.protein, carbohydrates: values.carbs, fat: values.fat};
-        if (Object.values(measured).every(Number.isFinite)) return measured;
-        const stored = [recipe.calories_per_serving, recipe.protein_per_serving, recipe.carbs_per_serving, recipe.fat_per_serving];
-        if (recipe.nutrition_status !== 'unverified' && stored.every(value => value != null && Number.isFinite(Number(value)))) {
-            return Object.fromEntries(Object.keys(measured).map((key, i) => [key, Math.round(Number(stored[i]) * servings * 100) / 100]));
-        }
-        throw new Error(window.SahteinLang?.isArabic()
-            ? 'لا تتوفر قيم غذائية كاملة لهذه الوصفة.'
-            : 'Complete nutrition values are unavailable for this recipe.');
-    }
-    foodForm?.addEventListener('submit', async event=>{
-        event.preventDefault(); const recipe=recipeChoices.find(r=>String(r.id)===document.getElementById('foodRecipe').value); if(!recipe)return;
-        const servings=Number(document.getElementById('foodServings').value);
-        try {
-            await api.request('/user/food-logs',{method:'POST',body:{recipe_id:recipe.id,meal_type_id:document.getElementById('foodMealType').value||null,consumed_at:localDateTime(),servings,...await nutritionForPortion(recipe, servings)}});
-            document.getElementById('foodLogMessage').textContent='Meal added to today’s log.'; await loadFoodLogs();
-        } catch(error) { document.getElementById('foodLogMessage').textContent=error.message; }
+    window.addEventListener('tabkha:food-log-total', event => {
+        loggedCalories = event.detail?.calories ?? null;
+        loggedMeals = event.detail?.count ?? null;
+        updateCalorieProgress();
     });
-    document.getElementById('foodLogList')?.addEventListener('click',async event=>{
-        const remove=event.target.closest('[data-delete-food]'),edit=event.target.closest('[data-edit-food]'); if(!remove&&!edit)return;
-        try {
-            const d=new Date(),dateKey=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-            const {logs=[]}=await api.request('/user/food-logs?date='+dateKey);
-            const id=remove ? remove.dataset.deleteFood : edit.dataset.editFood;
-            const row=logs.find(item=>String(item.id)===id);
-            if(remove){if(!await window.confirmDialog('Remove this meal from the log?'))return;await api.request(`/user/food-logs/${remove.dataset.deleteFood}`,{method:'DELETE'});}
-            else if(row){const entered=await window.promptDialog('Update the servings logged for this meal.',row.servings,{title:'Edit logged meal',inputLabel:'Servings',inputType:'number',min:'0.25',step:'0.25'});if(entered===null)return;const servings=Number(entered);if(!(servings>0))return;const multiplier=servings/Number(row.servings||1);await api.request(`/user/food-logs/${row.id}`,{method:'PATCH',body:{consumed_at:row.consumed_at,servings,...(row.recipe ? await nutritionForPortion(row.recipe, servings) : {calories:Number(row.calories)*multiplier,protein:Number(row.protein)*multiplier,carbohydrates:Number(row.carbohydrates)*multiplier,fat:Number(row.fat)*multiplier})}});}
-            await loadFoodLogs();
-        } catch(error){document.getElementById('foodLogMessage').textContent=error.message;}
-    });
-    api.request('/lookups?groups=meal_types').then(data=>{const select=document.getElementById('foodMealType');if(select)select.innerHTML='<option value="">Choose meal type</option>'+(data.meal_types||[]).map(type=>`<option value="${type.id}">${esc(localeValue(type))}</option>`).join('');}).catch(()=>{});
 
     loadTargets().then(loadWaterStatus);
     loadFastingStatus();
     setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
-    loadFoodLogs();
-    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadWaterStatus); loadFastingStatus(); loadRecipes(); loadFoodLogs(); });
+    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadWaterStatus); loadFastingStatus(); loadRecipes(); });
     fasting.watch(loadFastingStatus);
 })();

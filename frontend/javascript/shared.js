@@ -54,6 +54,8 @@
                 const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
                 const error = new Error(validation || payload.message || 'The request could not be completed.');
                 error.status = response.status;
+                error.errors = payload.errors || {};
+            error.failureCode = typeof payload.failure_code === 'string' ? payload.failure_code : null;
                 throw error;
             }
             return payload;
@@ -406,6 +408,7 @@
         backdrop.className = 'tabkha-dialog-backdrop';
         const form = document.createElement('form');
         form.className = 'tabkha-dialog';
+        if (settings.notice) form.classList.add('tabkha-notice');
         form.setAttribute('role', 'dialog');
         form.setAttribute('aria-modal', 'true');
         const titleId = `tabkhaDialogTitle-${Date.now()}`;
@@ -442,7 +445,8 @@
         submit.type = 'submit';
         submit.dataset.dialogSubmit = '';
         submit.textContent = t(settings.confirmLabel || (settings.input ? 'Save' : 'Continue'));
-        actions.append(cancel, submit);
+        if (!settings.notice) actions.append(cancel);
+        actions.append(submit);
         if (document.body.classList.contains('admin-workspace')) {
             const body = document.createElement('div');
             body.className = 'admin-dialog-body';
@@ -489,11 +493,12 @@
             document.addEventListener('keydown', onKeyDown, true);
             document.body.appendChild(backdrop);
             document.body.classList.add('modal-open');
-            (field || cancel).focus();
+            (field || (settings.notice ? submit : cancel)).focus();
         });
     }
 
-    window.confirmDialog = message => openTabkhaDialog({ message });
+    window.confirmDialog = (message, options) => openTabkhaDialog({ ...options, message });
+    window.alertDialog = (message, options) => openTabkhaDialog({ ...options, message, notice:true });
     window.promptDialog = (message, defaultValue, options) => openTabkhaDialog({ ...(options || {}), message, defaultValue, input: true });
 
     /* ---------- Global avatar sync ---------- */

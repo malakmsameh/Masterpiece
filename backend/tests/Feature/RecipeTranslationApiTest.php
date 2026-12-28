@@ -65,6 +65,56 @@ class RecipeTranslationApiTest extends TestCase
         $this->getJson('/api/admin/recipes/1/translations')->assertUnauthorized();
     }
 
+    public function test_placeholder_source_is_rejected_before_any_provider_request(): void
+    {
+        Http::fake();
+        $category = Category::create(['name' => 'Demo', 'name_ar' => 'تجربة', 'description' => '', 'description_ar' => '']);
+        $recipe = Recipe::create([
+            'category_id' => $category->id, 'title' => '', 'title_ar' => 'سسسس',
+            'description' => '', 'description_ar' => '', 'instructions' => '', 'instructions_ar' => 'سسسس',
+            'preparation_time' => 5, 'cooking_time' => 5, 'servings' => 1, 'status' => 'draft',
+        ]);
+        RecipeTranslation::create([
+            'recipe_id' => $recipe->id, 'locale' => 'ar', 'title' => 'سسسس', 'instructions' => 'س س س',
+            'status' => 'draft', 'content_source' => 'manual', 'source_locale' => 'ar',
+        ]);
+        $this->actingAs(Admin::factory()->create(['is_active' => true]), 'sanctum')
+            ->postJson("/api/admin/recipes/{$recipe->id}/translations/en/generate", ['source_locale' => 'ar'])
+            ->assertUnprocessable()->assertJsonPath('failure_code', 'source_content_incomplete');
+        Http::assertNothingSent();
+    }
+
+    public function test_old_automatic_translation_requests_are_rejected_before_calling_provider(): void
+    {
+        Http::fake();
+        $category = Category::create(['name'=>'Main','name_ar'=>'رئيسية','description'=>'','description_ar'=>'']);
+        $recipe = Recipe::create([
+            'category_id'=>$category->id,'title'=>'','title_ar'=>'سلطة بندورة',
+            'description'=>'','description_ar'=>'سلطة بسيطة','instructions'=>'','instructions_ar'=>'اغسلي البندورة وقطّعيها.',
+            'preparation_time'=>4,'cooking_time'=>0,'servings'=>2,'status'=>'draft',
+        ]);
+        $recipe->translations()->create([
+            'locale'=>'ar','title'=>'سلطة بندورة','description'=>'سلطة بسيطة','instructions'=>'اغسلي البندورة وقطّعيها.',
+            'status'=>'draft','content_source'=>'original','source_locale'=>'ar',
+        ]);
+        $this->actingAs(Admin::factory()->create(['is_active'=>true]),'sanctum')
+            ->postJson("/api/admin/recipes/{$recipe->id}/translations/en/generate",['source_locale'=>'ar','save_empty_draft'=>true])
+            ->assertUnprocessable()->assertJsonValidationErrors('save_empty_draft');
+        Http::assertNothingSent();
+        $this->assertDatabaseMissing('recipe_translations',['recipe_id'=>$recipe->id,'locale'=>'en']);
+    }
+
+    public function test_admin_can_hide_import_marker_without_deleting_it(): void
+    {
+        Tag::create(['name' => 'Imported', 'name_ar' => 'مستورد', 'slug' => 'dataset-import']);
+        Tag::create(['name' => 'Home', 'name_ar' => 'منزلي', 'slug' => 'comfort-food']);
+        $this->actingAs(Admin::factory()->create(['is_active' => true]), 'sanctum')
+            ->getJson('/api/admin/tags?hide_import_marker=1')->assertOk()->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.slug', 'comfort-food');
+        $this->getJson('/api/admin/tags')->assertOk()->assertJsonPath('total', 2);
+        $this->assertDatabaseHas('tags', ['slug' => 'dataset-import']);
+    }
+
     public function test_translation_generation_uses_groq_strict_schema_and_returns_an_unsaved_review_proposal(): void
     {
         config(['services.groq.api_key' => 'test-secret', 'services.groq.model' => 'openai/gpt-oss-120b', 'services.groq.base_url' => 'https://api.groq.com/openai/v1']);
@@ -223,5 +273,35 @@ class RecipeTranslationApiTest extends TestCase
 
         $this->getJson("/api/recipes/{$recipe->id}?locale=en")->assertOk()->assertJsonPath('recipe.title', 'Oat meal');
         $this->getJson("/api/recipes/{$recipe->id}?locale=ar")->assertNotFound();
+    }
+
+    public function test_admin_cannot_publish_until_both_translations_are_approved(): void
+    {
+        $admin = Admin::create(['name' => 'Reviewer', 'email' => 'publisher@example.test', 'password' => 'password', 'is_active' => true]);
+        $category = Category::create(['name' => 'Breakfast', 'name_ar' => 'فطور', 'description' => '', 'description_ar' => '']);
+        $ingredient = Ingredient::create(['name' => 'Oats', 'name_ar' => 'شوفان', 'default_unit' => 'g']);
+        $recipe = Recipe::create([
+            'category_id' => $category->id, 'title' => 'Oat meal', 'title_ar' => 'وجبة شوفان',
+            'description' => 'Cooked oats', 'description_ar' => 'شوفان مطبوخ',
+            'instructions' => 'Simmer oats', 'instructions_ar' => 'اطبخ الشوفان',
+            'preparation_time' => 5, 'cooking_time' => 5, 'servings' => 2, 'status' => 'draft',
+        ]);
+        $recipe->ingredients()->create(['ingredient_id' => $ingredient->id, 'quantity' => 1, 'unit' => 'cup', 'quantity_grams' => 120]);
+        $recipe->translations()->create(['locale' => 'en', 'title' => 'Oat meal', 'status' => 'approved']);
+        $arabic = $recipe->translations()->create(['locale' => 'ar', 'title' => 'وجبة شوفان', 'status' => 'pending_review']);
+        $this->actingAs($admin, 'sanctum');
+        $endpoint = "/api/admin/recipes/{$recipe->id}";
+        $public = "/api/recipes/{$recipe->id}";
+
+        $this->patchJson($endpoint, ['locale' => 'en', 'status' => 'published'])
+            ->assertUnprocessable()->assertJsonValidationErrors('status');
+        $this->assertSame('draft', $recipe->fresh()->status);
+        $this->getJson($public.'?locale=en')->assertNotFound();
+
+        $arabic->update(['status' => 'approved']);
+        $this->patchJson($endpoint, ['locale' => 'en', 'status' => 'published'])->assertOk();
+        $this->getJson($public.'?locale=en')->assertOk()->assertJsonPath('recipe.title', 'Oat meal');
+        $this->getJson($public.'?locale=ar')->assertOk()->assertJsonPath('recipe.title', 'وجبة شوفان')
+            ->assertJsonPath('recipe.ingredients.0.quantity_grams', 120);
     }
 }

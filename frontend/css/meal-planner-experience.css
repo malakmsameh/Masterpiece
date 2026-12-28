@@ -180,3 +180,15 @@ html[dir="rtl"] .planner-period-controls svg { transform: scaleX(-1); }
     .meal-planner-reference .planner-date-picker input { max-inline-size:120px; }
     .planner-date-picker span { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden; }
 }
+
+.calendar-meal-entry {
+    display:grid; gap:4px; padding:4px; min-width:0;
+    border:1px solid var(--border-color); border-radius:11px; background:var(--bg-white);
+}
+.calendar-meal-entry .calendar-meal { min-width:0; }
+.calendar-log-meal {
+    display:inline-flex; align-items:center; gap:6px; min-height:40px;
+    justify-self:start; padding-inline:10px; border-radius:8px;
+    color:var(--accent-green); font-weight:700; font-size:.85rem;
+}
+.calendar-log-meal:hover,.calendar-log-meal:focus-visible { background:var(--accent-green-light); text-decoration:underline; }

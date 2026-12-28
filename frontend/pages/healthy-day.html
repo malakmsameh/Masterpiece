@@ -11,7 +11,7 @@
     
     <!-- Linked CSS Files -->
     <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/healthy-day.css">
+    <link rel="stylesheet" href="../css/healthy-day.css?v=20261227-diary3">
     <link rel="stylesheet" href="../css/healthy-day-trackers.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
@@ -27,6 +27,77 @@
         <span class="section-label">Your account and recipe collection</span>
         <h1>Your healthy day.</h1>
         <p class="text-muted">See your nutrition targets, log meals, and track your daily totals.</p>
+    </section>
+    <section class="container mb-6">
+        <div class="summary-grid">
+            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-summary"><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><div class="calorie-progress">
+                <label for="dailyCalorieProgress">Calories logged today</label>
+                <progress id="dailyCalorieProgress" value="0" max="1" hidden></progress>
+                <span id="dailyCalorieProgressText" aria-live="polite">Loading your food log…</span>
+            </div></div><div class="wellness-shortcuts">
+                <a class="btn btn-outline" href="profile.html">Edit profile targets</a>
+                <a class="btn btn-outline" href="meal-planner.html">Meal Planner</a>
+                <a class="btn btn-outline" href="ai-recipe.html">AI Chef</a>
+            </div></div>
+            <div class="macro-card food-summary" data-no-translate>
+                <div class="food-heading">
+                    <h2 id="foodSummaryTitle">Nutrition today</h2>
+                    <button class="btn btn-primary" id="openFoodLog" type="button" aria-expanded="false" aria-controls="foodLogForm">Log a meal</button>
+                </div>
+                <dl class="daily-nutrients" id="foodLogTotals" aria-labelledby="foodSummaryTitle" aria-live="polite"></dl>
+            </div>
+        </div>
+    </section>
+    <section class="container mb-6 meals-section" id="foodDiary" aria-labelledby="foodLogTitle" data-no-translate>
+        <div class="macro-card food-diary-toolbar">
+            <div class="food-heading">
+                <div><h2 id="foodLogTitle">Food diary</h2><p class="text-muted" id="foodDiaryRange" aria-live="polite"></p></div>
+                <div class="food-diary-views" role="group" aria-label="Diary view" id="foodDiaryViews">
+                    <button id="foodDiaryDay" type="button" aria-pressed="true">Day</button>
+                    <button id="foodDiaryWeek" type="button" aria-pressed="false">Week</button>
+                </div>
+            </div>
+            <div class="food-diary-controls">
+                <button class="btn btn-outline diary-arrow" id="foodDiaryPrev" type="button"><span aria-hidden="true">‹</span></button>
+                <label class="food-date-label"><span id="foodDiaryDateLabel">Date</span><input class="input-field" id="foodDiaryDate" type="date"></label>
+                <button class="btn btn-outline diary-arrow" id="foodDiaryNext" type="button"><span aria-hidden="true">›</span></button>
+                <button class="btn btn-outline" id="foodDiaryToday" type="button">Today</button>
+            </div>
+            <div id="foodWeekDays" class="food-diary-week" hidden></div>
+        </div>
+        <form id="foodLogForm" class="macro-card food-log-form" aria-labelledby="foodLogFormTitle" hidden novalidate>
+            <div class="food-heading">
+                <h2 id="foodLogFormTitle" tabindex="-1">Log a meal</h2>
+                <button type="button" class="btn btn-outline" id="closeFoodLog">Cancel</button>
+            </div>
+            <fieldset id="foodLogModes" class="food-log-modes">
+                <legend id="foodLogModeLabel">How are you logging this meal?</legend>
+                <label><input type="radio" name="entryMode" value="recipe" checked><span id="foodLogRecipeMode">From a Tabkha recipe</span></label>
+                <label><input type="radio" name="entryMode" value="ingredients"><span id="foodLogIngredientsMode">From my ingredients</span></label>
+            </fieldset>
+            <div class="food-log-pair" id="foodRecipeFields">
+                <div><label for="foodRecipe" id="foodRecipeLabel">Recipe</label><select id="foodRecipe" class="input-field"></select></div>
+                <div><label for="foodServings" id="foodServingsLabel">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" max="100" step="0.01" value="1"></div>
+            </div>
+            <div id="foodRecipePreview" class="food-recipe-preview" aria-live="polite"></div>
+            <div id="foodIngredientFields" hidden>
+                <p class="text-muted" id="foodIngredientHint">Enter the total weight you ate in grams.</p>
+                <div id="foodIngredientRows"></div>
+                <button class="btn btn-outline" id="addFoodIngredient" type="button">Add ingredient</button>
+            </div>
+            <div class="food-meal-type"><label for="foodMealType" id="foodMealTypeLabel">Meal type (optional)</label><select id="foodMealType" class="input-field"></select></div>
+            <div><label for="foodLogDate" id="foodLogDateLabel">Meal date</label><input id="foodLogDate" class="input-field" type="date" required></div>
+            <p id="foodPlanHint" class="text-muted" hidden></p>
+            <p id="foodLogMessage" role="alert"></p>
+            <button class="btn btn-primary" id="saveFoodLog" type="submit">Save meal</button>
+        </form>
+        <div class="food-heading food-diary-detail">
+            <h3 id="foodSelectedTitle">Meals</h3>
+            <button class="btn btn-outline" id="foodAddSelected" type="button" aria-controls="foodLogForm">Log a meal</button>
+        </div>
+        <div id="foodSelectedTotals"></div>
+        <p id="foodLogStatus" class="text-muted" role="status"></p>
+        <div id="foodLogList"></div>
     </section>
     <section class="container mb-6" aria-labelledby="dailyTrackersHeading">
         <div class="daily-trackers-heading"><div><span class="section-label">Your daily progress</span><h2 id="dailyTrackersHeading">Water & fasting</h2></div></div>
@@ -50,21 +121,6 @@
             </article>
         </div>
     </section>
-    <section class="container mb-6">
-        <div class="summary-grid">
-            <div class="calorie-card"><span class="section-label" style="color:rgba(255,255,255,.7)">Your profile</span><h3 id="wellnessName">Nutrition targets</h3><div class="calorie-summary"><div class="calorie-stats"><div><strong id="wellnessCalories">—</strong><span>Target · kcal/day</span></div><div><strong id="wellnessWater">—</strong><span>Water · ml/day</span></div></div><div class="calorie-progress">
-                <label for="dailyCalorieProgress">Calories logged today</label>
-                <progress id="dailyCalorieProgress" value="0" max="1" hidden></progress>
-                <span id="dailyCalorieProgressText" aria-live="polite">Loading your food log…</span>
-            </div></div><div class="wellness-shortcuts">
-                <a class="btn btn-outline" href="profile.html">Edit profile targets</a>
-                <a class="btn btn-outline" href="meal-planner.html">Meal Planner</a>
-                <a class="btn btn-outline" href="ai-recipe.html">AI Chef</a>
-            </div></div>
-            <div class="macro-card"><span class="section-label">For today</span><h3>Log a meal</h3><form id="foodLogForm"><label for="foodRecipe">Recipe</label><select id="foodRecipe" class="input-field" required><option value="">Loading recipes…</option></select><div class="food-log-pair"><div><label for="foodMealType">Meal</label><select id="foodMealType" class="input-field"><option value="">Choose meal type</option></select></div><div><label for="foodServings">Servings</label><input id="foodServings" class="input-field" type="number" min="0.25" step="0.25" value="1" required></div></div><button class="btn btn-primary" type="submit">Add to today</button></form><p id="foodLogMessage" class="text-muted" role="status"></p></div>
-        </div>
-    </section>
-    <section class="container mb-6 meals-section"><h2>Today's meals</h2><dl class="daily-nutrients" id="foodLogTotals" aria-label="Today’s nutrition" aria-live="polite"></dl><div id="foodLogList" class="table-container"></div></section>
     <section class="container mb-6"><div class="section-heading-tight"><div><span class="section-label">Published from Tabkha</span><h2>Recipe ideas.</h2></div></div><div class="recipe-grid" id="healthyDayRecipes"><p class="recipe-loading">Loading published recipes…</p></div><a href="recipes.html" class="btn btn-primary healthy-recipes-link">Browse all recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
     <footer class="site-footer tabkha-footer">
         <div class="container">
@@ -107,9 +163,10 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="../javascript/shared.js?v=20261227-food-log"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
     <script src="../javascript/fasting-sync.js?v=20261227-1"></script>
-    <script src="../javascript/healthy-day-api.js?v=20261227-compact"></script>
+    <script src="../javascript/healthy-day-api.js?v=20261227-diary"></script>
+    <script src="../javascript/healthy-day-food-log.js?v=20261227-diary2"></script>
 </body>
 </html>

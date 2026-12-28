@@ -6,28 +6,22 @@
         languageScript.dataset.sahteinLang = 'true';
         document.head.appendChild(languageScript);
     }
-    const base = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    const transport = window.SahteinApi;
     const tokenKey = 'sahtein_admin_token';
     function token() { return sessionStorage.getItem(tokenKey); }
     async function request(path, options = {}) {
         const locale = window.SahteinLang?.getLanguage?.() || 'ar';
         if (/^\/admin\/(?!login(?:\?|$))/.test(path) && !/[?&]locale=/.test(path)) path += `${path.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`;
-        const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
-        if (token()) headers.Authorization = 'Bearer ' + token();
-        let response;
         try {
-            response = await fetch(base + path, { ...options, headers, body: options.body && typeof options.body !== 'string' ? JSON.stringify(options.body) : options.body });
+            return await transport.request.call({base:transport.base, token}, path, options);
         } catch (error) {
-            if (error instanceof TypeError) throw new Error(`Cannot reach the Tabkha API at ${base}. Make sure Laravel is running and this page's local origin is allowed by the backend CORS settings.`);
+            if (error.status === 401) {
+                sessionStorage.removeItem(tokenKey);
+                sessionStorage.removeItem('sahtein_admin_user');
+                if (!path.includes('/admin/login')) location.replace('admin-login.html');
+            }
             throw error;
         }
-        const payload = response.status === 204 ? {} : await response.json().catch(() => ({}));
-        if (!response.ok) {
-            if (response.status === 401) { sessionStorage.removeItem(tokenKey); sessionStorage.removeItem('sahtein_admin_user'); if (!path.includes('/admin/login')) location.replace('admin-login.html'); }
-            const error = new Error(payload.message || 'The API request failed.');
-            error.status = response.status; error.errors = payload.errors || {}; throw error;
-        }
-        return payload;
     }
     window.AdminApi = {
         token,
@@ -52,7 +46,7 @@
         async requireAdmin() {
             if (!token()) { location.replace('admin-login.html?return=' + encodeURIComponent(location.pathname.split('/').pop())); return null; }
             try { return await request('/admin/me'); }
-            catch (_) { location.replace('admin-login.html'); return null; }
+            catch (error) { if (error.status === 401) return null; throw error; }
         }
     };
 })();

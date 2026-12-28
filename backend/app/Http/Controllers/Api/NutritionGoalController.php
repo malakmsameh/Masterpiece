@@ -23,7 +23,7 @@ final class NutritionGoalController extends Controller
             'weight' => ['required', 'numeric', 'between:35,250'],
             'sex' => ['required', Rule::in(['female', 'male'])],
             'activity' => ['required', Rule::in(array_keys(AdultEnergyEstimate::ACTIVITY))],
-            'goal' => ['required', Rule::in(['lose', 'maintain', 'gain', 'bulk'])],
+            'goal' => ['required', Rule::in(AdultEnergyEstimate::GOALS)],
             'target' => ['nullable', 'integer', 'between:800,6000'],
         ]);
         $user = $request->user();
