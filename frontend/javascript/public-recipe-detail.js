@@ -77,12 +77,26 @@
             }).join('');
             nutrition.dataset.incomplete = String(incomplete);
         }
+        const heading = document.getElementById('recipeNutritionNoteTitle');
         const note = document.getElementById('recipeWisdom');
+        const extraNote = document.getElementById('recipeNutritionNoteExtra');
+        if (heading) heading.textContent = ui('How we estimate nutrition', 'كيف حسبنا القيم الغذائية؟');
         if (note) {
-            const recipeNote = recipe.nutrition_note ? ` ${recipe.nutrition_note}` : '';
             note.textContent = incomplete
-                ? `Partial estimate: enter grams for each selected ingredient with known nutrition. Some ingredients or nutrient values are missing, so the total shown may be lower than the real amount.${recipeNote}`
-                : `Calculated from the checked ingredients and their entered gram weights using the catalog values per 100 g. Actual brands, cooking yield, and portion sizes can change the result.${recipeNote}`;
+                ? ui('This estimate is partial. Some weights or nutrition values are missing, so the total may be low.',
+                    'التقدير جزئي. في أوزان أو قيم غذائية ناقصة، فالمجموع المعروض ممكن يكون أقل من الفعلي.')
+                : ui('We use the weights of the selected ingredients and their reference values per 100 g. Brands, cooking, and serving sizes can change the result.',
+                    'حسبنا القيم من أوزان المكونات المختارة وقيمها المرجعية لكل ١٠٠ غرام. النتيجة ممكن تختلف حسب المنتج وطريقة الطبخ وحجم الحصّة.');
+        }
+        if (extraNote) {
+            const text = String(recipe.nutrition_note ?? '').trim();
+            const locale = isArabic() ? 'ar' : 'en';
+            const hasArabic = /\p{Script=Arabic}/u.test(text);
+            const hasLatinWords = /\p{Script=Latin}{3,}/u.test(text);
+            const matches = (!recipe.locale || recipe.locale === locale)
+                && (isArabic() ? hasArabic && !hasLatinWords : hasLatinWords && !hasArabic);
+            extraNote.textContent = matches ? text : '';
+            extraNote.hidden = !matches;
         }
     }
 

@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
-    <link rel="stylesheet" href="../css/community-samples.css?v=3">
+    <link rel="stylesheet" href="../css/community-samples.css?v=20261228-review">
     <style>#cookRecipeLink[hidden]{display:none} @media print{#cookRecipeLink{display:none}}</style>
 </head>
 <body><a class="skip-to-content" href="#publicRecipeDetail">Skip to content</a>
@@ -27,19 +27,26 @@
 <section class="container" id="recipeLinks" aria-labelledby="recipeTutorialTitle" hidden></section>
 <section class="container"><div class="nutrition-grid" id="recipeNutrition" aria-label="Nutrition per serving"></div></section>
 
-<section class="container recipe-content"><aside class="ingredients-list"><span class="section-label">Everything you need</span><h3>Ingredients</h3><p id="recipeServings" class="text-muted text-sm mb-4"></p><p class="text-muted text-sm">Choose what you will use. Enter grams where a weight is missing to update the estimate.</p><div id="recipeIngredients" class="notranslate"></div><section class="add-ingredient-panel" aria-labelledby="addIngredientTitle"><h4 id="addIngredientTitle">Customize your plate</h4><label for="extraIngredient">Add an ingredient</label><select id="extraIngredient"><option value="">Choose from ingredients</option></select><div class="customizer-fields"><label>Amount (g)<input id="extraIngredientGrams" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g. 5"></label><label>How to use it<input id="extraIngredientInstruction" type="text" maxlength="160" placeholder="e.g. drizzle over the eggs"></label></div><button type="button" class="btn btn-primary" id="addExtraIngredient">Add to recipe</button></section><p id="customizerMessage" class="text-muted text-sm" aria-live="polite"></p></aside><div class="method-steps"><span class="section-label">Make something wonderful</span><h2 class="mb-6" style="font-size:1.8rem">How to make it</h2><div id="recipeMethod" class="notranslate"></div><div id="customCookingSteps" class="custom-cooking-steps" hidden><h3>Your added steps</h3><ol id="customStepList" class="notranslate"></ol></div><div class="kitchen-wisdom"><h4>A little kitchen wisdom</h4><p class="text-muted text-sm notranslate" id="recipeWisdom"></p></div></div></section></div>
+<section class="container recipe-content"><aside class="ingredients-list"><span class="section-label">Everything you need</span><h3>Ingredients</h3><p id="recipeServings" class="text-muted text-sm mb-4"></p><p class="text-muted text-sm">Choose what you will use. Enter grams where a weight is missing to update the estimate.</p><div id="recipeIngredients" class="notranslate"></div><section class="add-ingredient-panel" aria-labelledby="addIngredientTitle"><h4 id="addIngredientTitle">Customize your plate</h4><label for="extraIngredient">Add an ingredient</label><select id="extraIngredient"><option value="">Choose from ingredients</option></select><div class="customizer-fields"><label>Amount (g)<input id="extraIngredientGrams" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="e.g. 5"></label><label>How to use it<input id="extraIngredientInstruction" type="text" maxlength="160" placeholder="e.g. drizzle over the eggs"></label></div><button type="button" class="btn btn-primary" id="addExtraIngredient">Add to recipe</button></section><p id="customizerMessage" class="text-muted text-sm" aria-live="polite"></p></aside><div class="method-steps"><span class="section-label">Make something wonderful</span><h2 class="mb-6" style="font-size:1.8rem">How to make it</h2><div id="recipeMethod" class="notranslate"></div><div id="customCookingSteps" class="custom-cooking-steps" hidden><h3>Your added steps</h3><ol id="customStepList" class="notranslate"></ol></div><div class="kitchen-wisdom"><h4 id="recipeNutritionNoteTitle" data-no-translate></h4><p class="text-muted text-sm notranslate" id="recipeWisdom"></p><p class="text-muted text-sm notranslate" id="recipeNutritionNoteExtra" style="margin-block-start: 6px" hidden></p></div></div></section></div>
 
 <section class="container recipe-community-review" id="recipeReviews" aria-labelledby="recipeReviewsTitle" data-no-translate hidden>
         <div class="review-shell">
-            <header class="community-samples-head"><div><p class="section-label" data-cs="community">المجتمع</p><h2 id="recipeReviewsTitle" data-cs="reviews">تقييمات ومراجعات الوصفة</h2></div>
-                <div class="review-summary" id="recipeRatingSummary"></div></header>
-            <p class="community-sample-note" id="reviewDemoNote" data-cs="reviewDemoNote" hidden>المتوسط هون فيه تقييمات تجريبية.</p>
-            <div class="review-entry-actions">
-                <a id="discussRecipe" class="btn btn-outline" href="community.html" data-cs="discuss">اسألي المجتمع عن الوصفة</a>
-                <a id="reviewSignIn" href="login.html" class="btn btn-outline" data-cs="signIn" hidden>سجّلي الدخول لتضيفي تقييم</a>
-            </div>
-            <details class="community-compose review-compose" id="recipeReviewCompose" hidden>
-                <summary data-cs="reviewTitle">جرّبتي الوصفة؟ قيّميها</summary>
+            <header class="review-header">
+                <div class="review-heading">
+                    <span class="review-heading-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.4 6.3-.9Z"/></svg>
+                    </span>
+                    <div><h2 id="recipeReviewsTitle" data-cs="reviews"></h2>
+                        <p class="review-summary" id="recipeRatingSummary"></p></div>
+                </div>
+                <div class="review-entry-actions">
+                    <button type="button" id="reviewToggle" class="btn btn-primary" aria-expanded="false" aria-controls="recipeReviewCompose" data-cs="rateAction" hidden></button>
+                    <a id="reviewSignIn" href="login.html" class="btn btn-primary" data-cs="signIn" hidden></a>
+                    <a id="discussRecipe" class="btn btn-outline" href="community.html" data-cs="discussShort"></a>
+                </div>
+            </header>
+            <p class="community-sample-note" id="reviewDemoNote" data-cs="reviewDemoNote" hidden></p>
+            <div class="community-compose review-compose" id="recipeReviewCompose" hidden>
                 <form id="recipeReviewForm">
                     <fieldset class="review-rating-field">
                         <legend data-cs="rate">تقييمك من ٥</legend>
@@ -59,7 +66,7 @@
                         <p id="recipeReviewStatus" role="status"></p>
                     </div>
                 </form>
-            </details>
+            </div>
             <div id="recipeReviewList" class="recipe-review-list" aria-live="polite"></div>
         </div>
     </section>
@@ -107,8 +114,8 @@
     <script src="../javascript/lang.js?v=20261216-ar2"></script>
     <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
     <script src="../javascript/auth-guard.js?v=20261227-handoff"></script>
-    <script src="../javascript/public-recipe-detail.js?v=20261227-cook"></script>
-    <script src="../javascript/community-samples.js?v=2"></script>
+    <script src="../javascript/public-recipe-detail.js?v=20261228-nutrition-copy"></script>
+    <script src="../javascript/community-samples.js?v=20261228-review"></script>
     <script>
     (function () {
         'use strict';

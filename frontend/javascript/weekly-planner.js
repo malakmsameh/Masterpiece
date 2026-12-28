@@ -23,6 +23,9 @@
 
     const setupPath = 'planner-setup.html?return=' + encodeURIComponent('meal-planner.html');
     function returnUrl() {
+        if (window.TabkhaRoutes) {
+            return window.TabkhaRoutes.safeReturn(new URLSearchParams(location.search).get('return'), 'planner', '/');
+        }
         const fallback = new URL('../index.html',location.href);
         try {
             const requested = new URL(new URLSearchParams(location.search).get('return') || fallback,location.href);

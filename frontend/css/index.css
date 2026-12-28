@@ -90,6 +90,8 @@ html[dir="rtl"] .home-search input:placeholder-shown { text-align: right; }
     gap: 8px 20px;
     margin-block-end: 23px;
 }
+.home-featured[hidden] { display: none; }
+#homeCuisines { scroll-margin-block-start: clamp(65px, 7vw, 104px); }
 .home-featured { padding-block-start: clamp(25px, 3.4vw, 48px); }
 .home-recipes, .home-more-recipes { display: grid; gap: 18px; }
 .home-recipes:has(.home-recipe:nth-child(2)) { grid-template-columns: 1.45fr 1fr; }
@@ -142,7 +144,7 @@ html[dir="rtl"] .home-search input:placeholder-shown { text-align: right; }
     max-width: 1440px;
     padding-inline: var(--home-edge);
 }
-.home-cuisine-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.home-cuisine-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .home-cuisine-link {
     display: inline-flex;
     align-items: center;
@@ -156,6 +158,8 @@ html[dir="rtl"] .home-search input:placeholder-shown { text-align: right; }
     color: var(--accent-green);
     transition: border-color var(--motion-fast);
 }
+.home-cuisine-link span { min-width: 0; overflow-wrap: anywhere; }
+.home-cuisine-link i { flex-shrink: 0; }
 .home-cuisine-link:hover { border-color: var(--accent-green); }
 
 .chef-feature {
@@ -243,6 +247,7 @@ html[dir="rtl"] .home-search input:placeholder-shown { text-align: right; }
     .home-page .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
+    .home-cuisine-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .home-page .hero { padding-block: 22px; }
     .home-page .hero-text h1, html[lang="ar"] .home-page .hero-text h1 { font-size: clamp(2.5rem, 10vw, 3.3rem); }
     .home-page .hero-caption { font-size: .73rem; }

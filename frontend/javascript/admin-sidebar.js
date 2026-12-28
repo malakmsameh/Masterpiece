@@ -38,7 +38,7 @@
     window.addEventListener('tabkha:language-ready',paintStatsLink);
     window.addEventListener('tabkha:language-changed',paintStatsLink);
     document.addEventListener('DOMContentLoaded',paintStatsLink,{once:true});
-    const current = location.pathname.split('/').pop();
+    const current = (window.TabkhaRoutes?.legacyPath || location.pathname).split('/').pop();
     const section = {
         'admin-recipe-detail.html': 'admin-recipes.html',
         'admin-user-detail.html': 'admin-users.html',

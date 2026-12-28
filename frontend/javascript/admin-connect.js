@@ -1,7 +1,8 @@
 (function () {
     'use strict';
+    const pagePath = window.TabkhaRoutes?.legacyPath || location.pathname;
     const api = window.AdminApi;
-    if (!api || !/^admin-(?!login)/.test(location.pathname.split('/').pop())) return;
+    if (!api || !/^admin-(?!login)/.test(pagePath.split('/').pop())) return;
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const localValue = (row, field='name') => window.SahteinLang?.value(row, field) ?? '';
     const notify = (message, isError = false) => window.showToast ? window.showToast(message, isError) : console.error(message);
@@ -93,17 +94,17 @@
     window.addEventListener('tabkha:language-changed',()=>{
         syncAdminLabels();
         recipeLookups=null;recipeLookupLocale=null;document.querySelectorAll('[data-api-ready]').forEach(el=>delete el.dataset.apiReady);
-        if(location.pathname.endsWith('/admin-recipes.html')) recipes().catch(()=>{});
-        if(location.pathname.endsWith('/admin-tags-allergies.html')) taxonomies().catch(()=>{});
-        if(location.pathname.endsWith('/admin-categories.html')) categories().catch(()=>{});
-        if(location.pathname.endsWith('/admin-ingredients.html')) ingredients().catch(()=>{});
-        if(location.pathname.endsWith('/admin-recipe-detail.html')) recipeDetail().catch(()=>{});
-        if(location.pathname.endsWith('/admin-user-detail.html')) userDetail().catch(()=>{});
+        if(pagePath.endsWith('/admin-recipes.html')) recipes().catch(()=>{});
+        if(pagePath.endsWith('/admin-tags-allergies.html')) taxonomies().catch(()=>{});
+        if(pagePath.endsWith('/admin-categories.html')) categories().catch(()=>{});
+        if(pagePath.endsWith('/admin-ingredients.html')) ingredients().catch(()=>{});
+        if(pagePath.endsWith('/admin-recipe-detail.html')) recipeDetail().catch(()=>{});
+        if(pagePath.endsWith('/admin-user-detail.html')) userDetail().catch(()=>{});
     });
     window.addEventListener('tabkha:language-ready',()=>{
         syncAdminLabels();
-        if(location.pathname.endsWith('/admin-recipes.html'))recipes().catch(()=>{});
-        if(location.pathname.endsWith('/admin-tags-allergies.html'))taxonomies().catch(()=>{});
+        if(pagePath.endsWith('/admin-recipes.html'))recipes().catch(()=>{});
+        if(pagePath.endsWith('/admin-tags-allergies.html'))taxonomies().catch(()=>{});
     });
     const translationStatus = status => ({
         approved: ['Approved', 'status-active'],
@@ -249,7 +250,7 @@
     function addApiControls(table) { if(table) table.classList.add('api-connected-table'); }
     function params(searchId, extras={}) { const p=new URLSearchParams({page:String(currentPage)});const s=document.getElementById(searchId);if(s&&s.value.trim())p.set('search',s.value.trim());Object.entries(extras).forEach(([k,id])=>{const v=document.getElementById(id)?.value;if(v)p.set(k,v)});return '?'+p; }
     async function load() {
-        const file=location.pathname.split('/').pop();
+        const file=pagePath.split('/').pop();
         try {
             if(file==='admin-users.html') return await users();
             if(file==='admin-categories.html') return await categories();
@@ -1834,7 +1835,7 @@
         if(action==='close-recipe-modal'){e.preventDefault();e.stopImmediatePropagation();dismissModal(document.getElementById('recipeModal'));return;}
         if(action==='close-delete-modal'){e.preventDefault();e.stopImmediatePropagation();document.getElementById('deleteRecipeModal')?.classList.remove('active');return;}
         if(action==='export-recipes'){e.preventDefault();e.stopImmediatePropagation();exportInventory();return;}
-        if(action==='export-ai-report'||action==='export-users'||action==='export-ingredients'){e.preventDefault();e.stopImmediatePropagation();const file=location.pathname.split('/').pop();const table=file==='admin-ai-recipes.html'?document.getElementById('aiRecipeTable'):file==='admin-users.html'?document.getElementById('usersTable'):file==='admin-ingredients.html'?document.getElementById('ingredientsTable'):document.getElementById('recipeTableBody')?.closest('table');if(table){const lines=[...table.querySelectorAll('tr')].map(row=>[...row.querySelectorAll('th,td')].map(cell=>'"'+(cell.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='tabkha-'+file.replace('.html','')+'.csv';a.click();URL.revokeObjectURL(a.href)}return;}
+        if(action==='export-ai-report'||action==='export-users'||action==='export-ingredients'){e.preventDefault();e.stopImmediatePropagation();const file=pagePath.split('/').pop();const table=file==='admin-ai-recipes.html'?document.getElementById('aiRecipeTable'):file==='admin-users.html'?document.getElementById('usersTable'):file==='admin-ingredients.html'?document.getElementById('ingredientsTable'):document.getElementById('recipeTableBody')?.closest('table');if(table){const lines=[...table.querySelectorAll('tr')].map(row=>[...row.querySelectorAll('th,td')].map(cell=>'"'+(cell.innerText||'').replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='tabkha-'+file.replace('.html','')+'.csv';a.click();URL.revokeObjectURL(a.href)}return;}
     },true);
     document.addEventListener('click',e=>{if(e.target.closest('[data-action="exit-admin"]')){e.preventDefault();e.stopImmediatePropagation();api.logout().finally(()=>location.replace('admin-login.html'))}},true);
     api.requireAdmin().then(async user => {

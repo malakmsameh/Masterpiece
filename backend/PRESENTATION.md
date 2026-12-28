@@ -2,6 +2,13 @@
 
 ## Start and sign in
 
+The demo has clean URLs: /, /recipes, /login (users), /admin/login (admins), and /admin/dashboard. Old /pages/*.html bookmarks redirect, preserving filters and record IDs. The routes do not change credentials or API endpoints.
+
+If running the frontend and API separately, start the frontend from the project root with:
+    php -S 127.0.0.1:5500 -t frontend backend/frontend-router.php
+
+Keep the Laravel API on port 8000 for this split setup. A bare php -S command or static hosting without a routing adapter does not provide clean URLs. The complete demo on 8096 uses the isolated demo DB and does not need a second API server.
+
 The working demo is at http://127.0.0.1:8096. If it opens, leave it running. The router serves the frontend and Laravel API on the same origin. It uses local MySQL at 127.0.0.1:3306 and overrides only the database name for the demo process. Keep the original database settings in `backend/.env`.
 
 To start after a reboot or restart, use a normal Windows PowerShell with outbound HTTPS access. From the repository root:

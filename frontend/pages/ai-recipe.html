@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/shared.css?v=20261228-icon">
     <link rel="stylesheet" href="../css/ai-recipe.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/reference-pages.css">
+    <link rel="stylesheet" href="../css/reference-pages.css?v=20261228-quick-ask">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 </head>
 <body class="reference-page ai-recipe-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
@@ -41,11 +41,17 @@
             </ul>
         </section>
         <section class="assistant-quick-ask" aria-labelledby="assistantQuickTitle">
-            <h2 id="assistantQuickTitle">Ask AI Chef</h2>
-            <p>Start with an ingredient you have, or ask about a Tabkha recipe.</p>
+            <div class="assistant-quick-intro">
+                <img src="../assets/brand/mini-chef.svg" width="42" height="42" alt="">
+                <div><h2 id="assistantQuickTitle">Ask AI Chef</h2>
+                <p>Start with an ingredient you have, or ask about a Tabkha recipe.</p></div>
+            </div>
             <form data-assistant-quick-form>
                 <label for="assistantQuickQuestion">Your question<input id="assistantQuickQuestion" class="input-field" name="question" required maxlength="1000" placeholder="For example: What can I cook with chickpeas?"></label>
-                <button type="submit" class="btn btn-primary">Send</button>
+                <button type="submit" class="btn btn-primary assistant-quick-send" data-no-translate>
+                    <span class="quick-send-en" lang="en">Send</span><span class="quick-send-ar" lang="ar">إرسال</span>
+                    <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+                </button>
             </form>
         </section>
     </main>
@@ -90,7 +96,7 @@
         </div>
     </footer>
 
-    <script src="../javascript/lang.js?v=20261216-ar2"></script>
+    <script src="../javascript/lang.js?v=20261228-icon"></script>
     <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
 </body>

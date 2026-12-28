@@ -16,7 +16,7 @@
     /* If we're inside /pages/, links to index.html need "../index.html".  */
     /* If we're at the root, they need "index.html".                      */
     function isInPagesFolder() {
-        return /\/pages\//.test(window.location.pathname);
+        return /\/pages\//.test((window.TabkhaRoutes?.legacyPath || window.location.pathname));
     }
 
     function rootPrefix() {
@@ -39,19 +39,22 @@
     /* ---------- Current page (for ?return=) ---------- */
     /* Returns just the filename, e.g. "profile.html" or "index.html". */
     function currentPage() {
-        const parts = window.location.pathname.split('/');
+        const parts = (window.TabkhaRoutes?.legacyPath || window.location.pathname).split('/');
         return parts[parts.length - 1] || 'index.html';
     }
 
     const pageName = currentPage();
+    const href = value => window.TabkhaRoutes?.href(value) ?? value;
+    const signIn = (area, target) => href(area === 'admin' ? 'admin-login.html' : pagesPrefix() + 'login.html')
+        + '?return=' + encodeURIComponent(href(target));
     const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'planner-setup.html', 'checkout.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'water.html']);
     if (USER_PAGES.has(pageName) && !isLoggedIn()) {
-        window.location.replace('login.html?return=' + encodeURIComponent(pageName + location.search + location.hash));
+        window.location.replace(signIn('user', pageName + location.search + location.hash));
         return;
     }
     if (pageName.startsWith('admin-') && pageName !== 'admin-login.html') {
         if (!sessionStorage.getItem('sahtein_admin_token')) {
-            window.location.replace('admin-login.html?return=' + encodeURIComponent(pageName));
+            window.location.replace(signIn('admin', pageName + location.search + location.hash));
             return;
         }
     }
@@ -82,7 +85,7 @@
             event.preventDefault();
             const destination = NAVIGATION[action] || currentPage();
             const returnTo = destination.replace(/^pages\//, '');
-            window.location.href = pagesPrefix() + 'login.html?return=' + encodeURIComponent(returnTo);
+            window.location.href = signIn('user', returnTo);
             return;
         }
 
@@ -91,7 +94,7 @@
             event.preventDefault();
             const finish = function () {
                 try { window.SahteinApi?.clearSession(); } catch (err) {}
-                window.location.href = rootPrefix() + 'index.html';
+                window.location.href = href(rootPrefix() + 'index.html');
             };
             if (window.SahteinApi?.token()) window.SahteinApi.request('/logout', { method: 'POST' }).finally(finish);
             else finish();
@@ -102,17 +105,17 @@
         if (action === 'exit-admin') {
             event.preventDefault();
             if (window.AdminApi) {
-                window.AdminApi.logout().finally(function () { window.location.href = 'admin-login.html'; });
+                window.AdminApi.logout().finally(function () { window.location.href = href('admin-login.html'); });
                 return;
             }
-            window.location.href = rootPrefix() + 'index.html';
+            window.location.href = href(rootPrefix() + 'index.html');
             return;
         }
 
         /* --- Navigation actions --- */
         if (NAVIGATION[action]) {
             event.preventDefault();
-            window.location.href = NAVIGATION[action];
+            window.location.href = href(NAVIGATION[action]);
         }
     });
 })();

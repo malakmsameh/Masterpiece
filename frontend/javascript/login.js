@@ -15,7 +15,7 @@
     const $ = function (id) { return document.getElementById(id); };
 
     function isInPagesFolder() {
-        return /\/pages\//.test(window.location.pathname);
+        return /\/pages\//.test((window.TabkhaRoutes?.legacyPath || window.location.pathname));
     }
 
     function rootPrefix() {
@@ -105,6 +105,7 @@
     function getReturnTarget() {
         const params = new URLSearchParams(window.location.search);
         const target = (params.get('return') || '').trim();
+        if (window.TabkhaRoutes) return window.TabkhaRoutes.safeReturn(target, 'user', '/');
 
         if (!target) return rootPrefix() + 'index.html';
         if (/:\/\//.test(target)) return rootPrefix() + 'index.html';

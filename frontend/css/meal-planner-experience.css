@@ -192,3 +192,33 @@ html[dir="rtl"] .planner-period-controls svg { transform: scaleX(-1); }
     color:var(--accent-green); font-weight:700; font-size:.85rem;
 }
 .calendar-log-meal:hover,.calendar-log-meal:focus-visible { background:var(--accent-green-light); text-decoration:underline; }
+
+/* Week overview above a single chosen day's meals. */
+.calendar-date-strip { gap: clamp(3px, .65vw, 9px); padding: 6px; }
+.calendar-meal-groups { margin-block-start: 13px; }
+.calendar-pick-hint { margin: 0; padding: 11px 14px; border-inline-start: 3px solid var(--accent-green); border-radius: 8px; background: var(--bg-cream); color: var(--text-muted); font-size: .86rem; }
+.calendar-day-group { padding: clamp(10px, 1.6vw, 17px); }
+.calendar-group-head { margin-block-end: 10px; }
+.calendar-day-group:has(.calendar-day-list > li:only-child) {
+    inline-size: min(100%, 450px);
+    justify-self: start;
+    box-sizing: border-box;
+    padding: 10px;
+}
+.calendar-day-group:has(.calendar-day-list > li:only-child) .calendar-group-head { margin-block-end: 6px; }
+.calendar-day-group:has(.calendar-day-list > li:only-child) .calendar-day-list { grid-template-columns: minmax(0,1fr); }
+.calendar-day-group .calendar-day-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 9px; }
+.calendar-day-list > li { min-inline-size: 0; }
+.calendar-day-list .calendar-meal-readonly { grid-template-columns: minmax(0, 1fr); }
+.calendar-meal-entry { gap: 5px; padding: 7px; block-size: 100%; align-content: start; background: var(--bg-cream); }
+.calendar-day-group .calendar-day-list .calendar-meal { border: 0; background: transparent; padding: 3px; min-height: 0; }
+.calendar-day-group .calendar-day-list .calendar-meal:hover { background: var(--bg-white); }
+.calendar-log-meal { margin-inline-start: 3px; min-height: 40px; background: var(--accent-green-light); padding-inline: 10px; }
+.calendar-log-meal:is(:hover,:focus-visible) { outline: 1px solid var(--accent-green); }
+@media(max-width:540px) {
+    .calendar-date-strip { gap: 3px; padding: 4px; }
+    .calendar-day-group .calendar-day-list { grid-template-columns: minmax(0, 1fr); }
+    .calendar-meal-entry { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .meal-planner-reference .calendar-day-group .meal-agenda-photo { inline-size: 48px; flex-basis: 48px; block-size: 43px; }
+    .calendar-log-meal { padding-inline: 6px; margin: 0; gap: 3px; font-size: .72rem; white-space: nowrap; }
+}

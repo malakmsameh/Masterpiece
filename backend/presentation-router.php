@@ -6,23 +6,12 @@ if (PHP_SAPI !== 'cli-server' || ! preg_match('/\Atabkha_demo_[a-z0-9]{1,32}\z/'
     exit('An isolated demo database is required.');
 }
 
-$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
-$frontend = realpath(__DIR__.'/../frontend');
-$file = realpath($frontend.($path === '/' ? '/index.html' : $path));
-$prefix = $frontend.DIRECTORY_SEPARATOR;
+require_once __DIR__.'/frontend-routes.php';
 
-if ($file && str_starts_with($file, $prefix) && is_file($file)) {
-    if (pathinfo($file, PATHINFO_EXTENSION) === 'html') {
-        header('Content-Type: text/html; charset=UTF-8');
-        echo str_replace('</head>', '<script>window.SAHTEIN_API_URL=location.origin+"/api";</script></head>', file_get_contents($file));
-        return;
-    }
-
-    $assetTypes = ['css', 'js', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'ico', 'woff', 'woff2', 'json'];
-    $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file, strlen($prefix)));
-    if (preg_match('#\A(?:css|javascript|assets|images)/#', $relative) && in_array(pathinfo($file, PATHINFO_EXTENSION), $assetTypes, true)) {
-        return false;
-    }
+$path = TabkhaFrontend::path();
+$frontendResult = TabkhaFrontend::serve($path, true);
+if ($frontendResult !== null) {
+    return $frontendResult;
 }
 
 if (preg_match('#\A/images/recipes/[a-z0-9-]+\.jpg\z#', $path) && is_file(__DIR__.'/public'.$path)) {

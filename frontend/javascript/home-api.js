@@ -2,7 +2,9 @@
     'use strict';
 
     const api = window.SahteinApi;
+    const featured = document.getElementById('homeFeatured');
     const recipes = document.getElementById('homeRecipeGrid');
+    const heroScroll = document.querySelector('.home-hero-scroll');
     const more = document.getElementById('homeMoreRecipes');
     const cuisines = document.getElementById('homeCuisineGrid');
     const siteBase = api.base.replace(/\/api\/?$/, '');
@@ -42,15 +44,14 @@
     }
 
     api.request('/recipes?page=1').then(({data = []}) => {
-        if (!data.length) {
-            message(recipes, 'No published recipes yet.');
-            return;
-        }
+        if (!data.length) return;
         recipes.innerHTML = data.slice(0, 3).map((recipe, index) => recipeCard(recipe, index === 0)).join('');
         const additional = data.slice(3, 7);
         more.innerHTML = additional.map(recipe => recipeCard(recipe)).join('');
         more.hidden = additional.length === 0;
-    }).catch(() => message(recipes, 'Recipes could not be loaded.'));
+        featured.hidden = false;
+        heroScroll?.setAttribute('href', '#homeFeatured');
+    }).catch(() => { featured.hidden = true; });
 
     api.request('/lookups?groups=categories').then(({categories = []}) => {
         const visible = categories

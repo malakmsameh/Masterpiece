@@ -33,6 +33,7 @@
     const agendaSelector = $('mealAgendaPlan');
     let agendaChoices = [];
     let calendarMode = 'week';
+    let dayPicked = false;
     let agendaLoaded = false;
     let agendaFailed = false;
     let calendarDay = dateInput(today);
@@ -191,7 +192,7 @@
             ? '<a class="calendar-meal" href="recipe-detail.html?id=' + encodeURIComponent(meal.recipe.id) + '">' + contents + '</a>'
             : '<div class="calendar-meal">' + contents + '</div>';
         const date = String(meal.scheduled_date).slice(0, 10);
-        if (date > dateInput(new Date()) || (!meal.recipe?.id && !meal.custom_meal_name)) return recipeCard;
+        if (date > dateInput(new Date()) || (!meal.recipe?.id && !meal.custom_meal_name)) return '<div class="calendar-meal-entry calendar-meal-readonly">' + recipeCard + '</div>';
         const query = new URLSearchParams({ from_plan: '1', date, servings: String(meal.servings || 1) });
         if (meal.recipe?.id) query.set('recipe_id', meal.recipe.id);
         else query.set('entry', 'ingredients');
@@ -231,7 +232,8 @@
         }
         const first = shiftDay(calendarDay, -localDate(calendarDay).getDay());
         const dateKeys = Array.from({length:7}, (_,i)=>shiftDay(first,i));
-        const visibleDays = daily ? [calendarDay] : dateKeys;
+        const hasSelection = daily && dayPicked;
+        const visibleDays = hasSelection ? [calendarDay] : dateKeys;
         const shortDay = new Intl.DateTimeFormat(locale,{weekday:'short'});
         const narrowDay = new Intl.DateTimeFormat(locale,{weekday:'narrow'});
         const weekday = new Intl.DateTimeFormat(locale,{weekday:'long'});
@@ -239,13 +241,13 @@
         const full = new Intl.DateTimeFormat(locale,{dateStyle:'long'});
         const numbers = new Intl.NumberFormat(locale);
         const total = visibleDays.reduce((sum,date)=>sum+(byDay.get(date)?.length || 0),0);
-        const range = daily ? full.format(localDate(calendarDay)) : full.formatRange(localDate(first),localDate(dateKeys.at(-1)));
+        const range = hasSelection ? full.format(localDate(calendarDay)) : full.formatRange(localDate(first),localDate(dateKeys.at(-1)));
         $('mealAgendaRange').textContent = range + ' · ' + mealCount(total);
         const strip = `<ol class="calendar-date-strip" aria-label="${esc(ui('Days of the week','أيام الأسبوع'))}">${dateKeys.map(date=>{
             const day = localDate(date);
             const count = byDay.get(date)?.length || 0;
             const current = date === dateInput(new Date());
-            const selected = daily && date === calendarDay;
+            const selected = hasSelection && date === calendarDay;
             const label = `${weekday.format(day)}، ${full.format(day)} · ${mealCount(count)}`;
             return `<li><button type="button" class="calendar-day-open" data-calendar-day="${date}"
                 aria-label="${esc(label)}" data-planned="${Boolean(count)}" aria-pressed="${selected}" ${current?'aria-current="date"':''} data-no-translate>
@@ -256,7 +258,9 @@
             </button></li>`;
         }).join('')}</ol>`;
         const daysWithMeals = visibleDays.filter(date=>(byDay.get(date)?.length || 0)>0);
-        const content = daysWithMeals.length ? daysWithMeals.map(date=>{
+        const content = !hasSelection
+            ? `<p class="calendar-pick-hint">${esc(ui('Pick a day to see its meals.', 'اختاري يوم من التقويم عشان تشوفي وجباته.'))}</p>`
+            : daysWithMeals.length ? daysWithMeals.map(date=>{
             const day=localDate(date), meals=byDay.get(date);
             return `<section class="calendar-day-group">
                 <div class="calendar-group-head">
@@ -269,21 +273,22 @@
             <p>${esc(daily ? ui('No meals for this day.','ما في وجبات مخطّطة لهاليوم.') : ui('No meals for this week.','ما في وجبات مخطّطة لهالأسبوع.'))}</p>
             <a href="#mealPlanForm" data-plan-from-calendar>${esc(ui('Plan a meal','خطّطي وجبة'))}</a>
         </div>`;
-        host.innerHTML = strip + '<div class="calendar-meal-groups">'+content+'</div>';
+        host.innerHTML = strip + '<div id="mealAgendaSelection" class="calendar-meal-groups" aria-live="polite">'+content+'</div>';
     }
 
-    function setCalendar(mode, day) {
+    function setCalendar(mode, day, picked = false) {
         calendarMode = mode;
+        dayPicked = picked;
         if (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(localDate(day).valueOf())) calendarDay = day;
         showAgenda();
     }
     $('mealAgendaDaily')?.addEventListener('click', () => setCalendar('day'));
     $('mealAgendaWeekly')?.addEventListener('click', () => setCalendar('week'));
-    $('mealAgendaToday')?.addEventListener('click', () => setCalendar(calendarMode,dateInput(new Date())));
-    $('mealAgendaDate')?.addEventListener('change', event => setCalendar(calendarMode,event.currentTarget.value));
+    $('mealAgendaToday')?.addEventListener('click', () => setCalendar('day',dateInput(new Date()),true));
+    $('mealAgendaDate')?.addEventListener('change', event => event.currentTarget.value && setCalendar('day',event.currentTarget.value,true));
     agendaSelector?.addEventListener('change', showAgenda);
-    $('previousMealWeek').addEventListener('click', () => setCalendar(calendarMode,shiftDay(calendarDay,calendarMode === 'day' ? -1 : -7)));
-    $('nextMealWeek').addEventListener('click', () => setCalendar(calendarMode,shiftDay(calendarDay,calendarMode === 'day' ? 1 : 7)));
+    $('previousMealWeek').addEventListener('click', () => setCalendar(calendarMode,shiftDay(calendarDay,calendarMode === 'day' ? -1 : -7),dayPicked));
+    $('nextMealWeek').addEventListener('click', () => setCalendar(calendarMode,shiftDay(calendarDay,calendarMode === 'day' ? 1 : 7),dayPicked));
     $('mealAgendaDays').addEventListener('click', event => {
         if (event.target.closest('[data-calendar-retry]')) {
             agendaFailed=false;showAgenda();loadPlans();return;
@@ -308,7 +313,7 @@
         }
         const day = event.target.closest('[data-calendar-day]');
         if (!day) return;
-        setCalendar('day', day.dataset.calendarDay);
+        setCalendar('day', day.dataset.calendarDay, true);
         $('mealAgendaDays').querySelector('[data-calendar-day][aria-pressed="true"]')?.focus({preventScroll:true});
     });
     window.addEventListener('tabkha:language-ready', () => {
@@ -346,7 +351,9 @@
         const data = preferred ? [preferred, ...records.filter(plan => String(plan.id) !== String(preferred.id))] : records;
         agendaChoices = data.filter(plan => plan.status === 'active' && localDate(plan.start_date) <= localDate(plan.end_date));
         if (preferred && mealDate) {
-            calendarDay = String(mealDate).slice(0,10);
+            const savedDate = String(mealDate).slice(0,10);
+            if (savedDate !== calendarDay) dayPicked = false;
+            calendarDay = savedDate;
             if (agendaSelector && agendaSelector.value !== String(preferred.id)) agendaSelector.value = '';
         }
         agendaLoaded=true;agendaFailed=false;

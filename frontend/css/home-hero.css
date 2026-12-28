@@ -50,6 +50,8 @@ html[dir="rtl"] .hero-forward { transform:scaleX(-1); }
 .home-hero-bridge {
     display:flex; align-items:center; justify-content:center; gap:clamp(8px,2.1vw,24px);
     min-inline-size:0; grid-column:1/-1;
+    margin-block-start:clamp(9px, 1.25vw, 18px);
+    margin-block-end:clamp(14px, 2.1vw, 30px);
 }
 .home-hero-bridge::before,.home-hero-bridge::after {
     content:''; flex:1 1 auto; min-inline-size:8px; border-block-start:1px solid var(--border-color);

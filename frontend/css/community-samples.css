@@ -69,3 +69,31 @@
 #recipeReviews { scroll-margin-block-start:82px; }
 
 .discussion-kind { width:fit-content; justify-self:start; font-weight:750; }
+
+/* Recipe reviews: one compact header with clear actions. */
+#recipeReviews { max-inline-size: 1010px; margin-block: clamp(18px,4vw,36px); }
+.recipe-community-review .review-shell { padding: clamp(12px,2.2vw,23px); border-radius: 17px; }
+.review-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 18px; }
+.review-heading { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:center; min-inline-size:0; }
+.review-heading-icon { display:grid; place-items:center; inline-size:43px; block-size:43px; border-radius:12px; background:var(--accent-green-light); color:var(--accent-green); }
+.review-heading h2 { margin:0; color:var(--accent-green); font-size:clamp(1.02rem,2.1vw,1.35rem); line-height:1.45; }
+.review-header .review-summary { margin:2px 0 0; padding:0; background:none; color:var(--text-muted); font-weight:600; font-size:.8rem; }
+.review-header .review-entry-actions { margin:0; gap:7px; }
+.review-header .review-entry-actions .btn { min-block-size:42px; padding:6px 13px; border-radius:9px; line-height:1.4; }
+.review-header #reviewToggle[aria-expanded="true"] { outline:2px solid var(--accent-green-light); outline-offset:2px; }
+.recipe-community-review .review-compose { background:var(--bg-cream); margin-block:13px 0; border-radius:12px; padding:clamp(10px,1.9vw,18px); }
+.recipe-community-review .review-compose form { max-inline-size:580px; gap:10px; }
+.recipe-community-review .review-compose :is(.input-field,.review-rating-options span) { background:var(--bg-white); }
+.recipe-community-review .review-compose .review-rating-options input:checked + span { background:var(--action-bg); }
+.recipe-community-review .review-compose .community-form-actions { margin:0; }
+.recipe-community-review .review-compose .community-form-actions p:empty { display:none; }
+.recipe-community-review .community-sample-note:not([hidden]) { margin-block:10px 0; }
+.recipe-community-review .recipe-review-list:not(:empty) { margin-block-start:13px; border-block-start:1px solid var(--border-color); padding-block-start:13px; gap:8px; }
+.recipe-community-review .recipe-review-item { background:var(--bg-cream); padding:10px 12px; }
+.recipe-community-review .recipe-review-item:only-child { max-inline-size:450px; }
+@media(max-width:560px) {
+    .review-heading-icon { inline-size:36px; block-size:36px; }
+    .review-heading-icon svg { inline-size:18px; block-size:18px; }
+    .review-header .review-entry-actions { inline-size:100%; }
+    .review-header .review-entry-actions .btn { padding-inline:9px; font-size:.77rem; }
+}

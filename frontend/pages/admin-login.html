@@ -61,7 +61,9 @@
                 await AdminApi.login(document.getElementById('email').value.trim(), document.getElementById('password').value);
                 const target = new URLSearchParams(location.search).get('return');
                 const safe = target && /^admin-[a-z0-9-]+\.html(?:[?#][^\r\n]*)?$/i.test(target) && !/^admin-login\.html(?:[?#]|$)/i.test(target);
-                location.replace(safe ? target : 'admin-dashboard.html');
+                location.replace(window.TabkhaRoutes
+                    ? window.TabkhaRoutes.safeReturn(target, 'admin', '/admin/dashboard')
+                    : (safe ? target : 'admin-dashboard.html'));
             } catch (failure) {
                 const ar = window.SahteinLang?.isArabic();
                 error.textContent = failure.status === 429

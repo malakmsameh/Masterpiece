@@ -134,7 +134,7 @@
     });
 
     const assistant = document.createElement('script');
-    assistant.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant.js' : 'javascript/recipe-assistant.js') + '?v=20261216-1';
+    assistant.src = (/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '../javascript/recipe-assistant.js' : 'javascript/recipe-assistant.js') + '?v=20261216-1';
     assistant.defer = true;
     document.body.append(assistant);
 })();

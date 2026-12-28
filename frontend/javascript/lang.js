@@ -127,9 +127,7 @@
     function updateLanguageButton() {
         const button = document.getElementById('tabkhaLanguageToggle');
         if (!button) return;
-        button.textContent = activeLanguage === 'ar' ? 'English' : 'العربية';
-        const labelKey = activeLanguage === 'ar' ? 'Switch language to English' : 'Switch language to Arabic';
-        const label = activeLanguage === 'ar' ? textFor(labelKey) : labelKey;
+        const label = activeLanguage === 'ar' ? 'بدّلي اللغة إلى الإنجليزية' : 'Switch language to Arabic';
         button.setAttribute('aria-label', label);
         button.title = label;
     }
@@ -141,7 +139,8 @@
             languageButton = document.createElement('button');
             languageButton.id = 'tabkhaLanguageToggle';
             languageButton.type = 'button';
-            languageButton.className = 'tabkha-language-toggle';
+            languageButton.className = 'tabkha-language-toggle icon-btn';
+            languageButton.innerHTML = '<svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9s1.2-6.5 3.5-9Z"/></svg>';
             languageButton.addEventListener('click', () => setLanguage(activeLanguage === 'ar' ? 'en' : 'ar'));
         }
         languageButton.dataset.noTranslate = 'true';

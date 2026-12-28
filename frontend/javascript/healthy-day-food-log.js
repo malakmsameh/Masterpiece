@@ -248,6 +248,7 @@
                 actions.append(edit);
             }
             const remove = button(t('Remove', 'إزالة'));
+            remove.classList.add('food-log-remove');
             remove.addEventListener('click', async () => {
                 if (!await window.confirmDialog('Remove this meal from the log?')) return;
                 remove.disabled = true;
@@ -261,7 +262,8 @@
                 }
             });
             actions.append(remove);
-            card.append(header, actions, details);
+            header.append(actions);
+            card.append(header, details);
             list.append(card);
         }
     }

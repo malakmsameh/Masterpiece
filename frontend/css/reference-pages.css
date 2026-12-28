@@ -371,3 +371,17 @@
 }
 
 @media (max-width: 350px) { .healthy-day-reference #healthyDayRecipes { grid-template-columns: minmax(0, 1fr); } }
+
+/* Compact question composer. */
+.assistant-quick-ask { justify-self: center; inline-size: min(100%, 780px); min-inline-size: 0; box-sizing: border-box; padding: clamp(14px, 2.6vw, 24px); border-radius: 18px; background: var(--bg-white); box-shadow: var(--shadow-sm); }
+.assistant-quick-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: center; margin-block-end: 14px; }
+.assistant-quick-intro img { border-radius: 12px; background: var(--accent-green-light); }
+.assistant-quick-intro h2 { color: var(--accent-green); font-size: clamp(1.12rem, 2.1vw, 1.55rem); line-height: 1.4; margin: 0; }
+.assistant-quick-intro p { margin-block: 3px 0; font-size: .83rem; line-height: 1.5; }
+.assistant-quick-ask form { gap: 8px; }
+.assistant-quick-ask label { min-inline-size: 0; color: var(--accent-green); font-weight: 700; font-size: .8rem; }
+.assistant-quick-ask input { box-sizing: border-box; inline-size: 100%; min-block-size: 46px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-cream); color: var(--text-main); font: inherit; }
+.assistant-quick-ask input:focus { border-color: var(--accent-green); outline: 2px solid var(--accent-green-light); }
+.assistant-quick-ask .assistant-quick-send { display: inline-flex; align-items: center; gap: 6px; min-block-size: 46px; padding: 6px clamp(8px, 1.6vw, 17px); font-size: .83rem; border-radius: 10px; }
+html[lang="ar"] .assistant-quick-send .quick-send-en, html:not([lang="ar"]) .assistant-quick-send .quick-send-ar { display: none; }
+[dir="rtl"] .assistant-quick-send svg { transform: scaleX(-1); }

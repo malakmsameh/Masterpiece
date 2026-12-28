@@ -64,16 +64,16 @@
 
     // Signed-in users get the recipe helper as a floating site-wide widget.
     // Admin workspace and authentication screens keep their own focused UI.
-    const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    const currentFile = ((window.TabkhaRoutes?.legacyPath || location.pathname).split('/').pop() || 'index.html').toLowerCase();
     const isAdminScreen = currentFile.startsWith('admin-');
     const isAuthScreen = currentFile === 'login.html' || currentFile === 'admin-login.html';
     if (!isAdminScreen && !isAuthScreen && isLoggedIn()) {
         const css = document.createElement('link');
         css.rel = 'stylesheet';
-        css.href = (/\/pages\//.test(location.pathname) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
+        css.href = (/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
         document.head.appendChild(css);
         const widgetScript = document.createElement('script');
-        widgetScript.src = (/\/pages\//.test(location.pathname) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261227-mini-chef-avatar';
+        widgetScript.src = (/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '../javascript/recipe-assistant-widget.js' : 'javascript/recipe-assistant-widget.js') + '?v=20261227-mini-chef-avatar';
         widgetScript.defer = true;
         document.body.appendChild(widgetScript);
     }
@@ -89,7 +89,7 @@
 
     /* ---------- Shared public navigation ---------- */
     const header = document.querySelector('.site-header');
-    const inPages = /\/pages\//.test(location.pathname);
+    const inPages = /\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname));
     const pages = inPages ? '' : 'pages/';
     if (header?.hasAttribute('data-public-header')) {
         mountPublicHeader();
@@ -111,6 +111,8 @@
                 </div>
             </div>`;
         mountHeaderBrandMotion(home);
+        // Keep the assistant page available without a main-menu link.
+        const showAssistantInNavigation = false;
         const links = [
             [home, 'Home'],
             [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html']],
@@ -118,13 +120,13 @@
             [`${pages}meal-planner.html`, 'Meal Planner'],
             [`${pages}community.html`, 'Community'],
             [`${pages}nutrition.html`, 'Nutrition'],
-            [`${pages}ai-recipe.html`, 'AI Chef'],
+            ...(showAssistantInNavigation ? [[`${pages}ai-recipe.html`, 'AI Chef']] : []),
             [`${pages}ai-generator.html`, 'Recipe Generator'],
         ];
         const nav = header.querySelector('.nav-links');
         for (const [href, label, related = []] of links) {
             const link = document.createElement('a');
-            link.href = href;
+            link.href = window.TabkhaRoutes?.href(href) ?? href;
             link.textContent = label;
             const isCurrent = href.split('/').pop() === currentFile;
             if (isCurrent || related.includes(currentFile)) {

@@ -657,7 +657,7 @@ html[data-theme="dark"] .login-card{background:var(--bg-white);color:var(--text-
 html[data-theme="dark"] #sahteinThemeToggle.sahtein-control-floating{bottom:64px}
 
 /* Bilingual UI controls and shared RTL rules. */
-.tabkha-language-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:0 10px;border:1px solid var(--border-color);border-radius:999px;background:var(--bg-white);color:var(--accent-green);font:600 .82rem var(--font-sans);cursor:pointer;white-space:nowrap}
+.tabkha-language-toggle{display:inline-grid;place-items:center;inline-size:42px;block-size:42px;min-inline-size:0;padding:0;border:0;border-radius:50%;background:var(--bg-cream);color:var(--accent-green);cursor:pointer}
 .tabkha-language-toggle:hover{background:var(--accent-green-light)}
 .sahtein-control-floating.tabkha-language-toggle{position:fixed;right:16px;bottom:16px;z-index:9999}
 html[dir="rtl"] .sahtein-control-floating{right:auto;left:16px}

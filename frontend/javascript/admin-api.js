@@ -18,7 +18,7 @@
             if (error.status === 401) {
                 sessionStorage.removeItem(tokenKey);
                 sessionStorage.removeItem('sahtein_admin_user');
-                if (!path.includes('/admin/login')) location.replace('admin-login.html');
+                if (!path.includes('/admin/login')) location.replace(window.TabkhaRoutes?.href('admin-login.html') ?? 'admin-login.html');
             }
             throw error;
         }
@@ -44,7 +44,12 @@
             finally { sessionStorage.removeItem(tokenKey); sessionStorage.removeItem('sahtein_admin_user'); }
         },
         async requireAdmin() {
-            if (!token()) { location.replace('admin-login.html?return=' + encodeURIComponent(location.pathname.split('/').pop())); return null; }
+                if (!token()) {
+                const login = window.TabkhaRoutes?.href('admin-login.html') ?? 'admin-login.html';
+                const target = window.TabkhaRoutes ? location.pathname + location.search + location.hash : location.pathname.split('/').pop();
+                location.replace(login + '?return=' + encodeURIComponent(target));
+                return null;
+            }
             try { return await request('/admin/me'); }
             catch (error) { if (error.status === 401) return null; throw error; }
         }

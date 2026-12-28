@@ -23,7 +23,7 @@
     root.dataset.chatReady = 'true';
 
     const state = { conversationId: null, busy: false, lastIngredients: [], lastQuery: '' };
-    const page = (name) => `${/\/pages\//.test(location.pathname) ? '' : 'pages/'}${name}`;
+    const page = (name) => `${/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '' : 'pages/'}${name}`;
     const backendBase = String(api?.base || '').replace(/\/api\/?$/, '');
     const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const localized = (row, key) => window.SahteinLang?.value(row, key) ?? '';
