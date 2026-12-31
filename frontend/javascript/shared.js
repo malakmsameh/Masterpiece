@@ -12,6 +12,45 @@
     'use strict';
 
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+    // Only published, non-personal reference/catalog responses belong in this cache.
+    // Never cache account, nutrition records, AI, auth, reviews, payment or admin data.
+    const CACHE_KEY='tabkha_public_cache_v1';
+    const publicPending=new Map();
+    let publicGeneration=0;
+    function loadPublicCache(){
+        try {const rows=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}');return rows&&typeof rows==='object'&&!Array.isArray(rows)?rows:{};}catch(_){return {};}
+    }
+    let publicCache=loadPublicCache();
+    function publicTTL(path,config){
+        if((config.method||'GET').toUpperCase()!=='GET'||config.body||config.cache==='no-store'||config.signal)return 0;
+        const url=new URL(path,'http://local.invalid');
+        const keys=[...url.searchParams.keys()];
+        if(url.pathname==='/lookups'&&keys.every(k=>['locale','groups'].includes(k)))return 5*60*1000;
+        if(url.pathname==='/categories'&&keys.every(k=>['locale','page'].includes(k)))return 60*1000;
+        // Never persist arbitrary search phrases, specific recipe details or user identifiers.
+        if(url.pathname==='/recipes'&&keys.every(k=>['locale','page','per_page'].includes(k)))return 30*1000;
+        return 0;
+    }
+    function publicKey(base,path){
+        const url=new URL(path,'http://local.invalid');url.searchParams.sort();
+        return base+url.pathname+url.search;
+    }
+    function persistPublicCache(key,payload,ttl){
+        try{
+            const now=Date.now(), encoded=JSON.stringify(payload);
+            if(encoded.length>180000)return;
+            for(const [k,row] of Object.entries(publicCache))if(!row||row.expires<=now)delete publicCache[k];
+            publicCache[key]={expires:now+ttl,data:payload};
+            const keys=Object.keys(publicCache).sort((a,b)=>publicCache[b].expires-publicCache[a].expires);
+            for(const k of keys.slice(12))delete publicCache[k];
+            localStorage.setItem(CACHE_KEY,JSON.stringify(publicCache));
+        }catch(_){ /* Unavailable or full storage must never block a live response. */ }
+    }
+    function invalidatePublicCache(){
+        publicGeneration++;publicCache={};publicPending.clear();
+        try{localStorage.removeItem(CACHE_KEY);}catch(_){}
+    }
+    window.addEventListener('storage',event=>{if(event.key===CACHE_KEY){publicGeneration++;publicCache=loadPublicCache();publicPending.clear();}});
     window.SahteinApi = window.SahteinApi || {
         base: apiBase,
         token: function () { try { return localStorage.getItem('sahtein_user_token') || ''; } catch (_) { return ''; } },
@@ -27,11 +66,18 @@
             localStorage.removeItem('sahtein_logged_in');
         },
         request: async function (path, options) {
-            const config = options || {};
+            const config = {...(options||{})};
             const locale = window.SahteinLang?.getLanguage?.() || window.SahteinLang?.locale || 'ar';
             if (/^\/(?:recipes(?:\/|\?|$)|categories(?:\?|$)|lookups(?:\?|$)|recipe-assistant(?:\/|\?|$)|user\/(?:favorites|meal-plans|food-logs|disliked-ingredients|preferences|recipe-assistant\/conversations)(?:\/|\?|$))/.test(path) && !/[?&]locale=/.test(path)) {
                 path += `${path.includes('?') ? '&' : '?'}locale=${encodeURIComponent(locale)}`;
             }
+            const ttl=publicTTL(path,config),key=ttl?publicKey(this.base,path):null;
+            if(key&&config.cache!=='reload'){
+                const cached=publicCache[key];
+                if(cached?.expires>Date.now())return structuredClone(cached.data);
+                if(publicPending.has(key))return structuredClone(await publicPending.get(key));
+            }
+            const generation=publicGeneration;
             const headers = Object.assign({ Accept: 'application/json' }, config.headers || {});
             const token = this.token();
             if (token) headers.Authorization = `Bearer ${token}`;
@@ -39,6 +85,7 @@
                 headers['Content-Type'] = 'application/json';
                 config.body = JSON.stringify(config.body);
             }
+            const load=async()=>{
             let response;
             try {
                 const includeGuestCookie = /^\/ai-recipes(?:\/|\?|$)/.test(path);
@@ -58,7 +105,14 @@
             error.failureCode = typeof payload.failure_code === 'string' ? payload.failure_code : null;
                 throw error;
             }
+            if(key&&generation===publicGeneration)persistPublicCache(key,payload,ttl);
+            if(/^\/admin\//.test(path)&&(config.method||'GET').toUpperCase()!=='GET')invalidatePublicCache();
             return payload;
+            };
+            if(!key)return load();
+            const pending=load();publicPending.set(key,pending);
+            try{return structuredClone(await pending);}
+            finally{if(publicPending.get(key)===pending)publicPending.delete(key);}
         }
     };
 
@@ -67,7 +121,7 @@
     const currentFile = ((window.TabkhaRoutes?.legacyPath || location.pathname).split('/').pop() || 'index.html').toLowerCase();
     const isAdminScreen = currentFile.startsWith('admin-');
     const isAuthScreen = currentFile === 'login.html' || currentFile === 'admin-login.html';
-    if (!isAdminScreen && !isAuthScreen && isLoggedIn()) {
+    if (!isAdminScreen && !isAuthScreen && currentFile!=='planner-setup.html' && isLoggedIn()) {
         const css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = (/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
@@ -673,7 +727,8 @@
   const parse=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00'):null;
   const date=(y,m,d=1)=>new Date(y,m,d,12);
   const ar=()=>document.documentElement.lang==='ar';
-  const tr=(en,arabic)=>ar()?arabic:en;
+  const tr=(en,arabic)=>window.SahteinLang?.uiCopy?.(en,arabic)??(ar()?arabic:en);
+  const isBirthday=()=>active?.name==='date_of_birth'||/birth/i.test(active?.id||'');
   const fmt=(d,options)=>new Intl.DateTimeFormat(ar()?'ar-JO':'en-US',{calendar:'gregory',...options}).format(d);
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   function choose(value){
@@ -681,23 +736,30 @@
     active.value=value;active.dispatchEvent(new Event('input',{bubbles:true}));active.dispatchEvent(new Event('change',{bubbles:true}));dialog.close();
   }
   function inRange(s){return (!active.min||s>=active.min)&&(!active.max||s<=active.max);}
-  function move(n){const d=date(year,month+n);if(iso(date(d.getFullYear(),d.getMonth()+1,0))<lower||iso(d)>upper)return;month=d.getMonth();year=d.getFullYear();render();}
+  function move(n){const d=date(year,month+n);if(iso(date(d.getFullYear(),d.getMonth()+1,0))<lower||iso(d)>upper)return;month=d.getMonth();year=d.getFullYear();render();const target=dialog.querySelector('[data-nav="'+n+'"]');if(target&&!target.disabled)target.focus();}
   function render(){
     dialog.replaceChildren();
-    const title=el('div','tk-cal-title');const heading=el('strong',null,tr('Choose a date','اختاري التاريخ'));heading.id='tk-calendar-title';title.append(heading);
+    const title=el('div','tk-cal-title'),titleCopy=el('div','tk-cal-title-copy');
+    const heading=el('strong',null,isBirthday()?tr('Date of birth','تاريخ الميلاد'):tr('Choose a date','اختيار التاريخ'));heading.id='tk-calendar-title';
+    const hint=el('small',null,active.value?fmt(parse(active.value),{dateStyle:'long'}):isBirthday()?tr('Select a year, month, then day','حدد السنة والشهر ثم اليوم'):tr('Choose a day to apply your date','حدد اليوم لتطبيق التاريخ'));titleCopy.append(heading,hint);
+    const titleIcon=el('span','tk-cal-badge');titleIcon.setAttribute('aria-hidden','true');
+    titleIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h2m4 0h2"/></svg>';
+    title.append(titleIcon,titleCopy);
     const close=el('button','tk-cal-close','×');close.type='button';close.setAttribute('aria-label',tr('Close','إغلاق'));close.addEventListener('click',()=>dialog.close());title.append(close);dialog.append(title);
     const row=el('div','tk-cal-controls'),prev=el('button','tk-cal-nav','‹'),next=el('button','tk-cal-nav','›');
-    for(const [button,n,label] of [[prev,-1,tr('Previous month','الشهر السابق')],[next,1,tr('Next month','الشهر التالي')]]){button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>move(n));}
+    for(const [button,n,label] of [[prev,-1,tr('Previous month','الشهر السابق')],[next,1,tr('Next month','الشهر التالي')]]){button.type='button';button.dataset.nav=String(n);button.setAttribute('aria-label',label);button.addEventListener('click',()=>move(n));}
     prev.disabled=iso(date(year,month,1))<=lower;next.disabled=iso(date(year,month+1,0))>=upper;
     const monthSel=el('select','tk-cal-select'),yearSel=el('select','tk-cal-select');
     monthSel.setAttribute('aria-label',tr('Month','الشهر'));yearSel.setAttribute('aria-label',tr('Year','السنة'));
     for(let m=0;m<12;m++){const option=el('option',null,fmt(date(year,m),{month:'long'}));option.value=String(m);option.selected=m===month;option.disabled=iso(date(year,m+1,0))<lower||iso(date(year,m))>upper;monthSel.append(option);}
-    for(let y=Number(upper.slice(0,4));y>=Number(lower.slice(0,4));y--){const option=el('option',null,String(y));option.value=String(y);option.selected=y===year;yearSel.append(option);}
+    for(let y=Number(upper.slice(0,4));y>=Number(lower.slice(0,4));y--){const option=el('option',null,new Intl.NumberFormat(ar()?'ar-JO':'en',{useGrouping:false}).format(y));option.value=String(y);option.selected=y===year;yearSel.append(option);}
     monthSel.addEventListener('change',()=>{month=Number(monthSel.value);render();dialog.querySelectorAll('select')[0].focus();});
     yearSel.addEventListener('change',()=>{year=Number(yearSel.value);if(iso(date(year,month+1,0))<lower)month=parse(lower).getMonth();if(iso(date(year,month))>upper)month=parse(upper).getMonth();render();dialog.querySelectorAll('select')[1].focus();});
-    row.append(prev,monthSel,yearSel,next);dialog.append(row);
+    const monthLabel=el('label','tk-cal-field'),yearLabel=el('label','tk-cal-field');
+    monthLabel.append(el('span',null,tr('Month','الشهر')),monthSel);yearLabel.append(el('span',null,tr('Year','السنة')),yearSel);
+    row.append(prev,monthLabel,yearLabel,next);dialog.append(row);
     const grid=el('div','tk-cal-grid'),first=date(year,month),start=ar()?6:0,offset=(first.getDay()-start+7)%7;
-    for(let i=0;i<7;i++){const weekday=date(2026,0,4+(start+i)%7);const head=el('span','tk-cal-weekday',fmt(weekday,{weekday:'short'}));grid.append(head);}
+    for(let i=0;i<7;i++){const weekday=date(2026,0,4+(start+i)%7);const head=el('span','tk-cal-weekday',ar()?['أحد','اثن','ثلا','أربع','خميس','جمعة','سبت'][weekday.getDay()]:fmt(weekday,{weekday:'short'}));head.title=fmt(weekday,{weekday:'long'});grid.append(head);}
     const days=date(year,month+1,0).getDate(),today=iso(new Date());
     for(let i=0;i<offset;i++)grid.append(el('span','tk-cal-blank'));
     for(let d=1;d<=days;d++){
@@ -706,18 +768,18 @@
       button.addEventListener('click',()=>choose(v));grid.append(button);
     }
     dialog.append(grid);
-    const footer=el('div','tk-cal-footer'),clear=el('button','tk-cal-secondary',tr('Clear','مسح')),todayBtn=el('button','tk-cal-primary',tr('Today','اليوم'));
-    clear.type=todayBtn.type='button';clear.disabled=active.required;todayBtn.disabled=!inRange(today);clear.addEventListener('click',()=>choose(''));todayBtn.addEventListener('click',()=>choose(today));footer.append(clear,todayBtn);dialog.append(footer);
+    const footer=el('div','tk-cal-footer'),clear=el('button','tk-cal-secondary',tr('Clear','مسح')),todayBtn=el('button','tk-cal-primary',isBirthday()?tr('Cancel','إلغاء'):tr('Today','اليوم'));
+    clear.type=todayBtn.type='button';clear.disabled=active.required;todayBtn.disabled=!isBirthday()&&!inRange(today);clear.addEventListener('click',()=>choose(''));todayBtn.addEventListener('click',()=>isBirthday()?dialog.close():choose(today));footer.append(clear,todayBtn);dialog.append(footer);
   }
   function open(input){
     if(input.disabled||input.readOnly)return;
     active=input;const now=new Date();
     lower=parse(input.min)?input.min:iso(date(Math.max(1900,now.getFullYear()-125),0));
     upper=parse(input.max)?input.max:iso(date(now.getFullYear()+100,11,31));
-    const start=parse(input.value)||now;const chosen=iso(start)<lower?parse(lower):iso(start)>upper?parse(upper):start;
+    const start=parse(input.value)||(isBirthday()?date(now.getFullYear()-25,now.getMonth()):now);const chosen=iso(start)<lower?parse(lower):iso(start)>upper?parse(upper):start;
     year=chosen.getFullYear();month=chosen.getMonth();
     if(!dialog){dialog=el('dialog','tk-calendar');dialog.id='tkCalendar';dialog.setAttribute('aria-labelledby','tk-calendar-title');dialog.setAttribute('data-no-translate','');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});dialog.addEventListener('close',()=>{active?.focus({preventScroll:true});active=null;});}
-    dialog.dir=ar()?'rtl':'ltr';render();dialog.showModal();(dialog.querySelector('[aria-pressed="true"]')||dialog.querySelector('.tk-cal-select')).focus();
+    dialog.dir=ar()?'rtl':'ltr';render();dialog.showModal();(dialog.querySelector('[aria-pressed="true"]')||(isBirthday()?dialog.querySelectorAll('.tk-cal-select')[1]:dialog.querySelector('.tk-cal-select'))).focus();
   }
   document.addEventListener('click',e=>{if(e.target instanceof HTMLInputElement&&e.target.type==='date'&&!e.target.disabled&&!e.target.readOnly){e.preventDefault();open(e.target);}},true);
   document.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement&&e.target.type==='date'&&(e.key==='Enter'||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();open(e.target);}},true);

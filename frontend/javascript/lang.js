@@ -5,7 +5,9 @@
     const LANGUAGE_KEY = 'tabkha_language';
     const LEGACY_LANGUAGE_KEY = 'sahtein_language';
     const THEME_KEY = 'sahtein_theme';
-    const DICTIONARY_KEY = 'tabkha_ui_dictionary_ar_v5';
+    const DICTIONARY_KEY = 'tabkha_ui_dictionary_ar_v6';
+    const DICTIONARY_TTL = 60 * 60 * 1000;
+    let dictionarySavedAt=0;
     const API_BASE = String(window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     const originalText = new WeakMap();
     const originalAttributes = new WeakMap();
@@ -36,7 +38,8 @@
         try {
             const raw = localStorage.getItem(DICTIONARY_KEY);
             const parsed = raw ? JSON.parse(raw) : {};
-            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            dictionarySavedAt=Number(parsed.savedAt)||0;
+            return parsed.data && typeof parsed.data==='object' && !Array.isArray(parsed.data)?parsed.data:{};
         } catch (_) { return {}; }
     }
 
@@ -239,6 +242,7 @@
             localize(document.body);
             applyTextDirection(document.body);
             finishLocaleLoad(locale, 'cached');
+            if(Date.now()-dictionarySavedAt<DICTIONARY_TTL)return;
         } else {
             document.documentElement.dataset.localePending = 'true';
         }
@@ -251,7 +255,8 @@
             const payload = await response.json();
             const received = payload.translations && typeof payload.translations === 'object' ? payload.translations : null;
             if (!received) throw new Error('Translation data is invalid');
-            try { localStorage.setItem(DICTIONARY_KEY, JSON.stringify(received)); } catch (_) {}
+            dictionarySavedAt=Date.now();
+            try {localStorage.setItem(DICTIONARY_KEY,JSON.stringify({savedAt:dictionarySavedAt,data:received}));}catch(_){}
             if (generation !== requestGeneration || locale !== activeLanguage) return;
             dictionary = received;
             localize(document.body);

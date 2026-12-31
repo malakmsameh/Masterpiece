@@ -2,6 +2,17 @@
 'use strict';
 const $ = id => document.getElementById(id), form = $('obForm'), fields = form.elements, api = window.SahteinApi;
 const copy = {
+walkthroughLabel:['How your preview is prepared','كيف يتم إعداد المعاينة'],viewReady:['View my preview now','عرض المعاينة الآن'],previewReadyHint:['Your preview is ready. Here is how your choices were used.','أصبحت المعاينة جاهزة. هكذا تؤثر اختياراتك في الاقتراحات.'],
+stageGoal:['Reviewing your goal','مراجعة هدفك'],stageDiet:['Using your dietary preferences','مراعاة التفضيلات الغذائية'],stageAllergy:['Reviewing your allergy settings','مراجعة إعدادات الحساسية'],stageTime:['Considering your cooking time','مراعاة وقت الطهي'],stageIdeas:['Preparing recipe suggestions','تجهيز اقتراحات الوصفات'],
+stageRecorded:['Preferences saved','تم حفظ التفضيلات'],stageNoRestrictions:['No restrictions recorded','لا توجد قيود مسجلة'],stageNoAllergy:['No allergies recorded','لا توجد حساسيات مسجلة'],stageAllergyBlocked:['Automatic suggestions are unavailable with recorded allergies','الاقتراحات الآلية غير متاحة عند تسجيل حساسية'],stageNoTime:['Any cooking time','أي وقت للطهي'],stagePending:['Matching published recipes','مطابقة الوصفات المنشورة'],stageReady:['Matching recipe suggestions are ready','اقتراحات الوصفات المطابقة جاهزة'],stageCount:['selected','تم اختيارها'],
+
+ageBalanced:['Users under 20 can explore balanced meal ideas without adult BMI or calorie targets.','يمكن لمن هم دون ٢٠ عاماً متابعة اقتراحات الوجبات المتوازنة دون مؤشر كتلة الجسم أو أهداف السعرات المخصصة للبالغين.'],
+balancedContinue:['Continue with balanced meals','متابعة الوجبات المتوازنة'],ageUnknown:['You can continue with balanced meals without confirming your age.','يمكنك متابعة الوجبات المتوازنة دون تأكيد العمر.'],
+ageAssessment:['Adult BMI and calorie estimates are not provided for users under 20, or when age is not confirmed. You can continue with balanced meal ideas.','لا تُعرض تقديرات مؤشر كتلة الجسم والسعرات للبالغين لمن هم دون ٢٠ عاماً أو إذا لم يتم تأكيد العمر. يمكنك متابعة أفكار الوجبات المتوازنة.'],
+
+formalExample:['For example: إعداد وصفة جديدة','مثال: إعداد وصفة جديدة'],levantineExample:['For example: نعمل طبخة جديدة','مثال: نعمل طبخة جديدة'],customTime:['Or set a custom time','أو حدد وقتاً مخصصاً'],timePlaceholder:['—','—'],
+
+dobPlaceholder:['Day / month / year','اليوم / الشهر / السنة'],
 arabicTone:['Arabic writing style','أسلوب اللغة العربية'],formalTone:['Modern Standard Arabic','العربية الفصحى'],levantineTone:['Jordanian / Levantine Arabic','اللهجة الأردنية والشامية'],toneHint:['You can change this anytime in your profile.','يمكن تعديل هذا الاختيار من الملف الشخصي في أي وقت.'],preparingFinal:['Organizing your recipe preview','تنظيم معاينة الوصفات'],closeOffer:['Close plan offer','إغلاق عرض الاشتراك'],
 
 noDiet:['No dietary restrictions','ما عندي قيود بالأكل'],noAllergy:['No known allergies','ما عندي حساسية معروفة'],
@@ -21,7 +32,7 @@ sideLifestyle:['Little details, better suggestions','تفاصيل صغيرة، �
 selectedGoal:['Your goal','هدفك المختار'],lifestyleSummary:['Your lifestyle','نمط حياتك'],foodSummary:['Your preferences','تفضيلاتك'],routineSummary:['Your routine','روتينك'],completedSummary:['All set!','كل شي جاهز!'],noneSelected:['Not specified yet','لسا ما اخترتي'],dietCount:['Diet preferences','تفضيلات الأكل'],allergyCount:['Allergies','الحساسية'],optionalMeasure:['Optional','اختياري'],editLater:['You can edit your choices anytime.','بتقدري تعدّلي خياراتك بأي وقت.'],editable:['Your preferences can always be changed.','بتقدري تعدّلي تفضيلاتك بأي وقت.'],pauseMotion:['Pause motion','إيقاف الحركة'],resumeMotion:['Resume motion','تشغيل الحركة'],lightHint:['Some movement','حركة بسيطة'],moderateHint:['Regular movement','حركة منتظمة'],activeHint:['Very active','حركة عالية'],noneHint:['Optional','اختياري'],visualSaved:['Preferences saved','تم حفظ التفضيلات'],estimateLater:['Your estimate is calculated after saving.','منحسب تقدير احتياجاتك بعد الحفظ.'],selectedDetails:['Based on your own choices.','بناءً على اختياراتك.'],multiHint:['Choose any that apply.','اختاري كل اللي بناسبك.'],clearChoices:['Clear selections','امسحي الاختيارات'],activityHint:['Think about a typical day, not just workouts.','فكّري بيومك العادي، مو بس وقت الرياضة.'],noLimit:['Any time','أي وقت'],heightExample:['e.g. 165','مثلاً ١٦٥'],weightExample:['e.g. 64','مثلاً ٦٤'],timeExample:['e.g. 30','مثلاً ٣٠'],targetExample:['Optional · e.g. 1850','اختياري · مثلاً ١٨٥٠'],minutes:['min','دقيقة'],complete:['Setup complete','تمام، خلصنا!'],continueLifestyle:['Continue to lifestyle','كمّلي لنمط الحياة'],continueFood:['Continue to preferences','كمّلي للتفضيلات'],continueRoutine:['Continue to routine','كمّلي للروتين'],adultTargetError:['Confirm your age before setting a calorie target.','أكّدي عمرك أولاً عشان تضيفي هدف السعرات.'],ageConflict:['The birth date entered indicates an age below 20. Choose balanced meals instead.','تاريخ الميلاد أقل من ٢٠ سنة. ارجعي واختاري أكل متوازن.'],
 balancedDetail:['A variety of everyday meals','وجبات متنوعة لكل يوم'],loseDetail:['Support your weight goal','أفكار تناسب هدفك'],maintainDetail:['Keep a steady routine','حافظي على روتينك'],gainDetail:['Meals for your weight goal','وجبات تناسب هدفك'],bulkDetail:['Focus on protein in your meals','اهتمي بالبروتين بوجباتك'],
 goalHeading:['What would you like to achieve?','شو حابة تحققي؟'],goalHint:['Pick one goal. You can always change it later.','اختاري هدف واحد، وبتقدري تغيّريه بعدين.'],balanced:['Eat more balanced meals','أكل متوازن'],lose:['Lose weight','نزول الوزن'],maintain:['Maintain weight','المحافظة على الوزن'],gain:['Gain weight','زيادة الوزن'],bulk:['Build muscle','بناء العضلات'],adult:['I am 20 or older','عمري ٢٠ سنة أو أكثر'],adultHint:['Needed for weight goals, calorie targets and adult estimates.','عشان أهداف الوزن والسعرات وتقدير احتياجات الجسم.'],
-aboutHeading:['A little about your lifestyle','احكيلنا شوي عن نمط حياتك'],optionalHint:['Optional. Leave anything blank that you prefer not to share.','اختياري. اتركي أي معلومة ما بتحبي تشاركيها فاضية.'],dob:['Date of birth','تاريخ الميلاد'],gender:['Sex for energy estimate','الجنس لحساب تقدير الطاقة'],height:['Height (cm)','الطول (سم)'],weight:['Weight (kg)','الوزن (كغم)'],activity:['Activity level','مستوى النشاط'],female:['Female','أنثى'],male:['Male','ذكر'],light:['Light','خفيف'],moderate:['Moderate','متوسط'],active:['Active','نشط'],none:['Prefer not to say','بفضّل ما أحكي'],
+aboutHeading:['A little about your lifestyle','احكيلنا شوي عن نمط حياتك'],optionalHint:['Optional. Leave anything blank that you prefer not to share.','اختياري. اتركي أي معلومة ما بتحبي تشاركيها فاضية.'],dob:['Date of birth','تاريخ الميلاد'],gender:['Sex for energy estimate','الجنس لحساب تقدير الطاقة'],height:['Height (cm)','الطول (سم)'],weight:['Weight (kg)','الوزن (كغم)'],activity:['Activity level','مستوى النشاط'],female:['Female','أنثى'],male:['Male','ذكر'],light:['Light','خفيف'],moderate:['Moderate','متوسط'],active:['Active','نشط'],none:['Not specified','غير محدد'],
 foodHeading:['What do you like to eat?','شو بتحبي تاكلي؟'],diet:['Diet preferences','تفضيلات الأكل'],allergies:['Allergies','الحساسية الغذائية'],allergyHint:['With a recorded allergy, automatic suggestions are disabled. The manual planner stays available; our catalog cannot verify allergy safety.','إذا سجّلتي حساسية، الاقتراحات التلقائية ما بتكون متاحة. المخطّط اليدوي بضل متاح، لأننا ما بنقدر نضمن سلامة الوصفات للحساسية.'],
 scheduleHeading:['Make it fit your day','خلّي الخطة تناسب يومك'],time:['Maximum cooking time (minutes)','أقصى وقت للطبخ (دقائق)'],target:['Your existing daily calorie target','هدف السعرات اليومي إذا عندك هدف'],targetHint:['Only enter a target you already use. We do not prescribe a calorie deficit.','اكتبي هدفك الحالي فقط إذا عندك هدف. ما بنحدّد عجز سعرات كعلاج.'],
 next:['Continue','كمّلي'],save:['Save and see a sample','احفظي وشوفي عيّنة'],back:['Back','رجوع'],skip:['Skip for now','تخطّي هلأ'],retry:['Try again','حاولي مرة ثانية'],step:['Step','الخطوة'],of:['of','من'],loading:['Loading your preferences…','جارٍ تحميل تفضيلاتك…'],saving:['Saving your preferences…','جارٍ حفظ تفضيلاتك…'],failed:['Could not save. Your choices are still here; try again.','ما قدرنا نحفظ. اختياراتك موجودة، حاولي مرة ثانية.'],invalid:['Check the highlighted fields.','تأكدي من المعلومات المظلّلة.'],adultError:['Choose balanced meals or confirm that you are 20 or older.','اختاري أكل متوازن أو أكّدي إنك بعمر ٢٠ سنة أو أكثر.'],
@@ -82,9 +93,18 @@ const foodIllustrations={
  sprout:[['M12 22v-9','none','#396a48'],['M12 13C5 13 3 9 3 4c6 0 9 3 9 9Z','#a1c88d','#396a48'],['M12 13c0-6 4-10 9-10 0 6-4 10-9 10Z','#72a66d','#396a48']],
  carrot:[['M18 6c-2-1-4 0-6 2L3 21l13-7c4-2 5-6 2-8Z','#e69b53','#9b6034'],['M17 6c-3-2-2-5-2-5 3 1 5 3 4 5 2-2 4-2 4-2-1 3-3 4-5 3Z','#86ab66','#46764f'],['M10 12l3 2m-6 2 2 2','none','#9b6034']]
 };
+// Goal illustrations match the colored food choices, without implying that one
+// body type or goal is better than another.
+const goalIllustrations={
+ balanced:[['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z','#f5edda','#607854'],['M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z','#fffaf0','#91a07b'],['M12 5v7h7A7 7 0 0 0 12 5Z','#97b882','#638756'],['M12 12v7a7 7 0 0 0 7-7Z','#dfa976','#a97846'],['M12 12 6 8a7 7 0 0 0 6 11Z','#e7c67d','#b39653']],
+ lose:[['M5 4h14l2 16H3L5 4Z','#e6c6a8','#946247'],['M7.5 7h9l.5 6H7l.5-6Z','#fff3dc','#946247'],['M12 8v3l1.8 1','none','#946247'],['M12 14v4m-2-2 2 2 2-2','none','#8b674b']],
+ maintain:[['M12 3v16m-6 2h12M4 7h16','none','#58758a'],['M6 7 2 14h8L6 7Zm12 0-4 7h8l-4-7Z','#a8c3cf','#58758a'],['M2 14c.5 2 2 3 4 3s3.5-1 4-3m4 0c.5 2 2 3 4 3s3.5-1 4-3','none','#58758a']],
+ gain:[['M5 4h14l2 16H3L5 4Z','#e9d29b','#927641'],['M7.5 7h9l.5 6H7l.5-6Z','#fff5db','#927641'],['M12 8v3l-1.8 1','none','#927641'],['M12 18v-4m-2 2 2-2 2 2','none','#927641']],
+ bulk:[['M7 10h10v4H7Z','#a9a7bd','#665b7e'],['M3 7h4v10H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm14 0h4a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-4Z','#c9a7a2','#805e65'],['M7 5h3v14H7V5Zm7 0h3v14h-3Z','#d6c9dc','#665b7e']]
+};
 function obIcon(key,blocked=false,cls='ob-icon'){
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');
- const illustration=cls.includes('ob-food-icon')&&foodIllustrations[key];
+ const illustration=cls.includes('ob-food-icon')?foodIllustrations[key]:cls.includes('ob-goal-icon')?goalIllustrations[key]:null;
  function path(d,fill,stroke,width=1.25){const p=document.createElementNS(icon.namespaceURI,'path');p.setAttribute('d',d);if(fill)p.setAttribute('fill',fill);if(stroke)p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',String(width));icon.append(p);return p;}
  if(illustration){for(const [d,fill,stroke] of illustration)path(d,fill,stroke);}
  else path(iconPaths[key]||iconPaths.shield,'none','currentColor',1.7);
@@ -110,7 +130,7 @@ function choiceGroup(host,name,options){
 function localize(){staticIcons();document.querySelectorAll('[data-ob]').forEach(n=>n.textContent=t(n.dataset.ob));document.querySelectorAll('[data-ob-placeholder]').forEach(n=>n.placeholder=t(n.dataset.obPlaceholder));$('obGoals').setAttribute('aria-label',t('goalHeading'));document.querySelectorAll('[data-minutes]').forEach(n=>n.textContent=n.dataset.minutes===''?t('noLimit'):new Intl.NumberFormat(ar()?'ar-JO':'en').format(Number(n.dataset.minutes))+' '+t('minutes'));document.querySelector('.ob-time-options').setAttribute('aria-label',t('time'));$('obLanguage').title=ar()?'English':'العربية';$('obLanguage').setAttribute('aria-label',$('obLanguage').title);document.title=t('title')+' | Tabkha';const choice=form.querySelector('[name=goal]:checked')?.value||'balanced';$('obGoals').replaceChildren(...['balanced','lose','maintain','gain','bulk'].map(key=>{const label=node('label',null,'ob-goal'),input=node('input');input.type='radio';input.name='goal';input.value=key;input.checked=choice===key;const text=node('span',null,'ob-goal-text');text.append(node('strong',t(key)),node('small',t(key+'Detail')));label.append(goalIcon(key),text,input);return label;}));choiceGroup('obGender','gender',[['female','female'],['male','male']]);choiceGroup('obActivity','activity_level',[['light','light','lightHint'],['moderate','moderate','moderateHint'],['active','active','activeHint'],['','none','noneHint']]);document.querySelectorAll('[data-ob-aria]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.obAria)));paint(false);}
 function status(text,error=false){$('obStatus').textContent=text;$('obStatus').dataset.error=String(error);}
 function updateTime(){document.querySelectorAll('[data-minutes]').forEach(n=>n.setAttribute('aria-pressed',String(fields.max_minutes.value===n.dataset.minutes)));syncRanges();}
-function syncRanges(){document.querySelectorAll('[data-measure]').forEach(range=>{const input=fields[range.dataset.measure];range.dataset.empty=String(input.value==='');if(input.value!=='')range.value=input.value;});}
+function syncRanges(){fields.date_of_birth.dataset.empty=String(!fields.date_of_birth.value);document.querySelectorAll('[data-measure]').forEach(range=>{const input=fields[range.dataset.measure];range.dataset.empty=String(input.value==='');if(input.value!=='')range.value=input.value;const progress=input.value===''?0:Math.max(0,Math.min(100,(Number(range.value)-Number(range.min))/(Number(range.max)-Number(range.min))*100));range.style.setProperty('--ob-range-progress',progress+'%');});}
 function updateVisual(){
  const done=!$('obResult').hidden||!$('obAssessment').hidden, format=new Intl.NumberFormat(ar()?'ar-JO':'en',{maximumFractionDigits:1}), info=$('obVisualData');
  $('obVisualStep').textContent=done?'✓':format.format(step+1)+' / '+format.format(4);
@@ -124,6 +144,22 @@ function updateVisual(){
  else if(step===2){summary.push(detail(t('dietCount'),checked('obDiets').length?format.format(checked('obDiets').length):t('noDiet')),detail(t('allergyCount'),checked('obAllergies').length?format.format(checked('obAllergies').length):t('noAllergy')));if(checked('obAllergies').length)$('obVisualNote').textContent=t('allergyHint');}
  else{summary.push(detail(t('time'),fields.max_minutes.value?format.format(Number(fields.max_minutes.value))+' '+t('minutes'):t('noLimit')),detail(t('tdee'),t('estimateLater')));}
  info.replaceChildren(...summary);
+}
+function enteredAge(){
+ const raw=fields.date_of_birth.value;if(!raw)return null;
+ const birth=new Date(raw+'T12:00:00'),now=new Date();if(!Number.isFinite(birth.getTime()))return null;
+ let age=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))age--;return age;
+}
+function syncAge(){
+ const age=enteredAge(),young=age!==null&&age<20;
+ fields.adult_confirmed.disabled=young;
+ if(young){fields.adult_confirmed.checked=false;fields.use_estimated_target.checked=false;}
+ fields.use_estimated_target.disabled=young||!fields.adult_confirmed.checked;
+ if(fields.use_estimated_target.disabled)fields.use_estimated_target.checked=false;
+ const incompatible=fields.goal.value!=='balanced'||Boolean(fields.daily_target.value);
+ $('obAgeNotice').hidden=!young&&!(!fields.adult_confirmed.checked&&incompatible);
+ $('obAgeNotice').textContent=t(young?'ageBalanced':'ageUnknown');
+ $('obBalancedContinue').hidden=fields.adult_confirmed.checked||!incompatible;
 }
 function paint(focus=false){
   const active=form.querySelector('[data-step="'+step+'"]');
@@ -144,7 +180,7 @@ function paint(focus=false){
   document.querySelector('[data-ob="sideTitle"]').textContent=t('sideTitle');
   document.querySelector('[data-ob="sideDescription"]').textContent=t('sideDescription');
   document.querySelector('.ob-layout').dataset.obPhase=done?'done':String(step);const photo=step===1&&!done?'kitchen-prep.webp':'levantine-table.webp';if(!$('obPhoto').getAttribute('src').endsWith(photo))$('obPhoto').src='../assets/editorial/'+photo;
-  $('obNext').disabled=!ready||busy;$('obBack').disabled=busy;$('obSkip').hidden=done;updateTime();updateVisual();
+  $('obNext').disabled=!ready||busy;$('obBack').disabled=busy;$('obSkip').hidden=done;updateTime();syncAge();updateVisual();
   if(focus){const heading=active.querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest'});}
 }
 
@@ -163,6 +199,7 @@ function valid(){
     if(!i.checkValidity()){i.setAttribute('aria-invalid','true');i.focus();status(t('invalid'),true);return false;}
   }
   const goal=fields.goal.value;
+  syncAge();
   if(step>=1&&(goal!=='balanced'||fields.daily_target.value)&&!fields.adult_confirmed.checked){
     const target=step===3;step=1;paint(true);status(t(target?'adultTargetError':'adultError'),true);fields.adult_confirmed.focus();return false;
   }
@@ -180,16 +217,67 @@ const num=f=>f.value===''?null:f.valueAsNumber;
 function assessment(data){
  const e=data.estimate||{},fmt=new Intl.NumberFormat(ar()?'ar-JO':'en',{maximumFractionDigits:1});
  $('obAssessmentStats').replaceChildren(...[e.bmi!=null?stat(t('bmi'),fmt.format(e.bmi)):null,e.bmi_category?stat(t('category'),t(e.bmi_category)):null,e.tdee!=null?stat(t('tdee'),fmt.format(e.tdee)+' '+t('kcal')):null].filter(Boolean));
- $('obAssessmentNote').textContent=e.tdee==null?t('noEstimate'):data.preferences?.daily_target===e.tdee?t('targetApplied'):t('targetOptional');
+ $('obAssessmentNote').textContent=e.tdee==null?t(!data.preferences?.adult_confirmed?'ageAssessment':'noEstimate'):data.preferences?.daily_target===e.tdee?t('targetApplied'):t('targetOptional');
 }
 function stat(label,value){const n=node('div',null,'ob-stat');n.append(node('small',label),node('strong',value));return n;}
-async function renderResult(data){$('obPlanOffer').hidden=true;const hasPlus=data.access?.tier==='plus';const offerTitle=$('obPlanOffer').querySelector('[data-ob=plus]'),offerHint=$('obPlanOffer').querySelector('[data-ob=plusHint]');offerTitle.textContent=t(hasPlus?'plusReady':'plus');offerHint.textContent=t(hasPlus?'plusReadyHint':'plusHint');const e=data.estimate||{},fmt=new Intl.NumberFormat(ar()?'ar-JO':'en',{maximumFractionDigits:1});$('obEstimate').replaceChildren(...[e.bmi!=null?stat(t('bmi'),fmt.format(e.bmi)):null,e.tdee!=null?stat(t('tdee'),fmt.format(e.tdee)+' '+t('kcal')):null].filter(Boolean));$('obUpgrade').hidden=data.access?.tier==='plus';$('obPlanner').hidden=data.access?.tier!=='plus';$('obSample').textContent=t('sampleLoading');try{const sample=await api.request('/user/weekly-planner/sample?locale='+(ar()?'ar':'en'),{cache:'no-store'});$('obPreparingHint').textContent=t('preparingFinal');const meals=sample.meals||[];$('obSample').replaceChildren(...meals.map((meal,index)=>{let a=node('a');a.href='recipe-detail.html?id='+encodeURIComponent(meal.recipe_id);const order=node('span',fmt.format(index+1),'ob-meal-number');const info=node('span',null,'ob-meal-info');info.append(node('strong',meal.title),node('small',fmt.format(meal.calories)+' '+t('kcal')+' · '+fmt.format(meal.protein)+' '+t('protein')));a.append(order,info);return a;}));$('obPlanOffer').hidden=!meals.length;if(!meals.length)$('obSample').textContent=t(sample.reason==='allergies'?'allergyHint':'noSample');}catch(_){$('obSample').textContent=t('noSample');}}
+async function renderResult(data){$('obPlanOffer').hidden=true;const hasPlus=data.access?.tier==='plus';const offerTitle=$('obPlanOffer').querySelector('[data-ob=plus]'),offerHint=$('obPlanOffer').querySelector('[data-ob=plusHint]');offerTitle.textContent=t(hasPlus?'plusReady':'plus');offerHint.textContent=t(hasPlus?'plusReadyHint':'plusHint');const e=data.estimate||{},fmt=new Intl.NumberFormat(ar()?'ar-JO':'en',{maximumFractionDigits:1});$('obEstimate').replaceChildren(...[e.bmi!=null?stat(t('bmi'),fmt.format(e.bmi)):null,e.tdee!=null?stat(t('tdee'),fmt.format(e.tdee)+' '+t('kcal')):null].filter(Boolean));$('obUpgrade').hidden=data.access?.tier==='plus';$('obPlanner').hidden=data.access?.tier!=='plus';$('obSample').textContent=t('sampleLoading');try{const sample=await api.request('/user/weekly-planner/sample?locale='+(ar()?'ar':'en'),{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(45000):undefined});$('obPreparingHint').textContent=t('preparingFinal');const meals=sample.meals||[];$('obSample').replaceChildren(...meals.map((meal,index)=>{let a=node('a');a.href='recipe-detail.html?id='+encodeURIComponent(meal.recipe_id);const order=node('span',fmt.format(index+1),'ob-meal-number');const info=node('span',null,'ob-meal-info');info.append(node('strong',meal.title),node('small',fmt.format(meal.calories)+' '+t('kcal')+' · '+fmt.format(meal.protein)+' '+t('protein')));a.append(order,info);return a;}));$('obPlanOffer').hidden=!meals.length;if(!meals.length)$('obSample').textContent=t(sample.reason==='allergies'?'allergyHint':'noSample');return meals.length>0;}catch(_){$('obSample').textContent=t('noSample');return false;}}
 form.addEventListener('submit',async event=>{event.preventDefault();if(!ready||busy||!valid())return;status('');if(step<3){step++;paint(true);return;}busy=true;form.hidden=true;$('obProgress').hidden=true;$('obPreparing').hidden=false;paint();$('obPreparing').scrollIntoView({block:'nearest'});status(t('saving'));try{saved=await api.request('/user/weekly-planner/preferences',{method:'PUT',body:{goal:fields.goal.value,adult_confirmed:fields.adult_confirmed.checked,daily_target:fields.daily_target.value ? Number(fields.daily_target.value):null,use_estimated_target:fields.use_estimated_target.checked,max_minutes:num(fields.max_minutes),diet_ids:checked('obDiets'),allergy_ids:checked('obAllergies'),about:{date_of_birth:fields.date_of_birth.value||null,gender:fields.gender.value||null,arabic_style:fields.arabic_style.value,height_cm:num(fields.height_cm),current_weight:num(fields.current_weight),activity_level:fields.activity_level.value||null}}});$('obPreparing').hidden=true;$('obAssessment').hidden=false;window.SahteinLang?.rememberArabicStyle?.(saved.about?.arabic_style||fields.arabic_style.value,saved.about?.gender||fields.gender.value);localize();assessment(saved);$('obAssessment').scrollIntoView({block:'nearest'});}catch(e){$('obPreparing').hidden=true;form.hidden=false;$('obProgress').hidden=false;status(e.status===422&&!ar()?e.message:t('failed'),true);}finally{busy=false;paint();}});
-$('obPrepareNow').addEventListener('click',async()=>{if(!saved||busy)return;busy=true;$('obAssessment').hidden=true;$('obPreparing').hidden=false;paint();try{ $('obPreparingHint').textContent=t('preparingHint');await Promise.all([renderResult(saved),new Promise(resolve=>setTimeout(resolve,2800))]);$('obResult').hidden=false;const close=$('obOfferClose');close.hidden=true;close.href=returnTo();close.setAttribute('aria-label',t('closeOffer'));setTimeout(()=>{if(!$('obResult').hidden&&!$('obPlanOffer').hidden&&saved?.access?.tier!=='plus')close.hidden=false;},3000);}finally{$('obPreparing').hidden=true;busy=false;paint();}});
+// The timed presentation reviews the real saved settings. It is not a fake
+// estimate of server processing time; users can view the result as soon as ready.
+const WALKTHROUGH_MS=30000,stageKeys=['stageGoal','stageDiet','stageAllergy','stageTime','stageIdeas'];
+function renderStages(data,index,readyResult){
+ const p=data.preferences||{},fmt=new Intl.NumberFormat(ar()?'ar-JO':'en'),diets=p.diet_ids||[],allergies=p.allergy_ids||[];
+ const details=[t(p.goal||'balanced'),diets.length?fmt.format(diets.length)+' '+t('stageCount'):t('stageNoRestrictions'),allergies.length?t('stageAllergyBlocked'):t('stageNoAllergy'),p.max_minutes?fmt.format(p.max_minutes)+' '+t('minutes'):t('stageNoTime'),readyResult?t('stageReady'):t('stagePending')];
+ const icons=['balanced','sprout','shield','clock','book'];
+ $('obPlanStageList').replaceChildren(...stageKeys.map((key,i)=>{
+    const li=node('li',null,'ob-plan-stage');
+    li.dataset.state=i<index?'done':i===index?'current':'upcoming';
+    const icon=obIcon(icons[i]),txt=node('span',null,'ob-plan-stage-copy');
+    txt.append(node('strong',t(key)),node('small',details[i]));
+    li.append(icon,txt,node('span',i<index?'✓':fmt.format(i+1),'ob-plan-stage-number'));
+    if(i===index)li.setAttribute('aria-current','step');return li;
+ }));
+ $('obWalkthroughStep').textContent=fmt.format(index+1)+' '+t('of')+' '+fmt.format(stageKeys.length);
+}
+async function prepareWalkthrough(data){
+ $('obPlanWalkthrough').hidden=false;$('obPreparing').classList.add('ob-walkthrough-mode');
+ $('obPreviewNow').hidden=true;$('obWalkthroughBar').value=0;
+ $('obPreparingHint').textContent=t('preparingHint');
+ $('obPreparing').dataset.previewReady='false';const started=performance.now();let resultReady=false,hasMeals=false,skip=false,index=-1,displayLocale='';
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:WALKTHROUGH_MS;
+ const pending=renderResult(data).then(ok=>{resultReady=true;hasMeals=ok;$('obPreparing').dataset.previewReady=String(ok);$('obPreviewNow').hidden=!ok;$('obPreparingHint').textContent=t(ok?'previewReadyHint':'noSample');}).catch(()=>{resultReady=true;hasMeals=false;$('obSample').textContent=t('noSample');});
+ const viewNow=$('obPreviewNow');const skipNow=()=>{if(resultReady)skip=true;};viewNow.addEventListener('click',skipNow);
+ try{
+    await new Promise(resolve=>{
+      const tick=()=>{
+        const elapsed=performance.now()-started,stage=duration===0?4:Math.min(4,Math.floor(elapsed/(duration/5)));
+        $('obWalkthroughBar').value=Math.min(resultReady&&hasMeals?100:98,Math.round(elapsed/(duration||1)*100));
+        const locale=ar()?'ar':'en',key=String(stage)+locale+String(resultReady);
+        if(key!==displayLocale){displayLocale=key;index=stage;renderStages(data,index,resultReady&&hasMeals);if(resultReady)$('obPreparingHint').textContent=t(hasMeals?'previewReadyHint':'noSample');}
+        if(resultReady&&(!hasMeals||skip||elapsed>=duration)){clearInterval(timer);resolve();}
+      };
+      const timer=setInterval(tick,120);tick();
+    });
+    await pending;
+ }finally{viewNow.removeEventListener('click',skipNow);$('obPlanWalkthrough').hidden=true;$('obPreparing').classList.remove('ob-walkthrough-mode');delete $('obPreparing').dataset.previewReady;}
+}
+$('obPrepareNow').addEventListener('click',async()=>{
+ if(!saved||busy)return;busy=true;$('obAssessment').hidden=true;$('obPreparing').hidden=false;paint();
+ const previewLocale=ar()?'ar':'en';
+ try{
+    await prepareWalkthrough(saved);
+    if((ar()?'ar':'en')!==previewLocale)await renderResult(saved);
+    $('obResult').hidden=false;const close=$('obOfferClose');close.hidden=true;close.href=returnTo();close.setAttribute('aria-label',t('closeOffer'));
+    setTimeout(()=>{if(!$('obResult').hidden&&!$('obPlanOffer').hidden&&saved?.access?.tier!=='plus')close.hidden=false;},3000);
+ }finally{$('obPreparing').hidden=true;busy=false;paint();}
+});
 $('obAssessmentEdit').addEventListener('click',()=>{$('obAssessment').hidden=true;form.hidden=false;$('obProgress').hidden=false;step=1;status('');paint(true);});
 $('obBack').addEventListener('click',()=>{step--;status('');paint(true);});$('obRetry').addEventListener('click',init);$('obEdit').addEventListener('click',()=>{form.hidden=false;$('obProgress').hidden=false;$('obResult').hidden=true;step=0;status('');paint(true);});
 $('obLanguage').addEventListener('click',async()=>{const selected={diet:checked('obDiets'),allergy:checked('obAllergies')};const l=ar()?'en':'ar';localStorage.setItem('tabkha_language',l);localStorage.setItem('sahtein_language',l);window.SahteinLang?.setLanguage(l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';localize();try{lookups=await api.request('/lookups?groups=dietary_preferences,allergies&locale='+(ar()?'ar':'en'));checks('obDiets',lookups.dietary_preferences||[],selected.diet);checks('obAllergies',lookups.allergies||[],selected.allergy);}catch(_){}if(saved&&!$('obResult').hidden)renderResult(saved);if(saved&&!$('obAssessment').hidden)assessment(saved);});
-document.querySelectorAll('[data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{fields.max_minutes.value=btn.dataset.minutes;updateTime();updateVisual();}));fields.max_minutes.addEventListener('input',updateTime);document.querySelectorAll('[data-clear]').forEach(btn=>btn.addEventListener('click',()=>{$(btn.dataset.clear).querySelectorAll('input:checked').forEach(i=>i.checked=false);updateClear();updateVisual();}));form.addEventListener('input',event=>{updateClear();syncRanges();updateVisual();event.target.removeAttribute('aria-invalid');if($('obStatus').dataset.error==='true')status('');});
+$('obBalancedContinue').addEventListener('click',()=>{form.querySelector('[name=goal][value=balanced]').checked=true;fields.daily_target.value='';fields.use_estimated_target.checked=false;syncAge();status('');form.requestSubmit();});
+fields.date_of_birth.addEventListener('change',()=>{const age=enteredAge();if(age!==null)fields.adult_confirmed.checked=age>=20;syncAge();});
+fields.adult_confirmed.addEventListener('change',syncAge);
+document.querySelectorAll('[data-minutes]').forEach(btn=>btn.addEventListener('click',()=>{fields.max_minutes.value=btn.dataset.minutes;updateTime();updateVisual();}));fields.max_minutes.addEventListener('input',updateTime);document.querySelectorAll('[data-clear]').forEach(btn=>btn.addEventListener('click',()=>{$(btn.dataset.clear).querySelectorAll('input:checked').forEach(i=>i.checked=false);updateClear();updateVisual();}));form.addEventListener('input',event=>{updateClear();syncRanges();syncAge();updateVisual();event.target.removeAttribute('aria-invalid');if($('obStatus').dataset.error==='true')status('');});
 document.querySelectorAll('[data-step-jump]').forEach(btn=>btn.addEventListener('click',()=>{if(!busy&&Number(btn.dataset.stepJump)<step){step=Number(btn.dataset.stepJump);status('');paint(true);}}));
 document.querySelectorAll('[data-measure]').forEach(range=>{function apply(){const input=fields[range.dataset.measure];input.value=range.value;range.dataset.empty='false';updateTime();updateVisual();}range.addEventListener('input',apply);range.addEventListener('change',apply);});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let motionPaused=reduced.matches;
