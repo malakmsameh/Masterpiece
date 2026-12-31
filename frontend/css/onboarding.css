@@ -303,3 +303,20 @@ html[data-theme="dark"] .onboarding :is(.ob-goal-icon,.ob-step-dot,.ob-quick-tim
  .ob-option .ob-icon{width:22px;height:22px}
  .onboarding :is(#obDiets,#obAllergies) :is(.weekly-choice,.ob-none-choice){min-height:42px;font-size:.75rem}
 }
+
+/* Food illustrations are larger, with distinct natural colors and an unobtrusive
+   restriction badge rather than a slash obscuring the entire ingredient. */
+.onboarding :is(#obDiets,#obAllergies) .ob-food-icon{inline-size:33px;block-size:33px;border-radius:9px;background:#f4eee2;border:1px solid #dccdb56b}
+.onboarding :is(#obDiets,#obAllergies) .ob-food-icon svg{inline-size:26px;block-size:26px}
+.onboarding :is(#obDiets,#obAllergies) .ob-food-icon[data-icon="fish"],.onboarding :is(#obDiets,#obAllergies) .ob-food-icon[data-icon="milk"]{background:#e6f0ef;border-color:#a9c9c76b}
+.onboarding :is(#obDiets,#obAllergies) .ob-food-icon:is([data-icon="sprout"],[data-icon="carrot"],[data-icon="soy"],[data-icon="shield"],[data-icon="balanced"]){background:#e8efdd;border-color:#c5d8b66b}
+.onboarding :is(#obDiets,#obAllergies) .ob-food-icon[data-icon="shellfish"]{background:#f7e5de;border-color:#e7b8a86b}
+.onboarding :is(#obDiets,#obAllergies) :is(.weekly-choice,.ob-none-choice){gap:8px;font-weight:600;min-height:48px}
+.onboarding :is(#obDiets,#obAllergies) .weekly-choice .ob-food-name{font-weight:600}
+.onboarding :is(#obDiets,#obAllergies) .weekly-choice:has(:checked) .ob-food-icon{box-shadow:0 0 0 1px currentColor;background:#fff9ea}
+html[data-theme="dark"] .onboarding :is(#obDiets,#obAllergies) .ob-food-icon{background:#263b32;border-color:#4b6556}
+@media(min-width:721px) and (max-height:670px){
+ .onboarding :is(#obDiets,#obAllergies) .ob-food-icon{inline-size:30px;block-size:30px}
+ .onboarding :is(#obDiets,#obAllergies) .ob-food-icon svg{inline-size:25px;block-size:25px}
+ .onboarding :is(#obDiets,#obAllergies) :is(.weekly-choice,.ob-none-choice){font-size:.75rem;min-height:41px;gap:6px}
+}

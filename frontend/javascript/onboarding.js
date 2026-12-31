@@ -65,10 +65,33 @@ const iconPaths={
  energy:'M13 2 5 14h6l-1 8 9-12h-6l1-8'
 };
 const foodIcons={'dairy-free':'milk','gluten-free':'wheat','nut-free':'nut',vegan:'sprout',vegetarian:'carrot',egg:'egg',milk:'milk',sesame:'sesame',fish:'fish',soy:'soy',peanuts:'peanut',wheat:'wheat',shellfish:'shellfish','tree-nuts':'nut'};
+// Small food illustrations use a warm, food-specific palette. All markup is authored
+// here; lookup text and slugs only choose a known icon and never provide SVG code.
+const foodIllustrations={
+ balanced:[['M3 11h18a9 9 0 0 1-18 0Z','#d0a761','#6a5134'],['M6 11C5 7 8 5 12 8c0-5 5-6 7-4 0 4-2 7-7 7','#87ad75','#2f6946'],['M8 18h8','none','#6a5134']],
+ shield:[['M12 2.7 20 6v6c0 4.5-3.2 7.6-8 9.4C7.2 19.6 4 16.5 4 12V6Z','#b9d2ae','#356547'],['m8 12 2.5 2.5 5-5','none','#356547']],
+ milk:[['M7 3h9l3 4v14H5V7Z','#edf3fa','#456879'],['M7 3v4h12M5 7h2v14','#a8c8d8','#456879'],['M8.5 11h7v6h-7Z','#b3d9e1','#456879'],['M12 12.5c-1.5 2-2.3 2.7-1.1 3.3 1.2.6 2 0 2-1 0-.7-.4-1.4-.9-2.3Z','#fff8ea','#456879']],
+ wheat:[['M12 22V3','none','#816023'],['M12 8C7 8 5 5 5 3c4 0 6 2 7 5Zm0 4c-5 0-7-3-7-5 4 0 6 2 7 5Zm0 4c-5 0-7-3-7-5 4 0 6 2 7 5Z','#e6b969','#816023'],['M12 8c5 0 7-3 7-5-4 0-6 2-7 5Zm0 4c5 0 7-3 7-5-4 0-6 2-7 5Zm0 4c5 0 7-3 7-5-4 0-6 2-7 5Z','#f1cf87','#816023']],
+ nut:[['M11 3C6 3 3 8 4 13c1 5 4 8 8 8s8-4 8-9c0-5-4-9-9-9Z','#c99a63','#80552f'],['M11 3c-2 3-2 6 1 9-2 3-2 6 0 9M5 11l3 2m7-4 4 3m-13 4 3 1m6-1 2 2','none','#80552f']],
+ peanut:[['M7 4c-4 1-5 5-2 8l2 2c-1 4 2 7 5 7 5 0 8-4 5-8l-2-2c2-4-2-9-6-8L7 4Z','#e0b679','#946638'],['M6 8l3 1m-3 2 6 2m-2 3 4 1m1-3 2 1m-7-9 2 2','none','#946638']],
+ egg:[['M12 2.8c-4.3 0-8 7.2-8 11.5a8 8 0 0 0 16 0c0-4.3-3.7-11.5-8-11.5Z','#fff5df','#876a4a'],['M9 13a4.2 4.2 0 1 0 8.4 0 4.2 4.2 0 0 0-8.4 0Z','#eab65a','#bd8731'],['M6.5 14.5c0 2 1.1 3.7 2.7 4.2','none','#c9ab7a']],
+ sesame:[['M3 7c1-3 5-2 5 1s-4 4-5-1Zm8-2c1-3 5-2 5 1s-4 4-5-1Zm6 7c1-3 5-2 5 1s-4 4-5-1ZM5 15c1-3 5-2 5 1s-4 4-5-1Zm7 3c1-3 5-2 5 1s-4 4-5-1Z','#deb67c','#8d6235']],
+ fish:[['M3 12c4-5 8-6 13-2l5-4v12l-5-4c-5 4-9 3-13-2Z','#87b8ad','#366a68'],['M13 8.5c-1 2-1 5 0 7','none','#366a68'],['M7 11.7h.01','none','#274747']],
+ soy:[['M3 18C5 8 13 3 21 3c-1 10-9 17-18 15Z','#9ec785','#44734c'],['M6 14c0-2 2.5-2.8 3.5-.9S6.8 16 6 14Zm5-4c0-2 2.5-2.8 3.5-.9S11.8 12 11 10Zm5-3c0-1.5 2-2 2.7-.5S16.6 8.5 16 7Z','#e8e7ab','#44734c']],
+ shellfish:[['M20 8a8 8 0 1 0-10 10l-2 3 4-1 3 1 1-5c3-2 5-5 4-8Z','#e8a38d','#9e5643'],['M4 7 9 9m-1-6 3 5m4-5-2 5m7 0-5 3m1 5-4-3M20 6l2-2','none','#9e5643']],
+ sprout:[['M12 22v-9','none','#396a48'],['M12 13C5 13 3 9 3 4c6 0 9 3 9 9Z','#a1c88d','#396a48'],['M12 13c0-6 4-10 9-10 0 6-4 10-9 10Z','#72a66d','#396a48']],
+ carrot:[['M18 6c-2-1-4 0-6 2L3 21l13-7c4-2 5-6 2-8Z','#e69b53','#9b6034'],['M17 6c-3-2-2-5-2-5 3 1 5 3 4 5 2-2 4-2 4-2-1 3-3 4-5 3Z','#86ab66','#46764f'],['M10 12l3 2m-6 2 2 2','none','#9b6034']]
+};
 function obIcon(key,blocked=false,cls='ob-icon'){
  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.7');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');icon.setAttribute('aria-hidden','true');
- const path=document.createElementNS(icon.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.shield);icon.append(path);
- if(blocked){const slash=document.createElementNS(icon.namespaceURI,'path');slash.setAttribute('d','M3 3l18 18');slash.setAttribute('class','ob-icon-slash');icon.append(slash);}
+ const illustration=cls.includes('ob-food-icon')&&foodIllustrations[key];
+ function path(d,fill,stroke,width=1.25){const p=document.createElementNS(icon.namespaceURI,'path');p.setAttribute('d',d);if(fill)p.setAttribute('fill',fill);if(stroke)p.setAttribute('stroke',stroke);p.setAttribute('stroke-width',String(width));icon.append(p);return p;}
+ if(illustration){for(const [d,fill,stroke] of illustration)path(d,fill,stroke);}
+ else path(iconPaths[key]||iconPaths.shield,'none','currentColor',1.7);
+ if(blocked){
+    if(illustration){path('M18.5 14.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z','#fff8ed','#a45138',1.5);path('m16 16 5 5','none','#a45138',1.8);}
+    else path('M3 3l18 18','none','#a85339',2.2);
+ }
  const box=node('span',null,cls);box.dataset.icon=key;box.setAttribute('aria-hidden','true');box.append(icon);return box;
 }
 const goalIcon=key=>obIcon(key,false,'ob-goal-icon');
@@ -129,7 +152,7 @@ function updateClear(){
  document.querySelectorAll('[data-clear]').forEach(btn=>btn.hidden=!$(btn.dataset.clear).querySelector('input:checked'));
  for(const host of ['obDiets','obAllergies']){const none=$(host).querySelector('[data-none]');if(none)none.setAttribute('aria-pressed',String(!checked(host).length));}
 }
-function checks(host,rows,selected){const none=node('button',null,'ob-none-choice');none.append(obIcon(host==='obDiets'?'balanced':'shield'),node('span',t(host==='obDiets'?'noDiet':'noAllergy')));none.type='button';none.dataset.none='';none.addEventListener('click',()=>{$(host).querySelectorAll('input:checked').forEach(i=>i.checked=false);updateClear();updateVisual();});$(host).replaceChildren(none,...rows.map(item=>{const label=node('label',null,'weekly-choice'),i=node('input');i.type='checkbox';i.value=String(item.id);i.checked=selected.map(String).includes(i.value);const mark=node('span','✓','ob-choice-mark');mark.setAttribute('aria-hidden','true');label.append(i,obIcon(foodIcons[item.slug]||'shield',host==='obDiets'&&item.slug?.endsWith('-free')),node('span',item.name,'ob-food-name'),mark);return label;}));updateClear();}
+function checks(host,rows,selected){const none=node('button',null,'ob-none-choice');none.append(obIcon(host==='obDiets'?'balanced':'shield',false,'ob-icon ob-food-icon'),node('span',t(host==='obDiets'?'noDiet':'noAllergy')));none.type='button';none.dataset.none='';none.addEventListener('click',()=>{$(host).querySelectorAll('input:checked').forEach(i=>i.checked=false);updateClear();updateVisual();});$(host).replaceChildren(none,...rows.map(item=>{const label=node('label',null,'weekly-choice'),i=node('input');i.type='checkbox';i.value=String(item.id);i.checked=selected.map(String).includes(i.value);const mark=node('span','✓','ob-choice-mark');mark.setAttribute('aria-hidden','true');label.append(i,obIcon(foodIcons[item.slug]||'shield',host==='obDiets'&&item.slug?.endsWith('-free'),'ob-icon ob-food-icon'),node('span',item.name,'ob-food-name'),mark);return label;}));updateClear();}
 const checked=id=>[...$(id).querySelectorAll('input:checked')].map(i=>Number(i.value));
 function setFields(data){const p=data.preferences,a=data.about||{};fields.arabic_style.value=a.arabic_style||'formal';form.querySelector('[name=goal][value="'+p.goal+'"]').checked=true;fields.adult_confirmed.checked=!!p.adult_confirmed;for(const key of ['daily_target','max_minutes'])fields[key].value=p[key]??'';for(const key of ['date_of_birth','height_cm','current_weight','gender','activity_level'])fields[key].value=a[key]==='prefer not to say'?'':a[key]??'';checks('obDiets',lookups.dietary_preferences||[],p.diet_ids||[]);checks('obAllergies',lookups.allergies||[],p.allergy_ids||[]);}
 async function init(){ready=false;paint();status(t('loading'));$('obRetry').hidden=true;try{const [data,items]=await Promise.all([api.request('/user/weekly-planner',{cache:'no-store'}),api.request('/lookups?groups=dietary_preferences,allergies&locale='+(ar()?'ar':'en'))]);lookups=items;setFields(data);ready=true;status('');paint();}catch(e){status(t('failed'),true);$('obRetry').hidden=false;}}
