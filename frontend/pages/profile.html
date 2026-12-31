@@ -10,13 +10,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-align">
     <link rel="stylesheet" href="../css/profile.css?v=20261227-goals">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/reference-pages.css">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
+<link rel="stylesheet" href="../css/account-security.css?v=20261231-security">
 </head>
 <body class="reference-page profile-reference" data-live-locale><a class="skip-to-content" href="#main-content">Skip to content</a>
     <header class="site-header" data-public-header></header>
@@ -74,10 +75,17 @@
                                    inputmode="tel" autocomplete="tel" maxlength="25">
                         </div>
                     </div>
+                    <div class="input-group"><label for="profArabicStyle">Arabic writing style</label><select id="profArabicStyle" class="input-field"><option value="formal">Modern Standard Arabic</option><option value="levantine">Jordanian / Levantine Arabic</option></select></div>
                 </div>
             </div>
         </div>
 
+        <section class="account-security edit-profile-card" id="accountSecurity" data-no-translate>
+            <h3>Two-factor authentication</h3><p class="text-muted"></p>
+            <button type="button" class="btn btn-outline" disabled>Set up</button>
+            <form hidden><div class="security-actions"><button type="submit" class="btn btn-primary">Continue</button><button type="button" class="btn btn-outline">Cancel</button></div></form>
+            <p role="status" aria-live="polite"></p><div data-recovery hidden></div>
+        </section>
         <!-- Change password modal -->
         <div class="modal-overlay" id="changePasswordModal">
             <div class="modal-content">
@@ -292,12 +300,13 @@
         </div>
     </footer>
 
-    <script src="../javascript/lang.js?v=20261227-goals"></script>
-    <script src="../javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="../javascript/lang.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-calendar"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/profile-api.js?v=20261227-live-goals"></script>
-    <script src="../javascript/nutrition-goals.js?v=20261227-goals"></script>
+    <script src="../javascript/profile-api.js?v=20261231-tone"></script>
+    <script src="../javascript/nutrition-goals.js?v=20261231-tone"></script>
 
     <script src="../javascript/auth-presentation.js"></script>
+<script src="../javascript/account-security.js?v=20261231-tone"></script>
 </body>
 </html>

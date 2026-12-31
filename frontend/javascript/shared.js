@@ -664,3 +664,62 @@
         e.preventDefault();
     });
 })();
+
+/* One localized date picker for every native date input. */
+(() => {
+  'use strict';
+  let dialog, active, month, year, lower, upper;
+  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const parse=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00'):null;
+  const date=(y,m,d=1)=>new Date(y,m,d,12);
+  const ar=()=>document.documentElement.lang==='ar';
+  const tr=(en,arabic)=>ar()?arabic:en;
+  const fmt=(d,options)=>new Intl.DateTimeFormat(ar()?'ar-JO':'en-US',{calendar:'gregory',...options}).format(d);
+  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  function choose(value){
+    if(!active)return;
+    active.value=value;active.dispatchEvent(new Event('input',{bubbles:true}));active.dispatchEvent(new Event('change',{bubbles:true}));dialog.close();
+  }
+  function inRange(s){return (!active.min||s>=active.min)&&(!active.max||s<=active.max);}
+  function move(n){const d=date(year,month+n);if(iso(date(d.getFullYear(),d.getMonth()+1,0))<lower||iso(d)>upper)return;month=d.getMonth();year=d.getFullYear();render();}
+  function render(){
+    dialog.replaceChildren();
+    const title=el('div','tk-cal-title');const heading=el('strong',null,tr('Choose a date','اختاري التاريخ'));heading.id='tk-calendar-title';title.append(heading);
+    const close=el('button','tk-cal-close','×');close.type='button';close.setAttribute('aria-label',tr('Close','إغلاق'));close.addEventListener('click',()=>dialog.close());title.append(close);dialog.append(title);
+    const row=el('div','tk-cal-controls'),prev=el('button','tk-cal-nav','‹'),next=el('button','tk-cal-nav','›');
+    for(const [button,n,label] of [[prev,-1,tr('Previous month','الشهر السابق')],[next,1,tr('Next month','الشهر التالي')]]){button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',()=>move(n));}
+    prev.disabled=iso(date(year,month,1))<=lower;next.disabled=iso(date(year,month+1,0))>=upper;
+    const monthSel=el('select','tk-cal-select'),yearSel=el('select','tk-cal-select');
+    monthSel.setAttribute('aria-label',tr('Month','الشهر'));yearSel.setAttribute('aria-label',tr('Year','السنة'));
+    for(let m=0;m<12;m++){const option=el('option',null,fmt(date(year,m),{month:'long'}));option.value=String(m);option.selected=m===month;option.disabled=iso(date(year,m+1,0))<lower||iso(date(year,m))>upper;monthSel.append(option);}
+    for(let y=Number(upper.slice(0,4));y>=Number(lower.slice(0,4));y--){const option=el('option',null,String(y));option.value=String(y);option.selected=y===year;yearSel.append(option);}
+    monthSel.addEventListener('change',()=>{month=Number(monthSel.value);render();dialog.querySelectorAll('select')[0].focus();});
+    yearSel.addEventListener('change',()=>{year=Number(yearSel.value);if(iso(date(year,month+1,0))<lower)month=parse(lower).getMonth();if(iso(date(year,month))>upper)month=parse(upper).getMonth();render();dialog.querySelectorAll('select')[1].focus();});
+    row.append(prev,monthSel,yearSel,next);dialog.append(row);
+    const grid=el('div','tk-cal-grid'),first=date(year,month),start=ar()?6:0,offset=(first.getDay()-start+7)%7;
+    for(let i=0;i<7;i++){const weekday=date(2026,0,4+(start+i)%7);const head=el('span','tk-cal-weekday',fmt(weekday,{weekday:'short'}));grid.append(head);}
+    const days=date(year,month+1,0).getDate(),today=iso(new Date());
+    for(let i=0;i<offset;i++)grid.append(el('span','tk-cal-blank'));
+    for(let d=1;d<=days;d++){
+      const day=date(year,month,d),v=iso(day),button=el('button','tk-cal-day',fmt(day,{day:'numeric'}));
+      button.type='button';button.disabled=!inRange(v);button.setAttribute('aria-label',fmt(day,{dateStyle:'full'}));button.setAttribute('aria-pressed',String(active.value===v));if(v===today)button.setAttribute('aria-current','date');
+      button.addEventListener('click',()=>choose(v));grid.append(button);
+    }
+    dialog.append(grid);
+    const footer=el('div','tk-cal-footer'),clear=el('button','tk-cal-secondary',tr('Clear','مسح')),todayBtn=el('button','tk-cal-primary',tr('Today','اليوم'));
+    clear.type=todayBtn.type='button';clear.disabled=active.required;todayBtn.disabled=!inRange(today);clear.addEventListener('click',()=>choose(''));todayBtn.addEventListener('click',()=>choose(today));footer.append(clear,todayBtn);dialog.append(footer);
+  }
+  function open(input){
+    if(input.disabled||input.readOnly)return;
+    active=input;const now=new Date();
+    lower=parse(input.min)?input.min:iso(date(Math.max(1900,now.getFullYear()-125),0));
+    upper=parse(input.max)?input.max:iso(date(now.getFullYear()+100,11,31));
+    const start=parse(input.value)||now;const chosen=iso(start)<lower?parse(lower):iso(start)>upper?parse(upper):start;
+    year=chosen.getFullYear();month=chosen.getMonth();
+    if(!dialog){dialog=el('dialog','tk-calendar');dialog.id='tkCalendar';dialog.setAttribute('aria-labelledby','tk-calendar-title');dialog.setAttribute('data-no-translate','');document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});dialog.addEventListener('close',()=>{active?.focus({preventScroll:true});active=null;});}
+    dialog.dir=ar()?'rtl':'ltr';render();dialog.showModal();(dialog.querySelector('[aria-pressed="true"]')||dialog.querySelector('.tk-cal-select')).focus();
+  }
+  document.addEventListener('click',e=>{if(e.target instanceof HTMLInputElement&&e.target.type==='date'&&!e.target.disabled&&!e.target.readOnly){e.preventDefault();open(e.target);}},true);
+  document.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement&&e.target.type==='date'&&(e.key==='Enter'||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();open(e.target);}},true);
+  document.addEventListener('keydown',e=>{if(!dialog?.open||!e.target.classList.contains('tk-cal-day'))return;const buttons=[...dialog.querySelectorAll('.tk-cal-day')],i=buttons.indexOf(e.target);const delta={ArrowLeft:ar()?1:-1,ArrowRight:ar()?-1:1,ArrowUp:-7,ArrowDown:7}[e.key];if(delta!=null){e.preventDefault();let next=i+delta;while(next>=0&&next<buttons.length&&buttons[next].disabled)next+=Math.sign(delta);buttons[next]?.focus();}});
+})();

@@ -1,31 +1,38 @@
-# 🥘 Sahtein
+# Tabkha | طبخة
 
-**Live Demo:** [Sahtein](https://malakmsameh.github.io/Masterpiece/)
+A bilingual Arabic-first cooking and wellness web application for Jordan and the Levant. Discover local recipes, cook step by step, plan meals, and keep a personal food and wellness diary.
 
-Sahtein is a modern, responsive web application designed for food lovers. It combines Middle Eastern culinary traditions with modern health tracking, allowing users to discover recipes, plan meals, and monitor their daily wellness.
+## Features
 
-## ✨ Features
+- Recipe discovery, favorites, ratings, reviews, community discussions and step-by-step cooking mode.
+- Optional onboarding preferences, dietary and allergy information, and adult BMI/maintenance-energy estimates.
+- Free manual meal planning and a catalog sample; Plus weekly meal suggestions, portion review and meal-plan-to-diary handoff.
+- Healthy Day: recipe, weighed ingredient and manual calorie logging, water, fasting, daily journal and weekly summary.
+- Plus camera/upload-assisted meal logging: editable approximate food and weight suggestions, computed nutrition from the catalog and explicit save confirmation.
+- Separate administrator interface for recipes, bilingual translation review, users, AI usage and aggregate engagement analytics.
+- Stripe sandbox checkout and no-charge isolated demo trial. Actual Stripe-hosted checkout was verified with the 4242 card and a temporary sandbox (expires January 7, 2027); it is not a production payment system.
 
-- **Recipe Discovery:** Browse and search through a curated list of recipes with full nutritional breakdowns.
-- **Healthy Day Tracker:** Log daily meals, track macronutrients, and monitor water intake.
-- **Intermittent Fasting:** A built-in timer with customizable fasting plans (12:12, 16:8, etc.) and weekly history.
-- **Meal Planner:** Plan your week and automatically generate a shopping list.
-- **AI Recipe Assistant:** Input ingredients you have at home to find matching recipes.
-- **Community:** A space for users to share kitchen stories, ask questions, and interact.
-- **Admin Dashboard:** A full CRUD (Create, Read, Update, Delete) workspace to manage recipes, ingredients, categories, users, and AI-generated content.
-- **Authentication:** Simple demo login/signup with persistent user profiles (including avatar uploads).
+## Architecture
 
-## 🛠️ Tech Stack
+- Frontend: HTML, CSS, vanilla JavaScript, Arabic RTL / English LTR, Chart.js, Font Awesome.
+- Backend: Laravel PHP REST API, Sanctum authentication, server-side validation and MySQL relationships/migrations.
+- AI: Groq text and vision models, with server-side catalog/portion calculations, quota controls and review steps. Journal notes are encrypted; food photos are not stored by Tabkha.
 
-This project is built using clean, vanilla web technologies:
-- **HTML5** (Semantic structure)
-- **CSS3** (Custom properties, Flexbox, CSS Grid, Responsive design)
-- **Vanilla JavaScript** (ES6+, DOM manipulation, `localStorage` for data persistence)
-- **Font Awesome** (Icons)
-- **Google Fonts** (Playfair Display & DM Sans)
+## Local demo
 
-## 🚀 How to Run Locally
+Use the existing isolated demo database, `tabkha_demo_final`, with Wamp MySQL running. From the project root in Windows PowerShell:
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/sahtein.git
+```powershell
+Set-Location backend
+$env:DB_DATABASE = 'tabkha_demo_final'
+$env:XDEBUG_MODE = 'off'
+php -S 127.0.0.1:8096 -t ../frontend presentation-router.php
+```
+
+- Website: http://127.0.0.1:8096/
+- User login: http://127.0.0.1:8096/login
+- Admin login: http://127.0.0.1:8096/admin/login
+
+See [the presentation handoff](backend/PRESENTATION.md) for demo setup, verification, backup/restore and the sandbox expiration and restart instructions. Never share `backend/.env` or production credentials. Tests run with an in-memory SQLite database, not the demo or original MySQL database.
+
+The [legacy frontend-only preview](https://malakmsameh.github.io/Masterpiece/) does not represent the complete current locally running backend.

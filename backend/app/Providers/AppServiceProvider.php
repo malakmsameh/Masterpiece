@@ -12,7 +12,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(\Google\Auth\AccessToken::class, function () {
+            $client = new \GuzzleHttp\Client(['connect_timeout'=>5, 'timeout'=>10, 'allow_redirects'=>false] + \App\Services\OutboundTls::options());
+            return new \Google\Auth\AccessToken(\Google\Auth\HttpHandler\HttpHandlerFactory::build($client, false));
+        });
     }
 
     /**

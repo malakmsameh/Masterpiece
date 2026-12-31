@@ -2,6 +2,13 @@
 
 /* Interface copy for the existing static frontend. Recipe content remains database-backed. */
 return [
+    "At least 8 characters" => "ثمانية أحرف على الأقل",
+    "At least one number" => "رقم واحد على الأقل",
+    "At least one special character" => "رمز خاص واحد على الأقل",
+    "Passwords match" => "تطابق كلمتي المرور",
+    "Arabic writing style" => "أسلوب اللغة العربية",
+    "Modern Standard Arabic" => "العربية الفصحى",
+    "Jordanian / Levantine Arabic" => "اللهجة الأردنية والشامية",
     'Main navigation' => 'التنقل الرئيسي',
     'Recipes from the Middle Eastern kitchen, for whatever is on the table tonight.' => 'وصفات من مطابخ الشرق الأوسط، لكل ما تشتهيه على مائدة اليوم.',
     'Try hummus or lentils' => 'جرّب الحمص أو العدس',

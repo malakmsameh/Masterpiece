@@ -31,8 +31,9 @@
         put: (path, body) => request(path, { method: 'PUT', body }),
         patch: (path, body) => request(path, { method: 'PATCH', body }),
         delete: path => request(path, { method: 'DELETE' }),
-        async login(email, password) {
-            const data = await request('/admin/login', { method: 'POST', body: { email, password } });
+        async login(email, password, code) {
+            const data = await request('/admin/login', { method: 'POST', body: { email, password, code } });
+            if (data.requires_two_factor) return data;
             const accessToken = data.access_token || data.token;
             if (!accessToken) throw new Error('Login succeeded but the API did not return a token.');
             sessionStorage.setItem(tokenKey, accessToken);

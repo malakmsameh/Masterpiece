@@ -1,41 +1,66 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><script>(function(){try{var l=localStorage.getItem('tabkha_language')||localStorage.getItem('sahtein_language')||'ar';document.documentElement.lang=l==='en'?'en':'ar';document.documentElement.dir=l==='en'?'ltr':'rtl'}catch(e){}})();</script>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planning preferences | Tabkha</title>
-<link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+<script>(function(){try{var l=localStorage.getItem('tabkha_language')||localStorage.getItem('sahtein_language')||'ar';document.documentElement.lang=l==='en'?'en':'ar';document.documentElement.dir=l==='en'?'ltr':'rtl'}catch(e){}})();</script>
+<title>Tabkha | Your preferences</title>
+<link rel="stylesheet" href="../css/shared.css?v=20261231-align">
 <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-<link rel="stylesheet" href="../css/weekly-planner.css?v=2">
-<link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-</head>
-<body class="weekly-setup">
-<main class="container weekly-setup-shell">
-    <div class="weekly-setup-brand"><img src="../assets/brand/symbol.svg" alt="" width="40" height="38"><span data-weekly-copy="feature">Weekly planner</span></div>
-    <h1 data-weekly-copy="setupTitle">Make Tabkha yours</h1>
-    <p class="weekly-lead" data-weekly-copy="setupDesc">Choose what you want from meal planning. You can skip this and change it later.</p>
-    <form id="weeklyPreferencesForm" class="weekly-setup-card" novalidate>
-        <label class="weekly-field"><span data-weekly-copy="goal">Your goal</span><select name="goal" data-weekly-goal required></select></label>
-        <label class="weekly-check"><input name="adult_confirmed" type="checkbox"><span data-weekly-copy="adult">I am 20 or older</span></label>
-        <p class="weekly-secondary" data-weekly-copy="adultRule">Weight goals and calorie targets are available for ages 20+.</p>
-        <details class="weekly-extra">
-            <summary data-weekly-copy="optional">Optional details</summary>
-            <div class="weekly-input-grid">
-                <label class="weekly-field"><span data-weekly-copy="target">Daily calories you already aim for</span><input name="daily_target" type="number" min="800" max="6000" step="1" inputmode="numeric"></label>
-                <label class="weekly-field"><span data-weekly-copy="time">Maximum cooking time in minutes</span><input name="max_minutes" type="number" min="10" max="180" step="1" inputmode="numeric"></label>
-            </div>
-            <fieldset class="weekly-choice-group"><legend data-weekly-copy="diet">Eating preferences</legend><div id="weeklyDiets" class="weekly-choices"></div></fieldset>
-            <fieldset class="weekly-choice-group"><legend data-weekly-copy="allergies">Food allergies</legend><p class="weekly-secondary" data-weekly-copy="allergyNote">If you record an allergy, use the manual planner.</p><div id="weeklyAllergies" class="weekly-choices"></div></fieldset>
-        </details>
-        <p id="weeklySetupStatus" class="weekly-status" role="status"></p>
-        <div class="weekly-actions">
-            <button id="weeklySetupSave" class="btn btn-primary" type="submit" data-weekly-copy="save" disabled>Save preferences</button>
-            <button id="weeklySetupRetry" class="btn btn-outline" type="button" data-weekly-copy="retry" hidden>Retry</button>
-            <a id="weeklySetupSkip" class="btn btn-outline" href="../index.html" data-weekly-copy="skip">Skip for now</a>
-        </div>
-    </form>
+<link rel="stylesheet" href="../css/weekly-planner.css?v=3">
+<link rel="stylesheet" href="../css/onboarding.css?v=20261231-icons">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+</head><body class="weekly-setup" data-live-locale>
+<main class="container weekly-setup-shell onboarding" data-no-translate>
+
+  <div class="ob-layout">
+  <div class="ob-main">
+  <header class="onboarding-header"><a href="../index.html" class="weekly-setup-brand"><img src="../assets/brand/symbol.svg" alt="" width="42" height="40"><span data-ob="brandName">Tabkha</span></a><div class="ob-head-actions"><a id="obSkip" data-ob="skip"></a><button id="obLanguage" type="button" class="btn btn-outline ob-lang" aria-label="English"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.3 2.5 3.5 5.5 3.5 9s-1.2 6.5-3.5 9c-2.3-2.5-3.5-5.5-3.5-9s1.2-6.5 3.5-9Z"/></svg></button></div></header>
+  <h1 class="ob-sr-only" data-ob="title"></h1>
+  <div id="obProgress" class="ob-progress">
+    <div class="ob-progress-caption"><span id="obStepText"></span><span class="ob-optional" data-ob="optionalSteps"></span></div>
+    <progress id="obBar" value="1" max="4" aria-labelledby="obStepText"></progress>
+    <ol class="ob-step-list">
+      <li data-ob-stage="0"><button class="ob-step-button" type="button" data-step-jump="0"><span class="ob-step-dot" aria-hidden="true">1</span><small data-ob="stepGoal"></small></button></li>
+      <li data-ob-stage="1"><button class="ob-step-button" type="button" data-step-jump="1"><span class="ob-step-dot" aria-hidden="true">2</span><small data-ob="stepLifestyle"></small></button></li>
+      <li data-ob-stage="2"><button class="ob-step-button" type="button" data-step-jump="2"><span class="ob-step-dot" aria-hidden="true">3</span><small data-ob="stepFood"></small></button></li>
+      <li data-ob-stage="3"><button class="ob-step-button" type="button" data-step-jump="3"><span class="ob-step-dot" aria-hidden="true">4</span><small data-ob="stepRoutine"></small></button></li>
+    </ol>
+  </div>
+  <form id="obForm" class="weekly-setup-card" novalidate>
+    <section data-step="0"><h2 data-ob="goalHeading"></h2><p class="weekly-secondary" data-ob="goalHint"></p><div id="obGoals" class="ob-goals" role="radiogroup" aria-label=""></div></section>
+    <section data-step="1" hidden><h2 data-ob="aboutHeading"></h2><p class="weekly-secondary" data-ob="optionalHint"></p><div class="weekly-input-grid">
+      
+      <fieldset class="ob-choice-field ob-gender"><legend data-ob="gender"></legend><div id="obGender" class="ob-segment"></div></fieldset><label class="weekly-field ob-dob"><span class="ob-field-caption"><span data-ob-icon="calendar"></span><span data-ob="dob"></span></span><input name="date_of_birth" type="date" min="1900-01-02"></label>
+      <div class="ob-measure"><label class="weekly-field"><span class="ob-field-caption"><span data-ob-icon="ruler"></span><span data-ob="height"></span></span><input name="height_cm" data-ob-placeholder="heightExample" type="number" min="120" max="230" step="0.1" inputmode="decimal"></label><input class="ob-range" data-measure="height_cm" type="range" min="120" max="230" step="1" value="165" data-ob-aria="height"></div>
+      <div class="ob-measure"><label class="weekly-field"><span class="ob-field-caption"><span data-ob-icon="scale"></span><span data-ob="weight"></span></span><input name="current_weight" data-ob-placeholder="weightExample" type="number" min="35" max="250" step="0.1" inputmode="decimal"></label><input class="ob-range" data-measure="current_weight" type="range" min="35" max="250" step="1" value="65" data-ob-aria="weight"></div>
+      <fieldset class="ob-choice-field ob-wide"><legend data-ob="activity"></legend><div id="obActivity" class="ob-activity-grid"></div><small class="ob-field-help" data-ob="activityHint"></small></fieldset>
+    </div><div class="ob-age"><label class="weekly-check"><input type="checkbox" name="adult_confirmed"><span data-ob="adult"></span></label><p class="weekly-secondary" data-ob="adultHint"></p></div></section>
+    <section data-step="2" hidden><h2 data-ob="foodHeading"></h2><fieldset class="weekly-choice-group"><legend data-ob="diet"></legend><p class="weekly-secondary" data-ob="multiHint"></p><div id="obDiets" class="weekly-choices"></div><button type="button" class="ob-clear" data-clear="obDiets" data-ob="clearChoices" hidden></button></fieldset><fieldset class="weekly-choice-group"><legend data-ob="allergies"></legend><div id="obAllergies" class="weekly-choices"></div><button type="button" class="ob-clear" data-clear="obAllergies" data-ob="clearChoices" hidden></button><p class="ob-allergy-note" data-ob="allergyHint"></p></fieldset></section>
+    <section data-step="3" hidden><h2 data-ob="scheduleHeading"></h2><p class="weekly-secondary" data-ob="optionalHint"></p><div class="weekly-input-grid">
+      <fieldset class="ob-choice-field ob-wide"><legend data-ob="arabicTone"></legend><div class="ob-segment"><label class="ob-option"><input type="radio" name="arabic_style" value="formal" checked><span data-ob-icon="book"></span><span class="ob-option-copy"><strong data-ob="formalTone"></strong></span></label><label class="ob-option"><input type="radio" name="arabic_style" value="levantine"><span data-ob-icon="chat"></span><span class="ob-option-copy"><strong data-ob="levantineTone"></strong></span></label></div><small class="ob-field-help" data-ob="toneHint"></small></fieldset>
+      <div class="ob-time-field ob-wide"><label class="weekly-field"><span class="ob-field-caption"><span data-ob-icon="clock"></span><span data-ob="time"></span></span><input name="max_minutes" data-ob-placeholder="timeExample" type="number" min="10" max="180" step="1" inputmode="numeric"></label><input type="range" data-measure="max_minutes" class="ob-range ob-time-range" min="10" max="180" step="5" value="30" data-ob-aria="time"><div class="ob-time-options" aria-label=""><button class="ob-quick-time" type="button" data-minutes="15"></button><button class="ob-quick-time" type="button" data-minutes="30"></button><button class="ob-quick-time" type="button" data-minutes="45"></button><button class="ob-quick-time" type="button" data-minutes="60"></button><button class="ob-quick-time" type="button" data-minutes=""></button></div></div>
+      <input name="daily_target" type="hidden" value=""><div class="ob-estimate-option ob-wide"><label class="weekly-check"><input type="checkbox" name="use_estimated_target"><span data-ob="useEstimate"></span></label><p class="weekly-secondary" data-ob="estimateConsent"></p></div>
+    </div></section>
+    <p id="obStatus" class="weekly-status" role="status"></p>
+    <div class="ob-actions"><div class="ob-secondary-actions"><button id="obBack" class="btn btn-outline" type="button" hidden data-ob="back"></button><button id="obRetry" class="btn btn-outline" type="button" hidden data-ob="retry"></button></div><button id="obNext" class="btn btn-primary" type="submit" disabled><span id="obNextLabel"></span><svg class="ob-next-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </form>
+  <section id="obAssessment" class="weekly-setup-card" hidden><div class="ob-success-label"><span data-ob="assessmentKicker"></span></div><h2 data-ob="assessmentTitle"></h2><p class="weekly-secondary" data-ob="assessmentHint"></p><div id="obAssessmentStats" class="ob-estimates"></div><p id="obAssessmentNote" class="weekly-secondary"></p><div class="weekly-actions"><button type="button" class="btn btn-primary" id="obPrepareNow" data-ob="prepareNow"></button><button type="button" class="btn btn-outline" id="obAssessmentEdit" data-ob="edit"></button></div></section><section id="obPreparing" class="ob-preparing" role="status" aria-live="polite" hidden><span class="ob-loading-ring" aria-hidden="true"><span class="brand-symbol"></span></span><h2 data-ob="preparingTitle"></h2><p id="obPreparingHint" data-ob="preparingHint"></p><div class="ob-loading-track" aria-hidden="true"><span></span></div></section><section id="obResult" class="weekly-setup-card" hidden><a class="ob-offer-close" id="obOfferClose" href="/" hidden aria-label="Close the plan offer">×</a>
+     <div class="ob-success-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-ob="complete"></span></div><h2 data-ob="resultHeading"></h2><p class="weekly-secondary" data-ob="resultHint"></p><div id="obEstimate" class="ob-estimates"></div>
+     
+     <div id="obPlanOffer" class="ob-upgrade" hidden><span class="ob-offer-tag" data-ob="weeklyPlus"></span><strong data-ob="plus"></strong><p data-ob="plusHint"></p><div class="weekly-actions"><a href="subscribe.html" id="obUpgrade" class="btn btn-primary" data-ob="explore"></a><a href="meal-planner.html?welcome=1" id="obPlanner" class="btn btn-primary" hidden data-ob="openPlan"></a></div></div><div class="weekly-actions ob-free-path"><a href="meal-planner.html" class="btn btn-outline" data-ob="manualPlan"></a><a id="obFree" class="btn btn-outline" data-ob="continue"></a></div>
+     <h3 data-ob="sampleHeading"></h3><div id="obSample" class="ob-sample" aria-live="polite"></div><button id="obEdit" type="button" class="btn btn-outline" data-ob="edit"></button>
+  </section>
+  </div>
+  <aside class="ob-aside">
+    <div class="ob-visual" aria-hidden="true"><img id="obPhoto" src="../assets/editorial/levantine-table.webp" alt="" width="1200" height="1200"></div>
+    <div class="ob-visual-top"><span class="ob-visual-brand"><i aria-hidden="true"></i><span data-ob="sideKicker"></span></span><span id="obVisualStep" class="ob-visual-step"></span></div>
+    <div class="ob-visual-summary" id="obVisualSummary"><span id="obVisualLabel" class="ob-visual-label"></span><div class="ob-visual-data" id="obVisualData"></div><p id="obVisualNote"></p></div>
+    <div class="ob-aside-copy"><h2 data-ob="sideTitle"></h2><p data-ob="sideDescription"></p><div class="ob-visual-footer"><small data-ob="editable"></small><button type="button" id="obMotion" aria-pressed="false" class="ob-motion"><span aria-hidden="true">Ⅱ</span><span id="obMotionText"></span></button></div></div>
+  </aside>
+  </div>
 </main>
-<script src="../javascript/lang.js?v=20261216-ar2"></script>
-<script src="../javascript/shared.js?v=20261227-pot"></script>
+<script src="../javascript/lang.js?v=20261231-tone"></script>
+<script src="../javascript/shared.js?v=20261231-calendar"></script>
 <script src="../javascript/auth-guard.js?v=20261227-weekly"></script>
-<script src="../javascript/weekly-planner.js?v=2"></script>
+<script src="../javascript/onboarding.js?v=20261231-icons"></script>
 </body></html>

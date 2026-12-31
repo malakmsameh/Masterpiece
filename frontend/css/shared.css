@@ -666,6 +666,10 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] h4{font
 html[dir="rtl"] .nav-links a.active::after{inset-inline:0;left:auto;right:auto}
 html[dir="rtl"] table{text-align:start}
 html[dir="rtl"] input,html[dir="rtl"] select,html[dir="rtl"] textarea{text-align:start}
+/* Empty auto-direction inputs must align with the interface, not the browser fallback. */
+html[dir="rtl"] :is(input[type="text"],input[type="search"],textarea):not([dir="ltr"]){text-align:right}
+html[dir="ltr"] :is(input[type="text"],input[type="search"],textarea):not([dir="rtl"]){text-align:left}
+
 html[dir="rtl"] .fa-arrow-right,html[dir="rtl"] .fa-arrow-left,html[dir="rtl"] .fa-chevron-right,html[dir="rtl"] .fa-chevron-left,html[dir="rtl"] .fa-right-from-bracket,html[dir="rtl"] .fa-right-to-bracket{transform:scaleX(-1)}
 html[dir="rtl"] .dashboard-layout,html[dir="rtl"] .tax-layout{direction:rtl}
 html[dir="rtl"] .action-links button{margin-inline-end:8px;margin-right:0}
@@ -690,3 +694,24 @@ html,
 .site-header .nav-links { scrollbar-width: none; }
 html::-webkit-scrollbar,
 .site-header .nav-links::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Shared localized date selector; native input remains the validated form value. */
+input[type="date"]{cursor:pointer}
+.tk-calendar{position:fixed;inset:0;margin:auto;width:min(calc(100vw - 28px),350px);max-height:calc(100dvh - 24px);overflow:auto;padding:17px;border:1px solid var(--border-color);border-radius:20px;background:var(--bg-white);color:var(--text-main);box-shadow:0 24px 65px #132b2464;font-family:var(--font-sans);z-index:2147483000}
+.tk-calendar::backdrop{background:#12291f80;backdrop-filter:blur(3px)}
+.tk-cal-title,.tk-cal-controls,.tk-cal-footer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.tk-cal-title{margin-block-end:12px;font-size:1.03rem;color:var(--accent-green)}
+.tk-cal-close,.tk-cal-nav{width:35px;height:35px;display:grid;place-items:center;flex:none;border:1px solid var(--border-color);border-radius:10px;color:var(--accent-green);background:var(--bg-cream);font-size:1.35rem;line-height:1}
+[dir="rtl"] .tk-cal-nav{transform:scaleX(-1)}
+.tk-cal-select{min-width:0;flex:1;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-cream);color:var(--text-main);padding:6px;min-height:36px;font-size:.82rem}
+.tk-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:13px 0}
+.tk-cal-weekday{font-weight:650;font-size:.72rem;color:var(--text-muted);text-align:center;padding:4px 0}
+.tk-cal-day{border:1px solid transparent;background:transparent;color:var(--text-main);border-radius:9px;min-height:36px;font-size:.87rem;display:grid;place-items:center}
+.tk-cal-day:hover:not(:disabled){background:var(--accent-green-light);color:var(--accent-green)}
+.tk-cal-day[aria-current="date"]{border-color:var(--accent-green)}
+.tk-cal-day[aria-pressed="true"]{background:var(--action-bg,#234b3d);color:var(--action-text,#fff);font-weight:750}
+.tk-calendar button:disabled{opacity:.32;cursor:not-allowed}
+.tk-calendar :is(button,select):focus-visible{outline:2px solid var(--accent-orange);outline-offset:2px}
+.tk-cal-footer{border-block-start:1px solid var(--border-color);padding-block-start:10px}
+.tk-cal-secondary,.tk-cal-primary{border:1px solid var(--border-color);border-radius:9px;padding:7px 13px;color:var(--accent-green);font-weight:700;font-size:.83rem;min-height:36px}
+.tk-cal-primary{background:var(--action-bg,#234b3d);color:var(--action-text,#fff);border-color:transparent}

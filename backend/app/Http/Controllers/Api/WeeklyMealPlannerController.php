@@ -29,16 +29,45 @@ final class WeeklyMealPlannerController extends Controller
             'goal' => ['required',Rule::in(AdultEnergyEstimate::GOALS)],
             'adult_confirmed' => ['required','boolean'],
             'daily_target' => ['nullable','integer','between:800,6000'],
+            'use_estimated_target' => ['sometimes','boolean'],
             'max_minutes' => ['nullable','integer','between:10,180'],
             'diet_ids' => ['sometimes','array','max:10'],
             'diet_ids.*' => ['integer','distinct',Rule::exists('dietary_preferences','id')->where('is_active',true)],
             'allergy_ids' => ['sometimes','array','max:10'],
             'allergy_ids.*' => ['integer','distinct',Rule::exists('allergies','id')->where('is_active',true)],
+            'about' => ['sometimes','array:date_of_birth,height_cm,current_weight,gender,activity_level,arabic_style'],
+            'about.arabic_style' => ['sometimes',Rule::in(['formal','levantine'])],
+            'about.date_of_birth' => ['nullable','date_format:Y-m-d','before_or_equal:today','after:1900-01-01'],
+            'about.height_cm' => ['nullable','numeric','between:120,230'],
+            'about.current_weight' => ['nullable','numeric','between:35,250'],
+            'about.gender' => ['nullable',Rule::in(['female','male','prefer not to say'])],
+            'about.activity_level' => ['nullable',Rule::in(array_keys(AdultEnergyEstimate::ACTIVITY))],
         ]);
         $user = $request->user();
-        $this->validateAdultUse($user,$data['goal'],(bool) $data['adult_confirmed'],$data['daily_target'] ?? null);
         DB::transaction(function() use($user,$data) {
-            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $about = $data['about'] ?? [];
+            $this->validateAdultUse($user,$data['goal'],(bool) $data['adult_confirmed'],$data['daily_target'] ?? null);
+            if (array_key_exists('date_of_birth',$about)) $user->date_of_birth = $about['date_of_birth'];
+            if (array_key_exists('gender',$about)) $user->gender = $about['gender'] ?? 'prefer not to say';
+            if (array_key_exists('arabic_style',$about)) $user->arabic_style = $about['arabic_style'];
+            $this->validateAdultUse($user,$data['goal'],(bool) $data['adult_confirmed'],$data['daily_target'] ?? null);
+            if ($about !== []) {
+                $user->save();
+                $measurements = array_intersect_key($about,array_flip(['height_cm','current_weight','activity_level']));
+                if ($user->profile()->exists() || array_filter($measurements,fn ($v)=>$v !== null) !== [] || $data['goal'] !== 'balanced' || ($data['daily_target'] ?? null) !== null) {
+                    $user->profile()->updateOrCreate(['user_id'=>$user->id],[
+                        ...$measurements,'fitness_goal'=>$data['goal'],'daily_calorie_target'=>$data['daily_target'] ?? null,
+                    ]);
+                }
+            }
+            if ($data['use_estimated_target'] ?? false) {
+                $estimate = $this->estimate($user, (bool)$data['adult_confirmed']);
+                $target = $estimate['tdee'] ?? null;
+                // Use only a maintenance estimate, never an automatic restriction or surplus.
+                $data['daily_target'] = $target !== null && $target >= 1200 && $target <= 6000 ? $target : null;
+                if ($user->profile()->exists()) $user->profile()->update(['daily_calorie_target'=>$data['daily_target']]);
+            }
             DB::table('weekly_planner_preferences')->upsert([[
                 'user_id'=>$user->id,'goal'=>$data['goal'],'adult_confirmed'=>$data['adult_confirmed'],
                 'daily_target'=>$data['daily_target'] ?? null,'max_minutes'=>$data['max_minutes'] ?? null,
@@ -54,7 +83,7 @@ final class WeeklyMealPlannerController extends Controller
                 $user->allergies()->sync($sync);
             }
         });
-        return response()->json($this->state($user,$access));
+        return response()->json($this->state($user->fresh(),$access));
     }
 
     public function trial(Request $request, WeeklyPlannerAccess $access): JsonResponse
@@ -152,7 +181,8 @@ final class WeeklyMealPlannerController extends Controller
 
         $days = [];
         $pool = count($candidates);
-        for ($day=0;$day<7;$day++) {
+        $dayCount = $info['tier'] === 'plus' ? 7 : 1;
+        for ($day=0;$day<$dayCount;$day++) {
             $date = $start->copy()->addDays($day)->toDateString();
             $meals = [];
             for ($slot=0;$slot<$count;$slot++) {
@@ -163,16 +193,60 @@ final class WeeklyMealPlannerController extends Controller
             $days[] = ['date'=>$date,'meals'=>$meals];
         }
         return response()->json(['source'=>$source,'goal'=>$goal,'start_date'=>$start->toDateString(),
-            'end_date'=>$start->copy()->addDays(6)->toDateString(),'days'=>$days,
+            'end_date'=>$start->copy()->addDays($dayCount-1)->toDateString(),'days'=>$days,
             'alternatives'=>array_map(function (array $recipe) {
                 unset($recipe['score']);
                 return $recipe;
             }, $candidates),'access'=>$access->status($user)]);
     }
 
+    // A bounded, catalog-only sample: no provider call, quota use or paid-plan data.
+    public function sample(Request $request, RecipeNutrition $nutrition): JsonResponse
+    {
+        $user = $request->user();
+        $locale = RecipeLocale::fromRequest($request);
+        $settings = $this->settings($user);
+        $this->validateAdultUse($user,$settings['goal'],$settings['adult_confirmed'],$settings['daily_target']);
+        if ($user->allergies()->exists()) return response()->json(['meals'=>[],'reason'=>'allergies']);
+        $query = Recipe::query()->where('status','published')->where('servings','>',0)
+            ->whereHas('translations',fn ($q)=>$q->where('locale',$locale)->where('status','approved'))
+            ->with(['ingredients.ingredient','translations'=>fn ($q)=>$q->where('locale',$locale)->where('status','approved')])
+            ->whereDoesntHave('ingredients',fn ($q)=>$q->whereIn('ingredient_id',$user->dislikedIngredients()->pluck('ingredients.id')));
+        foreach ($settings['diet_ids'] as $diet) $query->whereHas('dietaryPreferences',fn ($q)=>$q->whereKey($diet));
+        if ($settings['max_minutes']) $query->whereRaw('COALESCE(preparation_time,0) + COALESCE(cooking_time,0) <= ?',[$settings['max_minutes']])
+            ->where(fn ($q)=>$q->whereNotNull('preparation_time')->orWhereNotNull('cooking_time'));
+        $meals = $query->latest('id')->limit(40)->get()->map(function (Recipe $r) use ($nutrition) {
+            $base = $nutrition->calculate($r)['per_serving'];
+            if ($base['calories'] === null || $base['calories'] <= 0 || $base['protein'] === null) return null;
+            return ['recipe_id'=>$r->id,'title'=>$r->translations->first()->title,'calories'=>$base['calories'],'protein'=>$base['protein']];
+        })->filter()->take(3)->values();
+        return response()->json(['meals'=>$meals,'reason'=>$meals->isEmpty()?'insufficient':null]);
+    }
+
     private function state(User $user, WeeklyPlannerAccess $access): array
     {
-        return ['preferences'=>$this->settings($user),'access'=>$access->status($user)];
+        $profile = $user->profile()->first();
+        $settings = $this->settings($user);
+        $estimate = $this->estimate($user, $settings['adult_confirmed']);
+        return ['preferences'=>$settings,'access'=>$access->status($user),'estimate'=>$estimate,'about'=>[
+            'date_of_birth'=>$user->date_of_birth ? Carbon::parse($user->date_of_birth)->toDateString() : null,
+            'gender'=>$user->gender,'arabic_style'=>$user->arabic_style,'height_cm'=>$profile?->height_cm,'current_weight'=>$profile?->current_weight,
+            'activity_level'=>$profile?->activity_level,
+        ]];
+    }
+
+    private function estimate(User $user, bool $adult): ?array
+    {
+        $profile = $user->profile()->first();
+        $age = $user->date_of_birth ? Carbon::parse($user->date_of_birth)->age : null;
+        if (!$adult || $age < 20 || $profile?->height_cm < 120 || $profile?->height_cm > 230
+            || $profile?->current_weight < 35 || $profile?->current_weight > 250) return null;
+        $calculator = new AdultEnergyEstimate();
+        if ($age <= 78 && in_array($user->gender,['female','male'],true)
+            && isset(AdultEnergyEstimate::ACTIVITY[$profile->activity_level])) {
+            return $calculator->calculate($age,$profile->height_cm,$profile->current_weight,$user->gender,$profile->activity_level);
+        }
+        return $calculator->bmi($profile->height_cm,$profile->current_weight);
     }
 
     private function settings(User $user): array

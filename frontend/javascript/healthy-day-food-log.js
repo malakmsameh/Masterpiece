@@ -15,7 +15,7 @@
     const saveButton = $('saveFoodLog');
     const list = $('foodLogList');
     const locale = () => window.SahteinLang?.getLanguage() || 'ar';
-    const t = (en, ar) => locale() === 'ar' ? ar : en;
+    const t = (en, ar) => window.SahteinLang?.uiCopy?.(en,ar) ?? (locale()==='ar'?ar:en);
     const digits = (value, places = 2) => new Intl.NumberFormat(locale(), { maximumFractionDigits: places }).format(value);
     const node = (tag, text = '', className = '') => {
         const element = document.createElement(tag);
@@ -35,10 +35,29 @@
         ['fat', 'Fat', 'الدهون'],
     ];
     const copy = {
-        foodSummaryTitle: ['Nutrition today', 'تغذية اليوم'],
         openFoodLog: ['Log a meal', 'سجّل وجبة'],
         closeFoodLog: ['Cancel', 'إلغاء'],
         foodLogModeLabel: ['How are you logging this meal?', 'كيف بدك تسجّل وجبتك؟'],
+        foodLogPhotoMode: ['Scan food photo', 'تصوير الوجبة'],
+        foodPhotoTitle: ['Scan a meal photo', 'صوّري وجبتك'],
+        foodPhotoInfo: ['Get rough ingredient and portion suggestions, then review them yourself.', 'اقتراحات تقريبية للمكونات والحصص، وبعدها راجعيها بنفسك.'],
+        foodPhotoPrivacy: ['Only send a photo of your meal. Avoid faces or personal details. When you choose Analyze, the picture is sent to Groq for analysis; Tabkha does not store it.', 'صوّري الأكل فقط، بدون وجوه أو تفاصيل شخصية. عند التحليل تُرسل الصورة إلى Groq للتحليل، وطبخة لا تحفظها.'],
+        foodPhotoCapture: ['Capture', 'التقاط'],
+        foodPhotoStopCamera: ['Close camera', 'إغلاق الكاميرا'],
+        foodPhotoCameraLabel: ['Take photo', 'التقاط صورة'],
+        foodPhotoFileLabel: ['Upload photo', 'رفع صورة'],
+        foodPhotoAnalyze: ['Analyze photo', 'تحليل الصورة'],
+        foodPhotoPlus: ['Explore Plus', 'اكتشفي بلس'],
+        foodPhotoTrial: ['Open meal planner', 'افتحي مخطّط الوجبات'],
+        foodPhotoReview: ['Confirm every food and weight. Hidden ingredients and cooking oils may be missing.', 'راجعي كل مكوّن ووزنه. قد تكون بعض المكونات أو زيوت الطبخ غير واضحة في الصورة.'],
+        foodPhotoConfirmLabel: ['I reviewed the ingredients and portion sizes.', 'راجعت المكونات وأحجام الحصص.'],
+        foodLogManualMode: ['Enter calories', 'إدخال السعرات'],
+        foodManualNameLabel: ['Meal name', 'اسم الوجبة'],
+        foodManualCaloriesLabel: ['Calories (kcal)', 'السعرات الحرارية'],
+        foodManualHint: ['Enter the totals for the portion you ate. Macros are optional.', 'أدخلي قيم الحصة التي أكلتها. البروتين والكربوهيدرات والدهون اختيارية.'],
+        foodManualProteinLabel: ['Protein (g)', 'البروتين (غ)'],
+        foodManualCarbsLabel: ['Carbs (g)', 'الكربوهيدرات (غ)'],
+        foodManualFatLabel: ['Fat (g)', 'الدهون (غ)'],
         foodLogRecipeMode: ['From a Tabkha recipe', 'من وصفة طبخة'],
         foodLogIngredientsMode: ['From my ingredients', 'من مكوّناتي'],
         foodRecipeLabel: ['Recipe', 'الوصفة'],
@@ -46,7 +65,7 @@
         foodIngredientHint: ['Enter the total weight you ate in grams.', 'أدخل الوزن اللي أكلته من كل مكوّن بالجرام.'],
         addFoodIngredient: ['Add ingredient', 'أضف مكوّن'],
         foodMealTypeLabel: ['Meal type (optional)', 'نوع الوجبة (اختياري)'],
-        foodLogTitle: ['Food diary', 'سجل الأكل'],
+        foodLogTitle: ['Your health diary', 'سجل يومك الصحي'],
         foodDiaryDay: ['Day', 'اليوم'],
         foodDiaryWeek: ['Week', 'الأسبوع'],
         foodDiaryToday: ['Go to today', 'تاريخ اليوم'],
@@ -69,6 +88,10 @@
     let previewTimer;
     let recipeReady = false;
     let rowNumber = 0;
+    let photoRequest = 0, photoBusy = false, photoReady = false, photoData = null, photoAccess = null;
+    const photoConfirmed = $('foodPhotoConfirmed');
+    let cameraStream = null;
+    const cameraVideo = $('foodPhotoVideo');
 
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Amman';
     const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -103,7 +126,6 @@
     let diaryMode = 'day';
     let rangeRows = [];
     let dayTotals = new Map();
-    let currentTotals = null;
     let loadedRange = '';
     const weekStart = date => shiftDay(date, -asDate(date).getUTCDay());
     const range = () => diaryMode === 'day' ? [selectedDate, selectedDate] :
@@ -175,13 +197,13 @@
     }
 
     function refreshSummary() {
-        $('foodLogTotals').replaceChildren(...nutritionList(currentTotals).children);
-        if (currentTotals?.count === 0) {
+        const selected = dayTotals.get(selectedDate);
+        $('foodSummaryTitle').textContent = t('Nutrition · ', 'التغذية · ') + displayDay(selectedDate, true);
+        $('foodLogTotals').replaceChildren(...nutritionList(selected).children);
+        if (selected?.count === 0) {
             for (const value of $('foodLogTotals').querySelectorAll('dd')) value.textContent = '—';
         }
-        window.dispatchEvent(new CustomEvent('tabkha:food-log-total', { detail: currentTotals }));
-        const selected = dayTotals.get(selectedDate);
-        $('foodSelectedTotals').replaceChildren(...(selected?.count ? [nutritionList(selected)] : []));
+        window.dispatchEvent(new CustomEvent('tabkha:food-log-total', { detail: { ...selected, date: selectedDate, zone, view: diaryMode, range: range(), today: today(), days: logs === null ? null : [...dayTotals.values()] } }));
     }
 
     function title(log) {
@@ -238,13 +260,9 @@
                 }
             }
             details.append(nutritionList(log));
-            if (log.recipe || log.items?.length) {
-                const edit = button(log.items?.length ? t('Edit ingredients', 'عدّل المكوّنات') : t('Edit servings', 'عدّل الحصص'));
+            if (log.recipe || log.items?.length || !log.recipe_id) {
+                const edit = button((!log.recipe_id && !log.items?.length) ? t('Edit meal', 'تعديل الوجبة') : log.items?.length ? t('Edit ingredients', 'عدّل المكوّنات') : t('Edit servings', 'عدّل الحصص'));
                 edit.addEventListener('click', () => openEditor(log, edit));
-                actions.append(edit);
-            } else if (!log.recipe_id && fields.every(([key]) => log[key] != null) && log.servings > 0) {
-                const edit = button(t('Edit servings', 'عدّل الحصص'));
-                edit.addEventListener('click', () => editManualTotal(log, edit));
                 actions.append(edit);
             }
             const remove = button(t('Remove', 'إزالة'));
@@ -268,30 +286,6 @@
         }
     }
 
-    async function editManualTotal(log, trigger) {
-        const input = await window.promptDialog('Update the servings logged for this meal.', log.servings, {
-            title: 'Edit logged meal', inputLabel: 'Servings', inputType: 'number', min: '0.25', max: '100', step: '0.01',
-        });
-        if (input === null) return;
-        const quantity = Number(input);
-        if (!(quantity >= 0.25 && quantity <= 100)) {
-            setLogStatus(t('Enter a serving size between 0.25 and 100.', 'أدخل عدد حصص بين 0.25 و100.'));
-            return;
-        }
-        trigger.disabled = true;
-        try {
-            const factor = quantity / log.servings;
-            const body = { servings: quantity };
-            for (const [key] of fields) body[key] = Math.round(Number(log[key]) * factor * 100) / 100;
-            await api.request('/user/food-logs/' + log.id, { method: 'PATCH', body });
-            await loadLogs(t('Meal updated.', 'تعدّلت الوجبة.'));
-            openButton.focus();
-        } catch (error) {
-            trigger.disabled = false;
-            setLogStatus(errorText(error));
-        }
-    }
-
     async function loadLogs(notice = '') {
         const request = ++logRequest;
         const [from, to] = range();
@@ -307,7 +301,6 @@
             if (request !== logRequest) return;
             rangeRows = result.logs;
             dayTotals = new Map(result.days.map(day => [day.date, day]));
-            currentTotals = result.today_totals;
             loadedRange = [from, to].join(':');
             logs = rangeRows.filter(log => log.local_date === selectedDate);
             renderDiary();
@@ -415,17 +408,47 @@
         }
         remove.dataset.removeIngredient = '';
         remove.setAttribute('aria-label', t('Remove ingredient row', 'أزل سطر المكوّن'));
-        row.append(remove, errors);
+        row.append(remove);
+        const detected = item?.detected_name;
+        if (detected) {
+            const hint = node('small', t('Detected: ', 'المقترح: ') + detected, 'food-photo-detected');
+            hint.dir = 'auto';
+            hint.dataset.detectedName = detected;
+            row.append(hint);
+        }
+        row.append(errors);
         ingredientRows.append(row);
         setIngredientOptions(row, item?.ingredient_id ? String(item.ingredient_id) : '');
         remove.addEventListener('click', () => {
             const adjacent = row.nextElementSibling || row.previousElementSibling;
             row.remove();
-            updateControls();
+            queuePreview();
             (adjacent?.querySelector('select') || $('addFoodIngredient')).focus();
         });
         if (focus) select.focus();
-        updateControls();
+        queuePreview();
+    }
+
+    const manualFields = [['calories','foodManualCalories'], ['protein','foodManualProtein'], ['carbohydrates','foodManualCarbs'], ['fat','foodManualFat']];
+    function manualPayload() {
+        const name = $('foodManualName').value.trim();
+        if (!name) {
+            message.textContent = t('Enter a meal name.', 'أدخلي اسم الوجبة.');
+            $('foodManualName').focus();
+            return null;
+        }
+        const values = { notes: name };
+        for (const [key, id] of manualFields) {
+            const raw = $(id).value.trim();
+            const value = raw === '' && key !== 'calories' ? null : normalizedWeight(raw);
+            if (value !== null && !(value >= 0 && value <= (key === 'calories' ? 100000 : 10000))) {
+                message.textContent = t('Enter a valid non-negative nutrition value.', 'أدخلي قيمة غذائية صحيحة وغير سالبة.');
+                $(id).focus();
+                return null;
+            }
+            values[key] = value;
+        }
+        return values;
     }
 
     function normalizedWeight(text) {
@@ -441,11 +464,12 @@
         return control;
     }
 
-    function ingredientPayload() {
+    function ingredientPayload(report = true) {
         const items = [];
         const seen = new Set();
         let firstInvalid = null;
         if (!ingredientRows.children.length) {
+            if (!report) return null;
             message.textContent = t('Add at least one ingredient.', 'أضف مكوّن واحد على الأقل.');
             $('addFoodIngredient').focus();
             return null;
@@ -461,10 +485,12 @@
                 ingredientError = t('Complete nutrition is unavailable for this ingredient.', 'القيم الغذائية الكاملة غير متاحة لهالمكوّن.');
             }
             if (ingredientError) {
+                if (!report) return null;
                 const field = showRowError(row, 'ingredient_id', ingredientError);
                 firstInvalid ||= field;
             }
             if (!(grams >= 0.01 && grams <= 10000)) {
+                if (!report) return null;
                 const field = showRowError(row, 'grams', t('Enter 0.01–10,000 g, with up to two decimal places.', 'أدخل وزن بين 0.01 و10,000 غرام، لحد منزلتين عشريتين.'));
                 firstInvalid ||= field;
             }
@@ -479,7 +505,11 @@
     }
 
     function updateControls() {
-        saveButton.disabled = busy || !ready || (mode === 'recipe' && !recipeReady);
+        saveButton.disabled = busy || !ready || (mode === 'recipe' && !recipeReady)
+            || (mode === 'photo' && (!photoReady || !recipeReady || !photoConfirmed.checked || photoBusy));
+        $('foodPhotoAnalyze').disabled = photoBusy || !photoData || !photoAccess?.configured || photoAccess?.tier !== 'plus' || !(photoAccess?.remaining > 0);
+        for (const id of ['foodPhotoCamera','foodPhotoFile','foodPhotoStartCamera']) $(id).disabled = photoBusy;
+        photoConfirmed.disabled = !recipeReady || photoBusy;
         $('addFoodIngredient').disabled = busy || !ready || ingredientRows.children.length >= 30;
         $('closeFoodLog').disabled = busy;
         form.setAttribute('aria-busy', String(busy));
@@ -492,7 +522,30 @@
         recipeReady = false;
         preview.replaceChildren();
         updateControls();
-        if (form.hidden || mode !== 'recipe' || !ready || !recipe.value || !servings.value || !servings.checkValidity()) return;
+        if (form.hidden || !ready) return;
+        if (mode === 'ingredients' || mode === 'photo') {
+            if (mode === 'photo') {
+                photoConfirmed.checked = false;
+                if (!photoReady) return;
+            }
+            const items = ingredientPayload(false);
+            if (!items) { updateControls(); return; }
+            preview.textContent = t('Calculating nutrition…', 'جاري حساب التغذية…');
+            previewTimer = setTimeout(async () => {
+                try {
+                    const result = await api.request('/user/food-logs/preview', {method:'POST',body:{items}});
+                    if (request !== previewRequest) return;
+                    recipeReady = true;
+                    preview.replaceChildren(node('p', t('Estimated nutrition for these amounts', 'القيم الغذائية التقديرية للكميات المحددة')), nutritionList(result.nutrition));
+                } catch (_) {
+                    if (request === previewRequest) preview.textContent = t('Nutrition is unavailable for these choices.', 'القيم الغذائية غير متاحة لهذه الاختيارات.');
+                } finally {
+                    if (request === previewRequest) updateControls();
+                }
+            }, 250);
+            return;
+        }
+        if (mode !== 'recipe' || !recipe.value || !servings.value || !servings.checkValidity()) return;
         const id = recipe.value;
         const quantity = Number(servings.value);
         preview.textContent = t('Calculating portion…', 'جارٍ حساب الحصّة…');
@@ -528,20 +581,25 @@
 
     function syncMode() {
         $('foodRecipeFields').hidden = mode !== 'recipe';
-        preview.hidden = mode !== 'recipe';
-        $('foodIngredientFields').hidden = mode !== 'ingredients';
+        preview.hidden = mode === 'manual' || (mode === 'photo' && !photoReady);
+        $('foodPhotoFields').hidden = mode !== 'photo';
+        $('foodIngredientFields').hidden = mode !== 'ingredients' && !(mode === 'photo' && photoReady);
+        $('foodPhotoConfirmWrap').hidden = mode !== 'photo' || !photoReady;
+        $('foodPhotoReview').hidden = !photoReady;
+        $('foodManualFields').hidden = mode !== 'manual';
         if (mode === 'ingredients' && !ingredientRows.children.length) addIngredient();
         queuePreview();
     }
 
     function openEditor(log = null, trigger = openButton, draft = {}) {
         if (busy) return;
+        resetPhoto();
         editing = log;
         opener = trigger;
         form.reset();
         ingredientRows.replaceChildren();
         message.textContent = '';
-        mode = log?.items?.length || draft.ingredients ? 'ingredients' : 'recipe';
+        mode = log?.items?.length || draft.ingredients ? 'ingredients' : log && !log.recipe_id ? 'manual' : 'recipe';
         form.elements.entryMode.value = mode;
         $('foodLogModes').hidden = Boolean(log);
         form.hidden = false;
@@ -550,6 +608,10 @@
         const chosen = log?.recipe_id || draft.recipe;
         setRecipeOptions(chosen ? String(chosen) : '');
         servings.value = log?.servings ?? draft.servings ?? 1;
+        if (mode === 'manual') {
+            $('foodManualName').value = log.notes || '';
+            for (const [key, id] of manualFields) $(id).value = log[key] ?? '';
+        }
         const chosenType = log?.meal_type_id || draft.type;
         mealType.value = chosenType || '';
         mealDate.max = today();
@@ -568,6 +630,7 @@
 
     function closeEditor() {
         form.hidden = true;
+        resetPhoto();
         previewRequest++;
         clearTimeout(previewTimer);
         openButton.setAttribute('aria-expanded', 'false');
@@ -610,6 +673,10 @@
         if (mode === 'recipe') {
             body.recipe_id = Number(recipe.value);
             body.servings = Number(servings.value);
+        } else if (mode === 'manual') {
+            const values = manualPayload();
+            if (!values) return;
+            Object.assign(body, values, { servings: editing?.servings || 1 });
         } else {
             body.items = ingredientPayload();
             if (!body.items) return;
@@ -632,7 +699,7 @@
         }
     });
 
-    openButton.addEventListener('click', () => form.hidden ? openEditor(null, openButton, { date: today() }) : $('foodLogFormTitle').focus());
+    openButton.addEventListener('click', () => form.hidden ? openEditor(null, openButton, { date: selectedDate }) : $('foodLogFormTitle').focus());
     $('foodAddSelected').addEventListener('click', event => form.hidden ? openEditor(null, event.currentTarget) : $('foodLogFormTitle').focus());
     $('foodDiaryDay').addEventListener('click', () => selectDiary(selectedDate, 'day'));
     $('foodDiaryWeek').addEventListener('click', () => selectDiary(selectedDate, 'week'));
@@ -647,21 +714,166 @@
     $('addFoodIngredient').addEventListener('click', () => addIngredient(null, true));
     form.addEventListener('change', event => {
         if (event.target.name === 'entryMode') {
+            if (mode === 'photo') resetPhoto();
             mode = event.target.value;
             message.textContent = '';
+            if (mode === 'photo') { resetPhoto(); ingredientRows.replaceChildren(); loadPhotoAccess(); }
             syncMode();
         } else if (event.target === recipe) queuePreview();
     });
     servings.addEventListener('input', queuePreview);
+    photoConfirmed.addEventListener('change', updateControls);
     ingredientRows.addEventListener('input', event => {
         const row = event.target.closest('.food-ingredient-row');
         if (!row) return;
         row.querySelector('.food-field-error').textContent = '';
         row.querySelectorAll('[aria-invalid]').forEach(control => control.removeAttribute('aria-invalid'));
+        queuePreview();
+    });
+
+    function resetPhoto() {
+        stopCamera();
+        photoRequest++;
+        photoBusy = photoReady = false;
+        photoData = photoAccess = null;
+        photoConfirmed.checked = false;
+        $('foodPhotoImage').removeAttribute('src');
+        $('foodPhotoImage').hidden = true;
+        $('foodPhotoCamera').value = $('foodPhotoFile').value = '';
+        $('foodPhotoUpload').hidden = $('foodPhotoUpgrade').hidden = true;
+        $('foodPhotoAccess').textContent = $('foodPhotoStatus').textContent = '';
+    }
+
+    function paintPhotoAccess() {
+        const access = photoAccess;
+        $('foodPhotoUpgrade').hidden = !access || access.tier === 'plus';
+        $('foodPhotoUpload').hidden = !access || access.tier !== 'plus' || !access.configured;
+        $('foodPhotoAccess').textContent = !access ? t('Checking access…', 'جاري التحقق من الاشتراك…') :
+            access.tier !== 'plus' ? t('Photo scanning is a Plus feature. Other meal logging options remain free.', 'تصوير الوجبات من مزايا بلس. باقي طرق التسجيل مجانية.') :
+            !access.configured ? t('Photo analysis is currently unavailable. You can still enter a meal manually.', 'تحليل الصور غير متاح حاليًا. بإمكانك تسجيل الوجبة يدويًا.') :
+            t('Scans remaining today: ', 'عدد التحليلات المتبقية اليوم: ') + digits(access.remaining,0);
+        updateControls();
+    }
+
+    async function loadPhotoAccess() {
+        const request = ++photoRequest;
+        paintPhotoAccess();
+        try {
+            const access = await api.request('/user/food-scans',{cache:'no-store'});
+            if (request !== photoRequest || mode !== 'photo') return;
+            photoAccess = access;
+            paintPhotoAccess();
+        } catch (_) {
+            if (request === photoRequest) $('foodPhotoAccess').textContent = t('Could not check photo access. Choose another mode or try again.', 'تعذر التحقق من إمكانية التحليل. جرّبي طريقة أخرى أو حاولي مرة ثانية.');
+        }
+    }
+
+    function stopCamera() {
+        cameraStream?.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        cameraVideo.srcObject = null;
+        $('foodPhotoLive').hidden = true;
+    }
+
+    function preparePhoto(source, width, height) {
+        const scale = Math.min(1,1280/Math.max(width,height));
+        const canvas = document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+        photoData=canvas.toDataURL('image/jpeg',0.8);
+        $('foodPhotoImage').src=photoData;$('foodPhotoImage').hidden=false;
+        photoReady=false;ingredientRows.replaceChildren();syncMode();
+        $('foodPhotoStatus').textContent='';
+    }
+
+    $('foodPhotoStartCamera').addEventListener('click',async()=>{
+        if (photoBusy || mode !== 'photo') return;
+        // Native mobile camera; desktop webcam only after the user's explicit click.
+        if (matchMedia('(pointer:coarse)').matches || !navigator.mediaDevices?.getUserMedia) {
+            $('foodPhotoCamera').click();return;
+        }
+        stopCamera();
+        photoData=null;photoReady=false;ingredientRows.replaceChildren();
+        $('foodPhotoImage').hidden=true;$('foodPhotoImage').removeAttribute('src');syncMode();
+        const request=++photoRequest;
+        $('foodPhotoStatus').textContent=t('Requesting camera access…','جاري طلب إذن الكاميرا…');
+        try {
+            const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+            if (request!==photoRequest || mode!=='photo') {stream.getTracks().forEach(track=>track.stop());return;}
+            cameraStream=stream;cameraVideo.srcObject=stream;$('foodPhotoLive').hidden=false;
+            await cameraVideo.play();
+            if(request===photoRequest) $('foodPhotoStatus').textContent='';
+        } catch (_) {
+            if(request===photoRequest) {stopCamera();$('foodPhotoStatus').textContent=t('Camera unavailable. You can upload a photo instead.','الكاميرا غير متاحة. بإمكانك رفع صورة بدلًا من ذلك.');}
+        }
+    });
+    $('foodPhotoCapture').addEventListener('click',()=>{
+        if(!cameraStream || !cameraVideo.videoWidth) return;
+        preparePhoto(cameraVideo,cameraVideo.videoWidth,cameraVideo.videoHeight);stopCamera();updateControls();
+    });
+    $('foodPhotoStopCamera').addEventListener('click',()=>{photoRequest++;stopCamera();});
+    window.addEventListener('pagehide',()=>{photoRequest++;stopCamera();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden && cameraStream) {photoRequest++;stopCamera();}});
+
+    async function choosePhoto(file) {
+        if (!file || photoBusy || mode !== 'photo') return;
+        stopCamera();
+        const request = ++photoRequest;
+        photoData = null;
+        photoReady = false;
+        ingredientRows.replaceChildren();
+        $('foodPhotoImage').hidden = true;
+        $('foodPhotoImage').removeAttribute('src');
+        $('foodPhotoStatus').textContent = '';
+        syncMode();
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 15*1024*1024) {
+            $('foodPhotoStatus').textContent = t('Choose a JPG, PNG or WebP photo up to 15 MB.', 'اختاري صورة JPG أو PNG أو WebP بحجم لا يتجاوز 15 ميغابايت.');
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        try {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            if (request !== photoRequest || mode !== 'photo') return;
+            preparePhoto(img,img.naturalWidth,img.naturalHeight);
+        } catch (_) {
+            if (request === photoRequest) $('foodPhotoStatus').textContent = t('Could not read this photo. Try another file.', 'تعذر قراءة الصورة. جرّبي ملفًا آخر.');
+        } finally { URL.revokeObjectURL(url); updateControls(); }
+    }
+
+    for (const id of ['foodPhotoCamera','foodPhotoFile']) $(id).addEventListener('change', event => choosePhoto(event.target.files[0]));
+
+    $('foodPhotoAnalyze').addEventListener('click',async () => {
+        if ($('foodPhotoAnalyze').disabled || mode !== 'photo') return;
+        const request = ++photoRequest;
+        stopCamera();photoBusy = true;photoReady = false;ingredientRows.replaceChildren();syncMode();
+        $('foodPhotoStatus').textContent = t('Analyzing the photo…', 'جاري تحليل الصورة…');
+        try {
+            const result = await api.request('/user/food-scans?locale='+locale(), {method:'POST',body:{image:photoData,consent:true}});
+            if (request !== photoRequest || mode !== 'photo') return;
+            photoAccess.remaining = result.remaining;
+            photoReady = Boolean(result.items?.length);
+            for (const item of result.items || []) addIngredient(item);
+            $('foodPhotoStatus').textContent = photoReady ?
+                t('Suggestions ready. Review every item below before saving.', 'الاقتراحات جاهزة. راجعي كل مكوّن بالأسفل قبل الحفظ.') :
+                t('No food could be identified. Try a clearer photo or log ingredients manually.', 'لم يتم التعرف على الطعام. جرّبي صورة أوضح أو سجّلي المكونات يدويًا.');
+        } catch (error) {
+            if (request !== photoRequest) return;
+            $('foodPhotoStatus').textContent = error.status === 429 ? t('Photo scan limit reached. Try later.', 'وصلتِ لحد التحليل. حاولي لاحقًا.') :
+                error.status === 403 ? t('An active Plus subscription is required.', 'يلزم اشتراك بلس نشط.') :
+                t('Could not analyze the photo. No meal was saved. Try again or enter ingredients.', 'تعذر تحليل الصورة. لم تُحفظ أي وجبة. حاولي مجددًا أو أدخلي المكونات.');
+        } finally {
+            if (request === photoRequest) { photoBusy = false;paintPhotoAccess();syncMode(); }
+        }
     });
 
     function localize() {
         for (const [id, labels] of Object.entries(copy)) $(id).textContent = t(...labels);
+        document.querySelectorAll('.photo-plus-badge').forEach(badge => badge.textContent = t('Plus','بلس'));
+        $('foodPhotoImage').alt = t('Selected food photo','صورة الوجبة المحددة');
+        document.querySelectorAll('[data-detected-name]').forEach(hint => hint.textContent = t('Detected: ', 'المقترح: ') + hint.dataset.detectedName);
         $('foodDiaryViews').setAttribute('aria-label', t('Diary view', 'عرض سجل الأكل'));
         renderDiary();
         $('foodLogFormTitle').textContent = editing ? t('Edit meal', 'عدّل الوجبة') : t('Log a meal', 'سجّل وجبة');
@@ -672,6 +884,7 @@
             remove.textContent = t('Remove', 'إزالة');
             remove.setAttribute('aria-label', t('Remove ingredient row', 'أزل سطر المكوّن'));
         }
+        if (mode === 'photo' && photoAccess) paintPhotoAccess();
         updateControls();
     }
 

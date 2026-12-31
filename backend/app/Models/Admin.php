@@ -23,6 +23,7 @@ class Admin extends Authenticatable
 	protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step',
     ];
 
     /**
@@ -34,6 +35,9 @@ class Admin extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_last_step' => 'integer',
             'is_active' => 'boolean',
         ];
     }

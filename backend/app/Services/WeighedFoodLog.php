@@ -14,6 +14,16 @@ final class WeighedFoodLog
         'fat' => 'fat_per_100g',
     ];
 
+    public static function rules(): array
+    {
+        return [
+            'items' => ['sometimes', 'array', 'list', 'min:1', 'max:30'],
+            'items.*' => ['required', 'array:ingredient_id,grams'],
+            'items.*.ingredient_id' => ['required', 'integer', 'distinct', 'exists:ingredients,id'],
+            'items.*.grams' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,10000'],
+        ];
+    }
+
     public function calculate(array $items, string $locale): array
     {
         $ingredients = Ingredient::query()->whereKey(array_column($items, 'ingredient_id'))->get()->keyBy('id');

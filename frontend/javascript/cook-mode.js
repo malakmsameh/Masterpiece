@@ -4,7 +4,7 @@
     const $=id=>document.getElementById(id);
     const lang=window.SahteinLang;
     const locale=()=>lang?.getLanguage?.()==='en'?'en':'ar';
-    const t=key=>copy[key]?.[locale()==='ar'?1:0] || '';
+    const t=key=>copy[key]?(window.SahteinLang?.uiCopy?.(...copy[key])??copy[key][locale()==='ar'?1:0]):'';
     const num=(n,max=0)=>new Intl.NumberFormat(locale(),{maximumFractionDigits:max}).format(n);
     const query=new URLSearchParams(location.search);
     const id=query.get('id') || '';

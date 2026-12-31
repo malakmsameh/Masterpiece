@@ -29,6 +29,7 @@ class User extends Authenticatable
 		'gender',
 		'status',
 		'profile_photo',
+        'arabic_style',
         'password',
     ];
 
@@ -40,6 +41,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_last_step',
+        'google_id', 'google_only',
     ];
 
     /**
@@ -52,6 +55,10 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_last_step' => 'integer',
+            'google_only' => 'boolean',
         ];
     }
 
@@ -85,6 +92,7 @@ class User extends Authenticatable
     }
 
     public function mealPlans(): HasMany { return $this->hasMany(MealPlan::class); }
+    public function dailyCheckIns(): HasMany { return $this->hasMany(DailyCheckIn::class); }
     public function foodLogs(): HasMany { return $this->hasMany(DailyFoodLog::class); }
     public function waterLogs(): HasMany { return $this->hasMany(WaterLog::class); }
     public function fastingSchedules(): HasMany { return $this->hasMany(FastingSchedule::class); }

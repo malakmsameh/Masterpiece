@@ -348,7 +348,8 @@
             showMessage(ui('Plan saved. Other plans could not be refreshed.', 'انحفظت الخطة، بس تعذّر تحديث باقي الخطط.'));
         }
         if (request !== listRequest) return;
-        const data = preferred ? [preferred, ...records.filter(plan => String(plan.id) !== String(preferred.id))] : records;
+        const saved = preferred && (records.find(plan => String(plan.id) === String(preferred.id)) || preferred);
+        const data = saved ? [saved, ...records.filter(plan => String(plan.id) !== String(saved.id))] : records;
         agendaChoices = data.filter(plan => plan.status === 'active' && localDate(plan.start_date) <= localDate(plan.end_date));
         if (preferred && mealDate) {
             const savedDate = String(mealDate).slice(0,10);

@@ -135,3 +135,10 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
     .auth-card { padding: 32px 24px; }
     .form-row { grid-template-columns: 1fr; }
 }
+#pwChecklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 6px;padding:10px;border:1px solid var(--border-color);background:var(--bg-cream);border-radius:12px;list-style:none}
+#pwChecklist li,#pwMatch{display:flex;align-items:center;gap:7px;font-size:.8rem;line-height:1.45;color:var(--text-muted);padding:5px 6px;margin:0;text-align:start}
+#pwChecklist li i,#pwMatch i{font-size:.87rem;color:var(--text-muted);flex:none;width:18px}
+#pwChecklist li.ok,#pwMatch.ok{color:var(--accent-green);font-weight:650}
+#pwChecklist li.ok i,#pwMatch.ok i{color:var(--accent-green)}
+#pwMatch{border-radius:9px;background:var(--accent-green-light);margin-block:0 9px;padding:7px 10px}
+@media(max-width:420px){#pwChecklist{grid-template-columns:1fr;gap:2px}}

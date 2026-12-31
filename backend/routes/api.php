@@ -20,6 +20,8 @@ use App\Http\Controllers\Api\UserAuthController;
 use App\Http\Controllers\Api\UserSavedRecipeApiController;
 use App\Http\Controllers\Api\MealPlanController;
 use App\Http\Controllers\Api\DailyFoodLogController;
+use App\Http\Controllers\Api\DailyCheckInController;
+use App\Http\Controllers\Api\FoodPhotoController;
 use App\Http\Controllers\Api\WaterLogController;
 use App\Http\Controllers\Api\FastingController;
 use App\Http\Controllers\Api\UserDislikedIngredientController;
@@ -50,7 +52,10 @@ Route::get('/recipes/{recipe}/reviews', [\App\Http\Controllers\Api\CommunityRead
 Route::get('/recipes/{recipe}/cook', [\App\Http\Controllers\Api\RecipeCookController::class, 'show'])->whereNumber('recipe')->middleware('throttle:75,1,recipe_cook');
 
 Route::post('/register', [UserAuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [UserAuthController::class, 'login'])->middleware('throttle:10,1,user_login');
+Route::get('/login/google/config', [\App\Http\Controllers\Api\GoogleSignInController::class,'configuration'])->middleware('throttle:15,1,google_config');
+Route::post('/login/google', [\App\Http\Controllers\Api\GoogleSignInController::class,'login'])->middleware('throttle:10,1,google_login');
+Route::post('/login/google/complete', [\App\Http\Controllers\Api\GoogleSignInController::class,'complete'])->middleware('throttle:10,1,google_complete');
 
 Route::middleware(AiGeneratorGuestIdentity::class)->group(function () {
     Route::get('/ai-recipes/quota', [AiRecipeGeneratorController::class, 'quota'])->middleware('throttle:60,1');
@@ -59,6 +64,10 @@ Route::middleware(AiGeneratorGuestIdentity::class)->group(function () {
 
 Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::get('/user', [UserAuthController::class, 'me']);
+    Route::get('/user/two-factor', [\App\Http\Controllers\Api\AccountSecurityController::class,'status'])->middleware('throttle:10,1,user_security');
+    Route::post('/user/two-factor/start', [\App\Http\Controllers\Api\AccountSecurityController::class,'start'])->middleware('throttle:10,1,user_security');
+    Route::post('/user/two-factor/confirm', [\App\Http\Controllers\Api\AccountSecurityController::class,'confirm'])->middleware('throttle:10,1,user_security');
+    Route::delete('/user/two-factor', [\App\Http\Controllers\Api\AccountSecurityController::class,'disable'])->middleware('throttle:10,1,user_security');
     Route::post('/user/nutrition-goals/preview', \App\Http\Controllers\Api\NutritionGoalController::class)->middleware('throttle:20,1');
     Route::get('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'conversations']);
     Route::post('/user/recipe-assistant/conversations', [RecipeAssistantController::class, 'createConversation']);
@@ -87,10 +96,17 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::post('/user/test-billing/verify', [TestBillingController::class,'verify'])->middleware('throttle:12,1,stripe_verify');
     Route::post('/user/test-billing/portal', [TestBillingController::class,'portal'])->middleware('throttle:6,1,stripe_portal');
     Route::get('/user/weekly-planner', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'status']);
+    Route::get('/user/weekly-planner/sample', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'sample'])->middleware('throttle:15,1');
     Route::put('/user/weekly-planner/preferences', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'preferences'])->middleware('throttle:20,1,weekly_preferences');
     Route::post('/user/weekly-planner/trial', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'trial'])->middleware('throttle:4,1,weekly_trial');
     Route::post('/user/weekly-planner/preview', [\App\Http\Controllers\Api\WeeklyMealPlannerController::class, 'preview'])->middleware('throttle:6,1,weekly_preview');
+    Route::get('/user/daily-check-ins', [DailyCheckInController::class, 'index'])->middleware('throttle:60,1');
+    Route::put('/user/daily-check-ins/{date}', [DailyCheckInController::class, 'save'])->middleware('throttle:30,1');
+    Route::delete('/user/daily-check-ins/{date}', [DailyCheckInController::class, 'destroy'])->middleware('throttle:30,1');
     Route::get('/user/food-logs', [DailyFoodLogController::class, 'index']);
+    Route::get('/user/food-scans', [FoodPhotoController::class, 'status'])->middleware('throttle:60,1');
+    Route::post('/user/food-scans', [FoodPhotoController::class, 'scan'])->middleware('throttle:6,1');
+    Route::post('/user/food-logs/preview', [DailyFoodLogController::class, 'preview'])->middleware('throttle:90,1');
     Route::post('/user/food-logs', [DailyFoodLogController::class, 'store']);
     Route::patch('/user/food-logs/{foodLog}', [DailyFoodLogController::class, 'update']);
     Route::delete('/user/food-logs/{foodLog}', [DailyFoodLogController::class, 'destroy']);
@@ -110,14 +126,19 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function () {
     Route::put('/user/preferences', [UserPreferenceController::class, 'update']);
 });
 
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1,admin_login');
 
 Route::prefix('admin')->middleware(['auth:sanctum', 'admin.token', 'admin.activity'])->group(function () {
     Route::get('/me', [AdminAuthController::class, 'me']);
+    Route::get('/two-factor', [\App\Http\Controllers\Api\AccountSecurityController::class,'status'])->middleware('throttle:10,1,admin_security');
+    Route::post('/two-factor/start', [\App\Http\Controllers\Api\AccountSecurityController::class,'start'])->middleware('throttle:10,1,admin_security');
+    Route::post('/two-factor/confirm', [\App\Http\Controllers\Api\AccountSecurityController::class,'confirm'])->middleware('throttle:10,1,admin_security');
+    Route::delete('/two-factor', [\App\Http\Controllers\Api\AccountSecurityController::class,'disable'])->middleware('throttle:10,1,admin_security');
     Route::patch('/me', [AdminAuthController::class, 'updateProfile']);
     Route::put('/password', [AdminAuthController::class, 'updatePassword']);
     Route::post('/logout', [AdminAuthController::class, 'logout']);
 	Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/dashboard/engagement', [DashboardController::class, 'engagement'])->middleware('throttle:30,1');
 	Route::get('/activity', [ActivityController::class, 'index']);
 	Route::apiResource('categories', CategoryController::class);
 	Route::apiResource('ingredients', IngredientController::class);

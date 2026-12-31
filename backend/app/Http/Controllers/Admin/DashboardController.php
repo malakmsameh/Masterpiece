@@ -8,9 +8,18 @@ use App\Models\Ingredient;
 use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use App\Services\EngagementReport;
+use App\Services\WeeklyPlannerAccess;
 
 class DashboardController extends Controller
 {
+    public function engagement(Request $request, EngagementReport $report, WeeklyPlannerAccess $access): JsonResponse
+    {
+        $data = $request->validate(['days' => ['nullable', 'integer', 'in:7,30']]);
+        return response()->json($report->build((int) ($data['days'] ?? 7),$access))->header('Cache-Control','private, no-store');
+    }
+
     public function index(): JsonResponse
     {
         $start = now()->subDays(6)->startOfDay();

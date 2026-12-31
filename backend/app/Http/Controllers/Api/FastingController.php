@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\FastingSession;
+use App\Support\TrackerDateRange;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,11 +32,10 @@ class FastingController extends Controller
 
     public function sessions(Request $request): JsonResponse
     {
-        $data = $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date', 'after_or_equal:from']]);
         $query = $request->user()->fastingSessions()->with('schedule:id,name,fasting_hours,eating_hours');
-        if (isset($data['from'])) $query->whereDate('started_at', '>=', $data['from']);
-        if (isset($data['to'])) $query->whereDate('started_at', '<=', $data['to']);
-        return response()->json(['sessions' => $query->latest('started_at')->get()]);
+        return response()->json(['sessions' => TrackerDateRange::apply($query, $request, 'started_at')
+            ->latest('started_at')->get()]);
+
     }
 
     public function start(Request $request): JsonResponse

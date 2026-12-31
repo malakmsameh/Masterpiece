@@ -39,7 +39,7 @@ class MealPlanController extends Controller
             $plan->meals()->createMany($meals);
             return $plan;
         });
-        return response()->json(['meal_plan' => $this->localizedPlan($plan->load(['meals.recipe', 'meals.mealType']), $locale, $presenter)], 201);
+        return response()->json(['meal_plan' => $this->localizedPlan($plan->fresh()->load(['meals.recipe', 'meals.mealType']), $locale, $presenter)], 201);
     }
 
     public function show(Request $request, MealPlan $mealPlan, RecipeTranslationService $presenter): JsonResponse

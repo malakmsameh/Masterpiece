@@ -1402,15 +1402,19 @@
             });
         } finally {submit.disabled=false;delete modal.dataset.saving;}
     }
-    function drawChart(id, type, labels, values, colors) {
+    function drawChart(id, type, labels, values, colors, emptyMessage = t('No recipe data for this chart yet.')) {
         const canvas = document.getElementById(id);
         if (!canvas) return;
         const wrapper = canvas.parentElement;
+        window.Chart?.getChart?.(canvas)?.destroy();
+        wrapper.parentElement.querySelectorAll('.admin-chart-empty,.admin-chart-values').forEach(node => node.remove());
+        wrapper.hidden = false;
         if (!values.some(value => Number(value) > 0)) {
             const empty = document.createElement('p');
             empty.className = 'admin-chart-empty';
-            empty.textContent = t('No recipe data for this chart yet.');
-            wrapper.replaceWith(empty);
+            empty.textContent = emptyMessage;
+            wrapper.hidden = true;
+            wrapper.after(empty);
             return;
         }
         const textColor = getComputedStyle(canvas).getPropertyValue('--text-muted').trim();
@@ -1449,7 +1453,80 @@
             }
         });
     }
+    function initEngagement() {
+        const host = document.getElementById('engagementReport');
+        if (!host || host.dataset.ready) return;
+        host.dataset.ready = '1';
+        const $ = id => document.getElementById(id);
+        const strings = {
+            kicker:['Member insights','تحليل المستخدمين'],demo:['Demo data','بيانات تجريبية'],title:['User engagement','تفاعل المستخدمين'],
+            seven:['7 days','٧ أيام'],thirty:['30 days','٣٠ يومًا'],
+            engaged:['Engaged members','المستخدمون المتفاعلون'],engagedHint:['Used at least one tracked feature','استخدموا ميزة مسجّلة واحدة على الأقل'],
+            repeat:['Repeat members','المستخدمون العائدون'],repeatHint:['Recorded activity on 2+ days','سجّلوا نشاطًا في يومين أو أكثر'],
+            new:['New members','المستخدمون الجدد'],plus:['Active Plus now','اشتراكات بلس النشطة'],
+            plusHint:['Includes demo trials and test plans','يشمل التجارب والاشتراكات الاختبارية'],
+            trend:['Members who recorded activity','المستخدمون المتفاعلون يوميًا'],trendHint:['Distinct members per day; not page visits.','عدد المستخدمين المختلفين يوميًا، وليس عدد زيارات الموقع.'],
+            adoption:['Feature usage','استخدام الميزات'],adoptionHint:['Unique members · recorded actions','مستخدمون مختلفون · عمليات مسجّلة'],
+            privacy:['Based on saved records, not browsing history. Deleted records no longer count; journal content, calories and personal health details are never included. Dates use UTC.',
+                'الملخّص من السجلات المحفوظة وليس سجل التصفح. السجلات المحذوفة لا تُحتسب، ولا يتضمن التقرير المذكرات أو السعرات أو التفاصيل الصحية الشخصية. التواريخ بالتوقيت العالمي UTC.'],
+            food:['Meals logged','تسجيل الوجبات'],water:['Water logs','تسجيل الماء'],fasting:['Fasting sessions','جلسات الصيام'],
+            planner:['Planned meals','تخطيط الوجبات'],journal:['Daily check-ins','التسجيلات اليومية'],photo:['Photo scans','تحليل صور الطعام'],
+            favorites:['Saved recipes','حفظ الوصفات'],reviews:['Reviews','التقييمات'],community:['Community posts','منشورات المجتمع'],replies:['Community replies','ردود المجتمع'],
+        };
+        const label = key => reviewText(...strings[key]);
+        const number = value => value == null ? '—' : reviewNumber(value, window.SahteinLang?.getLanguage() || 'ar');
+        let report = null, selected = 7, loading = false, sequence = 0, failed = false;
+
+        function paint() {
+            host.querySelectorAll('[data-eng]').forEach(node => node.textContent = label(node.dataset.eng));
+            host.querySelectorAll('[data-eng-days]').forEach(button => {
+                button.setAttribute('aria-pressed',String(Number(button.dataset.engDays) === selected));
+                button.disabled = loading;
+            });
+            host.querySelector('.engagement-filter').setAttribute('aria-label',reviewText('Reporting period','فترة التقرير'));
+            host.querySelectorAll('[data-eng-stat]').forEach(node => node.textContent = number(report?.stats[node.dataset.engStat]));
+            $('engagementOnboarding').textContent = report?.stats.new_members_onboarded == null ? '—' :
+                number(report.stats.new_members_onboarded)+' / '+number(report.stats.new_members)+reviewText(' set up preferences',' أكملوا إعداد التفضيلات');
+            $('engagementPeriod').textContent = report ? report.from+' – '+report.to+' · UTC'+(report.is_demo?' · '+label('demo'):'') : '';
+            const features = $('engagementFeatures');
+            features.replaceChildren();
+            for (const row of report?.features || []) {
+                const li = document.createElement('li');
+                const text = document.createElement('div'), value=document.createElement('bdi'), name=document.createElement('span'), count=document.createElement('small');
+                name.textContent=label(row.feature);value.textContent=number(row.members);
+                count.textContent=row.records == null ? reviewText('Unavailable','غير متاح') :
+                    number(row.records)+reviewText(row.records===1?' action':' actions',' عملية');
+                text.append(name,count);li.append(text,value);
+                const bar=document.createElement('span');bar.className='engagement-meter';
+                const fill=document.createElement('span');fill.style.width=(report.stats.engaged_members && row.members != null ? Math.min(100,row.members/report.stats.engaged_members*100) : 0)+'%';
+                bar.append(fill);li.append(bar);features.append(li);
+            }
+            const palette=getComputedStyle(document.documentElement);
+            const locale=window.SahteinLang?.getLanguage()||'ar';
+            $('engagementDailyChart').setAttribute('aria-label',label('trend'));
+            drawChart('engagementDailyChart','bar',(report?.daily||[]).map(row=>new Date(row.day+'T00:00:00Z').toLocaleDateString(locale,{timeZone:'UTC',month:'short',day:'numeric'})),
+                (report?.daily||[]).map(row=>row.members),[palette.getPropertyValue('--accent-green').trim()],
+                loading ? reviewText('Loading report…','جاري تحميل التقرير…') : failed ? reviewText('Report unavailable','التقرير غير متاح') : reviewText('No recorded member activity in this period.','لا يوجد تفاعل مسجّل في هذه الفترة.'));
+            $('engagementStatus').textContent = loading ? reviewText('Loading report…','جاري تحميل التقرير…') :
+                failed ? reviewText('Could not load engagement. Select the period to retry.','تعذر تحميل التقرير. اختاري الفترة لإعادة المحاولة.') :
+                report?.features.some(row=>row.members==null) ? reviewText('Some features are unavailable in this database.','بعض الميزات غير متاحة في قاعدة البيانات الحالية.') : '';
+        }
+
+        async function load(days) {
+            const id=++sequence;selected=days;loading=true;failed=false;report=null;paint();
+            try {
+                const data=await api.get('/admin/dashboard/engagement?days='+days);
+                if(id===sequence) report=data;
+            }catch(_){if(id===sequence) failed=true;}
+            finally{if(id===sequence){loading=false;paint();}}
+        }
+        host.querySelectorAll('[data-eng-days]').forEach(btn=>btn.addEventListener('click',()=>load(Number(btn.dataset.engDays))));
+        window.addEventListener('tabkha:language-changed',paint);
+        load(selected);
+    }
+
     async function dashboard(){
+        initEngagement();
         const [d, activity]=await Promise.all([api.get('/admin/dashboard'),api.get('/admin/activity')]);
         document.querySelectorAll('[data-stat]').forEach(el=>{const key=el.dataset.stat;if(key in (d.stats||{}))el.textContent=d.stats[key]});
         const table=document.getElementById('recipesReviewTable');

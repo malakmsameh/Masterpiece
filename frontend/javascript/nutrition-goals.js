@@ -4,7 +4,7 @@
     const panel = $('nutritionGoalPreview');
     if (!panel) return;
     const locale = () => window.SahteinLang?.getLanguage() || 'ar';
-    const t = (en, ar) => locale() === 'ar' ? ar : en;
+    const t = (en, ar) => window.SahteinLang?.uiCopy?.(en,ar) ?? (locale()==='ar'?ar:en);
     const number = value => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
     const goals = {
         '': ['Skip for now', 'تخطّي هسا'], lose: ['Lose weight', 'خسارة وزن'],

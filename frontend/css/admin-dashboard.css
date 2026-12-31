@@ -81,3 +81,34 @@ tr:last-child td { border-bottom: none; }
     .table-container { overflow-x: auto; }
     table { min-width: 600px; }
 }
+
+/* Admin engagement: existing cards and charts, compact aggregate values only. */
+#engagementReport { margin-block:22px; }
+.engagement-heading { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-block-end:12px; }
+.engagement-heading h2 { font-size:1.55rem; margin:3px 0; }
+.engagement-heading p { font-size:.8rem; }
+.engagement-filter { display:inline-flex; gap:4px; padding:3px; border:1px solid var(--border-color); border-radius:999px; background:var(--bg-white); }
+.engagement-filter button { border-radius:999px; padding:7px 14px; min-block-size:36px; font:inherit; font-size:.83rem; color:var(--text-main); }
+.engagement-filter button[aria-pressed=true] { background:var(--accent-green); color:#fff; font-weight:700; }
+.engagement-filter button:disabled { opacity:.65; }
+#engagementReport .engagement-kpis { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-block-end:10px; }
+#engagementReport .stat-card { padding:14px; gap:4px; min-width:0; }
+#engagementReport .stat-card .label { text-transform:none; letter-spacing:0; font-size:.8rem; }
+#engagementReport .stat-card .number { font-size:clamp(1.5rem,3vw,2rem); line-height:1.2; }
+#engagementReport small { color:var(--text-muted); font-size:.75rem; }
+#engagementReport .engagement-grid { margin:0; gap:10px; align-items:start; }
+#engagementReport .stat-card:first-child small { color:var(--cream); opacity:.85; }
+#engagementReport .admin-chart-card { margin:0; padding:16px; }
+#engagementReport .admin-chart-card h3 { margin:0 0 8px; font-size:1.05rem; }
+#engagementReport .admin-chart-wrap { height:285px; }
+#engagementReport .admin-chart-values ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; }
+.engagement-features { list-style:none; padding:0; margin:6px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
+.engagement-features li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5px; padding:6px 0; border-block-end:1px solid var(--border-color); }
+.engagement-features li div { display:grid; gap:2px; min-width:0; font-size:.8rem; }
+.engagement-features li bdi { color:var(--accent-green); font-size:1rem; font-weight:700; }
+.engagement-meter { display:block; grid-column:1 / -1; height:4px; background:var(--bg-cream); border-radius:999px; overflow:hidden; }
+.engagement-meter span { display:block; height:100%; background:var(--accent-green); border-radius:inherit; }
+.engagement-note,#engagementStatus,#engagementTrendNote { font-size:.78rem; margin:8px 0 0; }
+#engagementStatus:empty { display:none; }
+@media (max-width:960px) { #engagementReport .admin-chart-wrap { height:210px; } #engagementReport .engagement-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } #engagementReport .engagement-grid { grid-template-columns:1fr; } }
+@media (max-width:390px) { .engagement-features { grid-template-columns:1fr; } }

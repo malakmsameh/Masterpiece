@@ -21,6 +21,10 @@ class EnsureUserIsActive
             return response()->json(['message' => 'This user account is inactive.'], 403);
         }
 
+        if ($user->two_factor_secret && ! ($user->currentAccessToken() instanceof \Laravel\Sanctum\PersonalAccessToken)
+            && (! $request->hasSession() || $request->session()->get('two_factor_verified') !== $user->id)) {
+            return response()->json(['message' => 'Sign in with your verification code.'], 401);
+        }
         return $next($request);
     }
 }

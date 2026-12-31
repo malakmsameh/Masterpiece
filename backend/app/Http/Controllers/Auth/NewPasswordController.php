@@ -36,6 +36,7 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($request->string('password')),
                     'remember_token' => Str::random(60),
+                    ...(\Illuminate\Support\Facades\Schema::hasColumn('users','google_only') ? ['google_only'=>false] : []),
                 ])->save();
 
                 event(new PasswordReset($user));

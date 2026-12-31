@@ -32,6 +32,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            'code' => ['nullable', 'string', 'max:40'],
         ];
     }
 
@@ -57,7 +58,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        Auth::login($user, $this->boolean('remember'));
+        $security = app(\App\Services\AccountSecurity::class);
+        if ($security->enabled($user) && ! $security->verify($user, $this->input('code'))) {
+            RateLimiter::hit($this->throttleKey());
+            throw ValidationException::withMessages(['code' => ['A valid verification code is required.']]);
+        }
+        Auth::login($user, $this->boolean('remember') && ! $security->enabled($user));
+        if ($security->enabled($user)) $this->session()->put('two_factor_verified', $user->id);
         RateLimiter::clear($this->throttleKey());
     }
 

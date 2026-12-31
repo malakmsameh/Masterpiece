@@ -9,6 +9,7 @@ use App\Services\RecipeNutrition;
 use App\Services\RecipeTranslationService;
 use App\Services\WeighedFoodLog;
 use App\Support\RecipeLocale;
+use App\Support\TrackerDateRange;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,9 +32,7 @@ class DailyFoodLogController extends Controller
         $today = CarbonImmutable::now($filters['timezone'] ?? 'Asia/Amman')->toDateString();
         $from = CarbonImmutable::parse($filters['date'] ?? $filters['from'] ?? $today, 'UTC')->startOfDay();
         $to = CarbonImmutable::parse($filters['date'] ?? $filters['to'] ?? $today, 'UTC')->startOfDay();
-        if ($to->greaterThan($from->addDays(30))) {
-            throw ValidationException::withMessages(['to' => 'Choose a range of at most 31 days.']);
-        }
+        TrackerDateRange::ensureLimit($from, $to);
 
         // Food is grouped by the calendar day as entered, including legacy records.
         $logs = $request->user()->foodLogs()->with($this->logRelations(Schema::hasTable('daily_food_log_items'), $locale))
@@ -66,6 +65,15 @@ class DailyFoodLogController extends Controller
         }
 
         return $summary;
+    }
+
+    public function preview(Request $request, WeighedFoodLog $weighed): JsonResponse
+    {
+        $rules = WeighedFoodLog::rules();
+        $rules['items'][0] = 'required';
+        $items = $request->validate($rules)['items'];
+        abort_unless(Schema::hasTable('daily_food_log_items'), 503);
+        return response()->json(['nutrition' => $weighed->calculate($items, RecipeLocale::fromRequest($request))['nutrition']]);
     }
 
     public function store(Request $request, RecipeTranslationService $presenter, RecipeNutrition $nutrition, WeighedFoodLog $weighed): JsonResponse
@@ -153,13 +161,10 @@ class DailyFoodLogController extends Controller
             'meal_type_id' => ['sometimes', 'nullable', 'integer', 'exists:meal_types,id'],
             'timezone' => ['sometimes', 'required', 'timezone'],
             'consumed_at' => [$required, 'required', 'date'], 'servings' => [$required, 'numeric', 'min:0.25', 'max:100'],
-            'calories' => ['sometimes', 'numeric', 'min:0', 'max:100000'], 'protein' => ['sometimes', 'numeric', 'min:0', 'max:10000'],
-            'carbohydrates' => ['sometimes', 'numeric', 'min:0', 'max:10000'], 'fat' => ['sometimes', 'numeric', 'min:0', 'max:10000'],
+            'calories' => ['sometimes', 'numeric', 'min:0', 'max:100000'], 'protein' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:10000'],
+            'carbohydrates' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:10000'], 'fat' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:10000'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'items' => ['sometimes', 'array', 'list', 'min:1', 'max:30'],
-            'items.*' => ['required', 'array:ingredient_id,grams'],
-            'items.*.ingredient_id' => ['required', 'integer', 'distinct', 'exists:ingredients,id'],
-            'items.*.grams' => ['required', 'numeric', 'decimal:0,2', 'between:0.01,10000'],
+            ...WeighedFoodLog::rules(),
         ]);
         if (isset($data['consumed_at'])) {
             $zone = $data['timezone'] ?? 'Asia/Amman';

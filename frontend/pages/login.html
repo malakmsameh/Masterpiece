@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><script id="tabkha-locale-bootstrap">(function(){try{var l=localStorage.getItem("tabkha_language")||localStorage.getItem("sahtein_language")||"ar";if(l!=="en"&&l!=="ar")l="ar";var h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";h.dataset.language=l;if(l==="ar"){h.dataset.localePending="true";setTimeout(function(){h.dataset.localePending="false"},4000);}}catch(e){}})();</script>
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer-when-downgrade">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tabkha - Sign In</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,11 +11,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-align">
+    <link rel="stylesheet" href="../css/login.css?v=20261231-checklist">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+<link rel="stylesheet" href="../css/account-security.css?v=20261231-security">
 </head>
 <body class="account-entry"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <main class="account-shell">
@@ -96,13 +98,13 @@
 
             <!-- Password requirements checklist -->
             <ul class="pw-checklist" id="pwChecklist">
-                <li data-rule="length"><i class="fa-regular fa-circle-check"></i> Password must be at least 8 characters.</li>
-                <li data-rule="number"><i class="fa-regular fa-circle-check"></i> Have at least 1 number.</li>
-                <li data-rule="special"><i class="fa-regular fa-circle-check"></i> Contain at least 1 special character ((!@#$%&))</li>
+                <li data-rule="length"><i class="fa-regular fa-circle-check"></i> At least 8 characters</li>
+                <li data-rule="number"><i class="fa-regular fa-circle-check"></i> At least one number</li>
+                <li data-rule="special"><i class="fa-regular fa-circle-check"></i> At least one special character</li>
             </ul>
             <div class="pw-match" id="pwMatch">
                 <i class="fa-regular fa-circle-check"></i>
-                <span>Passwords match.</span>
+                <span>Passwords match</span>
             </div>
 
             <p class="auth-form-message" role="alert"></p>
@@ -113,16 +115,28 @@
                 Already have an account? <a href="#" data-switch="signin">Sign in</a>
             </p>
         </form>
+        <section class="google-signin" id="googleSignIn" data-no-translate>
+            <div id="googleButton"></div>
+            <button id="googleUnavailable" type="button" class="btn btn-outline" disabled><i class="fa-brands fa-google"></i> Sign in with Google</button>
+            <p id="googleNotice" class="text-muted" role="status"></p>
+            <form id="googleComplete" hidden>
+                <p id="googleExplanation"></p>
+                <div id="googlePasswordGroup"><label for="googlePassword"></label><input class="input-field" id="googlePassword" type="password" autocomplete="current-password"></div>
+                <div id="googleCodeGroup"><label for="googleCode"></label><input class="input-field" id="googleCode" type="text" autocomplete="one-time-code" maxlength="40" dir="ltr"></div>
+                <div class="security-actions"><button class="btn btn-primary" type="submit"></button><button class="btn btn-outline" type="button" id="googleCancel"></button></div>
+            </form>
+        </section>
         <p class="form-helper" style="text-align:center;margin:16px auto 0;">Administrator? <a href="admin-login.html">Admin sign in</a></p>
     </div>
         </div>
     </main>
 
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-	 <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+	 <script src="../javascript/lang.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-calendar"></script>
 
     <script src="../javascript/auth-presentation.js"></script>
+    <script src="../javascript/account-security.js?v=20261231-tone"></script>
     <script src="../javascript/login.js?v=20261227-weekly"></script>
 </body>
 </html>

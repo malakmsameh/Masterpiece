@@ -16,17 +16,23 @@ final class WeeklyPlannerAccess
         return (bool) preg_match('/^tabkha_demo_[a-z0-9]{1,32}$/', DB::connection()->getDatabaseName());
     }
 
+    public function activeMemberships(?Carbon $at = null)
+    {
+        $at ??= now();
+        return DB::table('subscriptions as s')
+            ->join('subscription_plans as p','p.id','=','s.subscription_plan_id')
+            ->join('plan_features as pf','pf.subscription_plan_id','=','p.id')
+            ->join('features as f','f.id','=','pf.feature_id')
+            ->where('s.status','active')->where('p.is_active',true)
+            ->where('f.slug',self::FEATURE)->where('s.start_date','<=',$at)
+            ->where(fn ($q) => $q->whereNull('s.end_date')->orWhere('s.end_date','>',$at));
+    }
+
     public function status(User $user, ?Carbon $at = null): array
     {
         $at ??= now();
         $period = $at->copy()->startOfWeek(Carbon::MONDAY);
-        $membership = DB::table('subscriptions as s')
-            ->join('subscription_plans as p','p.id','=','s.subscription_plan_id')
-            ->join('plan_features as pf','pf.subscription_plan_id','=','p.id')
-            ->join('features as f','f.id','=','pf.feature_id')
-            ->where('s.user_id',$user->id)->where('s.status','active')->where('p.is_active',true)
-            ->where('f.slug',self::FEATURE)->where('s.start_date','<=',$at)
-            ->where(fn ($q) => $q->whereNull('s.end_date')->orWhere('s.end_date','>',$at))
+        $membership = $this->activeMemberships($at)->where('s.user_id',$user->id)
             ->orderByDesc('pf.usage_limit')->first(['p.name','s.end_date','pf.usage_limit']);
         $limit = $membership ? max(1, min(50, (int) ($membership->usage_limit ?? 5))) : 1;
         $used = (int) DB::table('weekly_planner_usage')->where('user_id',$user->id)

@@ -17,12 +17,18 @@ class AdminAuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'code' => ['nullable', 'string', 'max:40'],
         ]);
 
         $admin = Admin::where('email', $credentials['email'])->first();
 
         if (! $admin || ! $admin->is_active || ! Hash::check($credentials['password'], $admin->password)) {
             return response()->json(['message' => 'The provided credentials are incorrect.'], 401);
+        }
+
+        $security = app(\App\Services\AccountSecurity::class);
+        if ($security->enabled($admin) && (empty($credentials['code']) || ! $security->verify($admin, $credentials['code']))) {
+            return response()->json(['requires_two_factor'=>true,'message'=>'Enter a valid authenticator or recovery code.'], empty($credentials['code']) ? 200 : 422);
         }
 
         $token = $admin->createToken(

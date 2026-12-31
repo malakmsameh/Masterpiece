@@ -222,3 +222,10 @@ html[dir="rtl"] .planner-period-controls svg { transform: scaleX(-1); }
     .meal-planner-reference .calendar-day-group .meal-agenda-photo { inline-size: 48px; flex-basis: 48px; block-size: 43px; }
     .calendar-log-meal { padding-inline: 6px; margin: 0; gap: 3px; font-size: .72rem; white-space: nowrap; }
 }
+
+.calendar-date-strip{gap:7px;padding:7px;border-radius:16px;background:var(--bg-cream)}
+.calendar-date-strip .calendar-day-open{background:var(--bg-white);border:1px solid var(--border-color);border-radius:12px;min-height:74px;gap:3px}
+.calendar-date-strip .calendar-day-open[data-planned="true"]{border-color:var(--accent-green-light)}
+.calendar-date-strip .calendar-day-open[aria-current="date"]{outline:1px solid var(--accent-green);outline-offset:-1px}
+.calendar-date-strip .calendar-day-open[aria-pressed="true"]{background:var(--action-bg);color:var(--action-text);border-color:transparent;box-shadow:0 4px 12px #17372b20}
+@media(max-width:540px){.calendar-date-strip{gap:3px;padding:4px}.calendar-date-strip .calendar-day-open{min-height:59px;border-radius:8px;gap:1px}}

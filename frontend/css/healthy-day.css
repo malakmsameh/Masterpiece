@@ -301,9 +301,9 @@
 .food-diary-week button[aria-pressed="true"] { border-color:var(--accent-green); background:var(--accent-green-light); }
 .food-diary-week button:disabled,.diary-arrow:disabled { opacity:.5; }
 .food-diary-week small,.food-diary-day-number { font-size:.76rem; }
-#foodDiary .food-diary-detail { justify-content:flex-start; align-items:center; margin-block:9px; gap:7px 12px; flex-wrap:wrap; }
-#foodDiary .food-diary-detail h3 { font-size:1rem; }
-#foodDiary .food-log-empty { padding:12px; margin:0; border-style:dashed; text-align:start; }
+.meals-section .food-diary-detail { justify-content:flex-start; align-items:center; margin-block:9px; gap:7px 12px; flex-wrap:wrap; }
+.meals-section .food-diary-detail h3 { font-size:1rem; }
+.meals-section .food-log-empty { padding:12px; margin:0; border-style:dashed; text-align:start; }
 #foodSelectedTotals { margin-block-end:8px; }
 #foodSelectedTotals .daily-nutrients { margin:0; }
 #foodPlanHint { margin:0; }
@@ -334,3 +334,72 @@
     .healthy-day-reference .food-log-card .food-heading { grid-template-columns: minmax(0, 1fr) auto; }
     .healthy-day-reference .food-log-card .food-log-actions { grid-column: 1 / -1; }
 }
+
+/* One diary date controls all recorded totals; reuse the existing log form. */
+.food-manual-macros { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.food-manual-macros label { display:grid; gap:4px; min-width:0; }
+#foodManualHint { margin:8px 0; }
+.healthy-day-reference #foodDiary { margin-block-end:12px; }
+.healthy-day-reference .summary-grid { margin-block-end:0; }
+@media(max-width:520px) { .food-manual-macros { grid-template-columns:1fr; } }
+
+/* Journal and weekly overview reuse the diary cards, nutrients and input styles. */
+#dailyCheckIn { scroll-margin-block-start:90px; }
+.journal-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:12px; align-items:start; }
+.healthy-day-reference .journal-card { padding:16px; border-radius:14px; }
+.journal-head { display:flex; align-items:start; justify-content:space-between; gap:8px; }
+.journal-card h3 { margin:0 0 4px; font-size:1.08rem; }
+.journal-card .text-muted { font-size:.82rem; }
+#weeklyProgress { margin-block-start:10px; }
+#weeklyProgress[hidden], #journalForm[hidden], #journalDelete[hidden], #journalOpen[hidden] { display:none; }
+.healthy-day-reference #weeklyProgress .weekly-progress-grid { grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0 0; }
+.weekly-progress-grid small { display:block; font-size:.72rem; color:var(--text-muted); font-weight:400; }
+.routine-list { list-style:none; padding:0; margin:10px 0 0; display:grid; gap:0; }
+.routine-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-block-end:1px solid var(--border-color); font-size:.85rem; }
+.routine-list li:last-child { border:0; padding-block-end:0; }
+.routine-list strong { color:var(--accent-green); font-weight:600; text-align:end; }
+#journalSummary { margin:10px 0; font-size:.88rem; overflow-wrap:anywhere; }
+#journalSummary p { white-space:pre-wrap; }
+#journalForm { display:grid; gap:10px; }
+#journalForm label { font-size:.83rem; }
+#journalForm :is(.food-log-pair label,.journal-note) { display:grid; gap:4px; min-inline-size:0; }
+#journalForm .input-field { width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--border-color); border-radius:9px; font:inherit; font-size:.86rem; }
+#journalForm textarea { resize:vertical; }
+.journal-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.journal-actions .btn, #journalOpen { min-block-size:38px; padding:5px 12px; font-size:.83rem; }
+.journal-status { margin:8px 0 0; }
+.journal-status:empty { display:none; }
+@media(max-width:700px) { .journal-grid { grid-template-columns:1fr; } .healthy-day-reference #weeklyProgress .weekly-progress-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Photo logging shares the existing ingredient editor and nutrient preview. */
+.food-photo-panel { padding:12px; border:1px solid var(--border-color); border-radius:12px; background:var(--bg-cream); }
+.food-photo-panel h3 { font-size:1rem; margin:0; }
+.food-photo-panel p { font-size:.82rem; margin:4px 0 8px; }
+.photo-plus-badge { color:var(--accent-green); background:var(--accent-green-light); border-radius:99px; font-size:.7rem; font-weight:700; padding:2px 7px; }
+.food-photo-actions { display:flex; gap:8px; flex-wrap:wrap; margin-block:8px; }
+.food-photo-actions label { cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.food-photo-file { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+.food-photo-actions label:has(+ input:focus-visible) { outline:2px solid var(--accent-green); outline-offset:2px; }
+#foodPhotoImage:not([hidden]) { display:block; max-inline-size:100%; inline-size:240px; max-block-size:180px; object-fit:contain; border-radius:12px; margin-block:8px; }
+.food-photo-confirm:not([hidden]) { display:flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--border-color); border-radius:10px; }
+.food-photo-confirm input { accent-color:var(--accent-green); }
+.food-photo-detected { grid-column:1 / -1; color:var(--text-muted); font-size:.75rem; }
+.healthy-day-reference .food-ingredient-row > button { align-self:end; justify-self:start; }
+#foodPhotoStatus:empty { display:none; }
+
+#foodPhotoVideo { display:block; max-inline-size:100%; inline-size:320px; max-block-size:220px; background:var(--text-main); border-radius:12px; }
+#foodPhotoLive[hidden] { display:none; }
+
+/* Optional activity ideas use the existing check-in rather than another tracker. */
+.movement-ideas{border:1px solid var(--border-color);background:var(--bg-cream);border-radius:12px;padding:12px;display:grid;gap:7px;margin-block:8px}
+.movement-ideas strong{color:var(--accent-green);font-size:.86rem}
+.movement-ideas p{font-size:.77rem;color:var(--text-muted);line-height:1.5;margin:0}
+.movement-picks{display:flex;gap:6px;flex-wrap:wrap}
+.movement-picks>span{font-size:.75rem;border:1px solid var(--border-color);color:var(--accent-green);background:var(--bg-white);border-radius:20px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px}
+
+.food-diary-week{padding:6px;background:var(--bg-cream);border:1px solid var(--border-color);border-radius:15px}
+.food-diary-week button{border-radius:11px;align-content:center;justify-items:center;text-align:center;min-block-size:65px}
+.food-diary-week button[aria-pressed="true"]{background:var(--action-bg,#234b3d);color:var(--action-text,#fff);border-color:transparent;box-shadow:0 4px 9px #17372b1c}
+.food-diary-week button[aria-pressed="true"] small{color:inherit}
+@media(max-width:680px){.food-diary-week{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px}.food-diary-week button{padding:3px 1px;min-height:54px;font-size:.68rem}.food-diary-week small{font-size:.61rem}}
+@media(max-width:345px){.food-diary-week{grid-template-columns:repeat(4,minmax(0,1fr))}}

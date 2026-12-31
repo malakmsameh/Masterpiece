@@ -9,11 +9,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-align">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
     <link rel="stylesheet" href="../css/admin-refresh.css?v=1">
+<link rel="stylesheet" href="../css/account-security.css?v=20261231-security">
 </head>
 <body class="admin-signin">
     <a class="skip-to-content" href="#main-content">Skip to content</a>
@@ -43,11 +44,13 @@
             <div class="admin-signin-visitor"><a href="login.html"><span class="admin-signin-arrow" aria-hidden="true"></span><span>User sign in</span></a></div>
         </section>
     </main>
-    <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/lang.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-calendar"></script>
     <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-presentation.js"></script>
+    <script src="../javascript/account-security.js?v=20261231-tone"></script>
     <script>
+        const factor = window.TabkhaSecurity.loginField(document.getElementById("adminLogin"));
         document.getElementById('adminLogin').addEventListener('submit', async function (event) {
             event.preventDefault();
             const form = event.currentTarget;
@@ -58,7 +61,10 @@
             button.classList.add('form-busy');
             form.setAttribute('aria-busy', 'true');
             try {
-                await AdminApi.login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+                const result = await AdminApi.login(document.getElementById('email').value.trim(), document.getElementById('password').value, factor.code());
+                if (result.requires_two_factor) {
+                    form.removeAttribute('aria-busy'); button.classList.remove('form-busy'); button.disabled=false; factor.show(); return;
+                }
                 const target = new URLSearchParams(location.search).get('return');
                 const safe = target && /^admin-[a-z0-9-]+\.html(?:[?#][^\r\n]*)?$/i.test(target) && !/^admin-login\.html(?:[?#]|$)/i.test(target);
                 location.replace(window.TabkhaRoutes
@@ -66,7 +72,7 @@
                     : (safe ? target : 'admin-dashboard.html'));
             } catch (failure) {
                 const ar = window.SahteinLang?.isArabic();
-                error.textContent = failure.status === 429
+                error.textContent = factor.visible() && failure.status === 422 ? window.TabkhaSecurity.t('Check your verification code or use a recovery code.','تأكدي من رمز التحقق أو استخدمي رمز الاسترداد.') : failure.status === 429
                     ? (ar ? 'محاولات كثيرة. جرّبي بعد شوي.' : 'Too many attempts. Wait a moment and retry.')
                     : (failure.status === 401 || failure.status === 422
                         ? (ar ? 'تأكّدي من البريد الإلكتروني وكلمة المرور.' : 'Check the email address and password.')

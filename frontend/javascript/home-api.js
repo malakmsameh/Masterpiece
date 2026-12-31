@@ -1,67 +1,24 @@
-(function () {
-    'use strict';
-
-    const api = window.SahteinApi;
-    const featured = document.getElementById('homeFeatured');
-    const recipes = document.getElementById('homeRecipeGrid');
-    const heroScroll = document.querySelector('.home-hero-scroll');
-    const more = document.getElementById('homeMoreRecipes');
-    const cuisines = document.getElementById('homeCuisineGrid');
-    const siteBase = api.base.replace(/\/api\/?$/, '');
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[char]));
-    const local = (row, field = 'name') => window.SahteinLang?.value(row, field) ?? '';
-
-    function recipeCard(recipe, lead = false) {
-        const image = !recipe.image ? '' : /^https?:\/\//i.test(recipe.image)
-            ? recipe.image
-            : siteBase + '/' + recipe.image.replace(/^\/+/, '');
-        const title = local(recipe, 'title');
-        const category = local(recipe.category);
-        const time = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-
-        return `<a href="pages/recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="home-recipe${lead ? ' home-recipe-lead' : ''}">
-            <div class="home-recipe-media">
-                ${image ? `<img src="${esc(image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-            </div>
-            <div class="home-recipe-copy">
-                <div class="home-recipe-meta">
-                    ${category ? `<span class="section-label notranslate">${esc(category)}</span>` : ''}
-                    ${time > 0 ? `<span class="home-recipe-time"><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${esc(time)}</bdi> <span>minutes</span></span>` : ''}
-                </div>
-                <h3 class="notranslate">${esc(title)}</h3>
-                ${lead && local(recipe, 'description') ? `<p class="notranslate">${esc(local(recipe, 'description'))}</p>` : ''}
-            </div>
-        </a>`;
-    }
-
-    function message(host, copy) {
-        const element = document.createElement('p');
-        element.className = 'home-empty';
-        element.textContent = copy;
-        host.replaceChildren(element);
-    }
-
-    api.request('/recipes?page=1').then(({data = []}) => {
-        if (!data.length) return;
-        recipes.innerHTML = data.slice(0, 3).map((recipe, index) => recipeCard(recipe, index === 0)).join('');
-        const additional = data.slice(3, 7);
-        more.innerHTML = additional.map(recipe => recipeCard(recipe)).join('');
-        more.hidden = additional.length === 0;
-        featured.hidden = false;
-        heroScroll?.setAttribute('href', '#homeFeatured');
-    }).catch(() => { featured.hidden = true; });
-
-    api.request('/lookups?groups=categories').then(({categories = []}) => {
-        const visible = categories
-            .map(category => ({ id: category.id, name: (local(category) || '').trim() }))
-            // Keep the legacy test category off the homepage without deleting stored data.
-            .filter(category => category.name && category.name.toLowerCase() !== 'rr');
-        if (!visible.length) {
-            message(cuisines, 'No cuisines have been added yet.');
-            return;
-        }
-        cuisines.innerHTML = visible.map(category => `<a class="home-cuisine-link" href="pages/recipes.html?category_id=${encodeURIComponent(category.id)}"><span class="notranslate">${esc(category.name)}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>`).join('');
-    }).catch(() => message(cuisines, 'Cuisines could not be loaded.'));
+(() => {
+'use strict';
+const api=window.SahteinApi,{t,number,href,recipeSearch,lang}=window.TabkhaHome,$=id=>document.getElementById(id);
+const siteBase=api.base.replace(/\/api\/?$/,'');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const local=(row,field='name')=>window.SahteinLang?.value(row,field)??'';
+const image=recipe=>!recipe.image?'':/^https?:\/\//i.test(recipe.image)?recipe.image:siteBase+'/'+recipe.image.replace(/^\/+/, '');
+const link=recipe=>href('pages/recipe-detail.html?id='+encodeURIComponent(recipe.id));
+const mins=recipe=>Number(recipe.preparation_time||0)+Number(recipe.cooking_time||0);
+const value=(recipe,key)=>recipe[key+'_per_serving']==null?null:Number(recipe[key+'_per_serving']);
+const macros=['protein','carbs','fat'], valid=r=>r.nutrition_status==='estimated'&&['calories',...macros].every(k=>value(r,k)!==null&&Number.isFinite(value(r,k)));
+function thumbnail(el,r){const src=image(r);el.hidden=!src;if(src){el.src=src;el.onerror=()=>el.hidden=true;}}
+function meta(r){return [value(r,'calories')!==null?number(value(r,'calories'))+' '+t('kcal'):null,mins(r)>0?number(mins(r))+' '+t('minutes'):null].filter(Boolean).join(' · ');}
+function recipeCard(r,index){const img=image(r),category=local(r.category),kcal=value(r,'calories'),time=mins(r);return '<a class="home-recipe" href="'+esc(link(r))+'"><div class="home-recipe-media">'+(img?'<img src="'+esc(img)+'" loading="'+(index<4?'eager':'lazy')+'" alt="" onerror="this.remove()">':'')+(kcal!==null?'<span class="recipe-kcal">'+esc(number(kcal))+' '+esc(t('kcal'))+'</span>':'')+'</div><div class="home-recipe-copy"><div class="home-recipe-meta"><span>'+esc(category)+'</span>'+(time?'<span><i class="fa-regular fa-clock" aria-hidden="true"></i> '+esc(number(time))+' '+esc(t('minutes'))+'</span>':'')+'</div><h3>'+esc(local(r,'title'))+'</h3><span class="recipe-view">'+esc(t('viewRecipe'))+' <i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></span></div></a>';}
+function paintNutrition(r){if(!valid(r))return;$('heroNutrition').hidden=false;$('heroKcal').textContent=number(value(r,'calories'));const total=4*value(r,'protein')+4*value(r,'carbs')+9*value(r,'fat');if(total>0){const p=4*value(r,'protein')/total*100,c=p+4*value(r,'carbs')/total*100;$('heroRing').style.background='conic-gradient(#a9cf9f 0 '+p+'%, #dea775 '+p+'% '+c+'%, #e8d9b2 '+c+'% 100%)';}
+$('heroMacroList').innerHTML=macros.map(k=>'<span class="macro-line macro-'+k+'"><i aria-hidden="true"></i><span>'+esc(t(k))+'</span><b>'+esc(number(value(r,k),1))+' '+esc(t('gram'))+'</b></span>').join('');
+$('homeMacroDemo').hidden=false;$('macroRecipeTitle').textContent=local(r,'title');const slider=$('homeServings');function render(){const n=Number(slider.value);$('homeServingsValue').textContent=number(n);$('homeMacroValues').innerHTML=['calories',...macros].map(k=>'<span><strong>'+esc(number(value(r,k)*n,k==='calories'?0:1))+(k==='calories'?'':'<small> '+esc(t('gram'))+'</small>')+'</strong><small>'+esc(t(k==='calories'?'kcal':k))+'</small></span>').join('');}slider.addEventListener('input',render);render();}
+function paintHero(r){$('heroShowcase').hidden=false;$('heroDish').href=link(r);$('heroDishTitle').textContent=local(r,'title');$('heroDishMeta').textContent=meta(r);thumbnail($('heroDishImage'),r);paintNutrition(r);}
+function paintWeek(recipes){if(!recipes.length)return;$('homeWeekPreview').hidden=false;const days=$('homeWeekDays');days.setAttribute('aria-label',t('weekSample'));const short=new Intl.DateTimeFormat(lang()==='en'?'en':'ar-JO',{weekday:'short'}),long=new Intl.DateTimeFormat(lang()==='en'?'en':'ar-JO',{weekday:'long'});const dates=Array.from({length:7},(_,i)=>new Date(2026,0,3+i,12));dates.forEach((date,i)=>{const b=document.createElement('button');b.type='button';b.textContent=lang()==='ar'?['سبت','أحد','اثن','ثلا','أرب','خمي','جمع'][i]:short.format(date);b.setAttribute('aria-label',long.format(date));b.addEventListener('click',()=>show(i));days.append(b);});function show(i){const r=recipes[i%recipes.length];[...days.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));$('homeWeekDay').textContent=long.format(dates[i]);$('homeWeekMeal').href=link(r);$('homeWeekTitle').textContent=local(r,'title');$('homeWeekInfo').textContent=meta(r);thumbnail($('homeWeekImage'),r);}show(0);}
+async function loadRecipes(){try{const {data=[]}=await api.request('/recipes?per_page=20');if(!data.length)return;const regional=data.filter(r=>/jordan|levant|أردن|اردن|شام/i.test(local(r.category)));const ordered=[...regional,...data.filter(r=>!regional.includes(r))];const lead=ordered.find(r=>valid(r)&&/fattet|فتة|فتّة/i.test(local(r,'title')))||ordered.find(valid)||ordered[0];paintHero(lead);paintWeek(ordered);$('homeRecipeGrid').innerHTML=ordered.slice(0,8).map(recipeCard).join('');$('homeFeatured').hidden=false;}catch(_){$('homeFeatured').hidden=true;}}
+const cuisines=$('homeCuisineGrid');api.request('/lookups?groups=categories').then(({categories=[]})=>{const rows=categories.map(r=>({id:r.id,name:local(r).trim()})).filter(r=>r.name&&r.name.toLowerCase()!=='rr');cuisines.innerHTML=rows.length?rows.map(r=>'<a class="home-cuisine-link" href="'+esc(href('pages/recipes.html?category_id='+encodeURIComponent(r.id)))+'"><span>'+esc(r.name)+'</span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a>').join(''):'<p>'+esc(t('none'))+'</p>';}).catch(()=>cuisines.textContent=t('error'));
+const pantry=$('homePantryChoices');let request=0;pantry.querySelectorAll('button').forEach(btn=>{btn.setAttribute('aria-pressed','false');btn.addEventListener('click',async()=>{const current=++request,term=t(btn.dataset.pantryKey);pantry.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));$('homePantryResult').href=recipeSearch(term);$('homePantryCount').removeAttribute('data-home-copy');$('homePantryCount').textContent=t('loading');try{const {total=0}=await api.request('/recipes?per_page=1&search='+encodeURIComponent(term));if(current===request)$('homePantryCount').textContent=number(total)+' '+t('pantryMatches');}catch(_){if(current===request)$('homePantryCount').textContent=t('allRecipes');}});});
+loadRecipes();
 })();

@@ -4,7 +4,7 @@
     const api = window.SahteinApi;
     const $ = id => document.getElementById(id);
     const say = (message, error) => window.showToast?.(message, error);
-    const text = (en, ar) => window.SahteinLang?.isArabic() ? ar : en;
+    const text = (en, ar) => window.SahteinLang?.uiCopy?.(en,ar) ?? (window.SahteinLang?.isArabic()?ar:en);
     const goalCaption = () => $('prefDiet').selectedOptions[0]?.textContent;
     function setOptions(id, items, selectedIds) {
         const selected = new Set(selectedIds.map(String));
@@ -20,12 +20,20 @@
         if ($('profLastName')) $('profLastName').value = last;
         if ($('profEmail')) $('profEmail').value = user.email || '';
         if ($('profPhone')) $('profPhone').value = user.phone || '';
+        if ($('profArabicStyle')) $('profArabicStyle').value=user.arabic_style||'formal';
         if ($('profileName')) $('profileName').textContent = user.name || 'Your profile';
         const initials = [first, last].filter(Boolean).map(name => name[0]).join('').toUpperCase() || '?';
         ['avatarPreview','profileAvatar'].forEach(id => { if ($(id)) $(id).textContent = initials; });
         try { localStorage.setItem('sahtein_user', JSON.stringify(user)); } catch (_) {}
     }
 
+    $('profArabicStyle')?.addEventListener('change',async event=>{
+        const select=event.target;const prior=api.user()?.arabic_style||'formal';select.disabled=true;
+        try{const {user}=await api.request('/user',{method:'PATCH',body:{arabic_style:select.value}});
+            setIdentity(user);window.SahteinLang?.rememberArabicStyle?.(user.arabic_style,user.gender);
+            say(text('Your writing style was saved.','تم حفظ أسلوب اللغة.'));
+        }catch(error){select.value=prior;say(error.message,true);}finally{select.disabled=false;}
+    });
     function setProfile(profile) {
         profile = profile || {};
         if ($('prefCaloriesView')) $('prefCaloriesView').textContent = profile.daily_calorie_target ? `${profile.daily_calorie_target} kcal` : 'Not set';

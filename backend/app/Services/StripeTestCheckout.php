@@ -12,7 +12,7 @@ final class StripeTestCheckout
     public function configured(): bool
     {
         return preg_match('/^tabkha_demo_[a-z0-9]{1,32}$/', DB::connection()->getDatabaseName())
-            && preg_match('/^(sk|rk)_test_[A-Za-z0-9]{16,}$/D', (string) config('tabkha_billing.key'))
+            && preg_match('/^(?:sk|rk|rkcs)_test_[A-Za-z0-9_]{16,}$/D', (string) config('tabkha_billing.key'))
             && str_starts_with((string) config('tabkha_billing.webhook'), 'whsec_')
             && preg_match('~^http://(?:localhost|127\.0\.0\.1):[0-9]{1,5}$~D', (string) config('tabkha_billing.origin'));
     }
@@ -24,10 +24,7 @@ final class StripeTestCheckout
             ->withHeaders(['Stripe-Version' => '2025-03-31.basil'])
             ->connectTimeout(4)->timeout(10)->withoutRedirecting();
         if ($idempotencyKey) $http = $http->withHeader('Idempotency-Key', $idempotencyKey);
-        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA') &&
-            !is_readable((string) ini_get('curl.cainfo'))) {
-            $http = $http->withOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);
-        }
+        $http = $http->withOptions(OutboundTls::options());
         try {
             $url = 'https://api.stripe.com/v1/'.$path;
             $response = $method === 'GET' ? $http->get($url, $parameters) : $http->post($url, $parameters);

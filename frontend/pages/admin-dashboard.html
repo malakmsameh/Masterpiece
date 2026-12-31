@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-align">
+    <link rel="stylesheet" href="../css/admin-dashboard.css?v=20261231-engagement2">
     <link rel="stylesheet" href="../css/admin-api.css?v=20261220-2">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261226-admin-sidebar-1">
@@ -31,6 +31,27 @@
                 <div class="stat-card"><span class="number" data-stat="users_count">—</span><span class="label">Registered Members</span></div>
                 <div class="stat-card"><span class="number" data-stat="published_recipes_count">—</span><span class="label">Published Recipes</span></div>
             </div>
+            <section id="engagementReport" aria-labelledby="engagementTitle" data-no-translate>
+                <div class="engagement-heading">
+                    <div><span class="section-label" data-eng="kicker">Member insights</span><h2 id="engagementTitle" data-eng="title">User engagement</h2><p id="engagementPeriod" class="text-muted" aria-live="polite"></p></div>
+                    <div class="engagement-filter" role="group" aria-label="Reporting period">
+                        <button type="button" data-eng-days="7" aria-pressed="true" data-eng="seven">7 days</button>
+                        <button type="button" data-eng-days="30" aria-pressed="false" data-eng="thirty">30 days</button>
+                    </div>
+                </div>
+                <div class="stat-grid engagement-kpis">
+                    <div class="stat-card"><span class="label" data-eng="engaged">Engaged members</span><strong class="number" data-eng-stat="engaged_members">—</strong><small data-eng="engagedHint">Used at least one tracked feature</small></div>
+                    <div class="stat-card"><span class="label" data-eng="repeat">Repeat members</span><strong class="number" data-eng-stat="repeat_members">—</strong><small data-eng="repeatHint">Recorded activity on 2+ days</small></div>
+                    <div class="stat-card"><span class="label" data-eng="new">New members</span><strong class="number" data-eng-stat="new_members">—</strong><small id="engagementOnboarding">—</small></div>
+                    <div class="stat-card"><span class="label" data-eng="plus">Active Plus now</span><strong class="number" data-eng-stat="active_plus">—</strong><small data-eng="plusHint">Includes demo trials and test plans</small></div>
+                </div>
+                <div class="admin-chart-grid engagement-grid">
+                    <article class="table-container admin-chart-card"><h3 data-eng="trend">Members who recorded activity</h3><div class="admin-chart-wrap"><canvas id="engagementDailyChart" aria-label="Daily engaged members"></canvas></div><p id="engagementTrendNote" class="text-muted" data-eng="trendHint">Distinct members per day; not page visits.</p></article>
+                    <article class="table-container admin-chart-card"><h3 data-eng="adoption">Feature usage</h3><p class="text-muted" data-eng="adoptionHint">Unique members · recorded actions</p><ul id="engagementFeatures" class="engagement-features"></ul></article>
+                </div>
+                <p class="text-muted engagement-note" data-eng="privacy">Based on saved records, not browsing history. Deleted records no longer count; journal content, calories and personal health details are never included. Dates use UTC.</p>
+                <p id="engagementStatus" role="status" class="text-muted"></p>
+            </section>
             <section class="admin-chart-grid" aria-label="Recipe analytics">
                 <article class="table-container admin-chart-card"><h3>Recipes by status</h3><div class="admin-chart-wrap"><canvas id="recipeStatusChart" aria-label="Recipes by status chart"></canvas></div></article>
                 <article class="table-container admin-chart-card"><h3>Recipes by category</h3><div class="admin-chart-wrap"><canvas id="recipeCategoryChart" aria-label="Recipes by category chart"></canvas></div></article>
@@ -49,10 +70,10 @@
             </div>
         </main>
     </div>
-    <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261220-1"></script>
+    <script src="../javascript/lang.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-calendar"></script>
     <script src="../javascript/admin-api.js?v=admin-review-1"></script>
     <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/admin-connect.js?v=20261220-5"></script>
+    <script src="../javascript/admin-connect.js?v=20261231-engagement2"></script>
 </body>
 </html>

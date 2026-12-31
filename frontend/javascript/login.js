@@ -185,6 +185,7 @@
     }
 
     /* ---------- Sign in submit ---------- */
+    const factor = window.TabkhaSecurity.loginField(signinForm);
     if (signinForm) {
         signinForm.addEventListener('submit', async function (e) {
             e.preventDefault();
@@ -192,8 +193,11 @@
             setPending(signinForm, true);
             try {
                 const result = await window.SahteinApi.request('/login', { method: 'POST', body: {
-                    email: $('signin-email').value.trim(), password: $('signin-password').value
+                    email: $('signin-email').value.trim(), password: $('signin-password').value, code: factor.code()
                 }});
+                if (result.requires_two_factor) {
+                    setPending(signinForm,false); factor.show(); return;
+                }
                 window.SahteinApi.saveSession(result);
                 window.location.href = getReturnTarget();
             } catch (error) {
@@ -202,6 +206,79 @@
             }
         });
     }
+
+    /* Google Identity Services uses an official button and verifies its credential on Laravel. */
+    const tr = window.TabkhaSecurity.t, google = $('googleSignIn'), googleForm = $('googleComplete');
+    let challenge = null, googleConfig = null;
+    function googleLabels() {
+        $('googleUnavailable').textContent = tr('Sign in with Google','تسجيل الدخول باستخدام Google');
+        googleForm.querySelector('label[for=googlePassword]').textContent = tr('Your existing account password','كلمة مرور حسابك الحالي');
+        googleForm.querySelector('label[for=googleCode]').textContent = tr('Authenticator or recovery code','رمز التحقق أو الاسترداد');
+        googleForm.querySelector('[type=submit]').textContent = tr('Continue','متابعة');
+        $('googleCancel').textContent = tr('Cancel','إلغاء');
+        if (!googleConfig?.configured) $('googleNotice').textContent = tr('Google sign-in is not configured yet. You can still sign in by email.','تسجيل الدخول باستخدام Google غير مفعّل بعد. يمكنك الدخول بالبريد الإلكتروني.');
+    }
+    function googleDone(result) {
+        window.SahteinApi.saveSession(result);
+        location.href = result.new_account ? 'planner-setup.html?return='+encodeURIComponent(getReturnTarget()) : getReturnTarget();
+    }
+    async function onGoogleCredential(response) {
+        try {
+            const result = await window.SahteinApi.request('/login/google',{method:'POST',body:{credential:response.credential,nonce:googleConfig.nonce}});
+            if (!result.challenge) return googleDone(result);
+            challenge = result.challenge;
+            $('googlePasswordGroup').hidden = !result.requires_password;
+            $('googlePassword').required = result.requires_password;
+            $('googleCodeGroup').hidden = !result.requires_two_factor;
+            $('googleCode').required = result.requires_two_factor;
+            $('googleExplanation').textContent = result.requires_password
+                ? tr('An existing account uses this email. Confirm its password to connect Google.','يوجد حساب بهذا البريد. أكّدي كلمة مروره لربطه بحساب Google.')
+                : tr('Complete your two-factor verification.','أكملي التحقق بخطوتين.');
+            googleForm.hidden=false;
+            $('googleNotice').textContent='';
+        } catch (_) {
+            $('googleNotice').textContent=tr('Google sign-in could not be verified. Reload and try again.','تعذر التحقق من تسجيل الدخول. أعيدي تحميل الصفحة وحاولي مرة أخرى.');
+        }
+    }
+    async function initGoogle() {
+        googleLabels();
+        try {
+            googleConfig=await window.SahteinApi.request('/login/google/config');
+            if (!googleConfig.configured) return;
+            const script=document.createElement('script');
+            script.src='https://accounts.google.com/gsi/client'; script.async=true;
+            script.onload=()=>{
+                window.google.accounts.id.initialize({client_id:googleConfig.client_id,nonce:googleConfig.nonce,callback:onGoogleCredential,auto_select:false});
+                $('googleUnavailable').hidden=true; $('googleNotice').textContent='';
+                window.google.accounts.id.renderButton($('googleButton'),{theme:'outline',size:'large',text:'continue_with',locale:document.documentElement.lang});
+                // A newly created OAuth client can take time to become available.
+                setTimeout(()=>{
+                    if (!$('googleButton').querySelector('iframe')) {
+                        $('googleUnavailable').hidden=false;
+                        $('googleUnavailable').disabled=false;
+                        $('googleUnavailable').textContent=tr('Retry Google sign-in','إعادة محاولة تسجيل الدخول باستخدام Google');
+                        $('googleNotice').textContent=tr('Google is not ready for this site yet. Try again in a few minutes, or sign in by email.','خدمة Google غير جاهزة لهذا الموقع بعد. حاولي بعد دقائق أو سجّلي الدخول بالبريد الإلكتروني.');
+                        $('googleUnavailable').onclick=()=>location.reload();
+                    }
+                },6500);
+            };
+            script.onerror=()=>{$('googleNotice').textContent=tr('Google is unavailable. Try signing in by email.','Google غير متاح. جرّبي تسجيل الدخول بالبريد الإلكتروني.');};
+            document.head.append(script);
+        } catch (_) {}
+    }
+    googleForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=googleForm.querySelector('[type=submit]'); button.disabled=true;
+        try {
+            const result=await window.SahteinApi.request('/login/google/complete',{method:'POST',body:{challenge,password:$('googlePassword').value,code:$('googleCode').value}});
+            googleDone(result);
+        } catch (_) {
+            $('googleNotice').textContent=tr('Check your password and code, or reload to try again.','تأكدي من كلمة المرور والرمز أو أعيدي تحميل الصفحة للمحاولة مجدداً.');
+        } finally {button.disabled=false;}
+    });
+    $('googleCancel').addEventListener('click',()=>{challenge=null;googleForm.reset();googleForm.hidden=true; location.reload();});
+    window.addEventListener('tabkha:language-changed',googleLabels);
+    initGoogle();
 
     /* ---------- Sign up submit ---------- */
     if (signupForm) {

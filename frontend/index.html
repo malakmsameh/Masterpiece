@@ -10,94 +10,57 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Fixed CSS paths -->
-    <link rel="stylesheet" href="css/shared.css?v=20261228-icon">
+    <link rel="stylesheet" href="css/shared.css?v=20261231-align">
     <link rel="stylesheet" href="css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
     <link rel="apple-touch-icon" sizes="512x512" href="assets/brand/app-icon.png">
     <link rel="stylesheet" href="css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="css/index.css?v=20261228-home">
-    <link rel="stylesheet" href="css/home-hero.css?v=20261228-spacing2">
+    <link rel="stylesheet" href="css/index.css?v=20261231-cinematic-v5">
+    <link rel="stylesheet" href="css/home-hero.css?v=20261231-align">
     <link rel="stylesheet" href="css/footer.css?v=20261227-1">
 </head>
 <body class="home-page"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <header class="site-header" data-public-header></header>
 
+
     <main id="main-content">
-    <section class="container hero home-hero-editorial" aria-labelledby="homeTitle" data-no-translate>
-        <div class="hero-text">
-            <p class="eyebrow" data-hero-copy="eyebrow">من مطابخ الأردن وبلاد الشام</p>
-            <h1 id="homeTitle"><span data-hero-copy="titleA">نكهة</span> <span class="line2" data-hero-copy="titleB">البيت.</span></h1>
-            <p class="hero-lede" data-hero-copy="lede">من قلاية البندورة للفتّة، لاقي الوصفة اللي بتشهّيكي اليوم.</p>
-            <form class="home-search" role="search" action="pages/recipes.html" method="get">
-                <label class="sr-only" for="homeRecipeSearch" data-hero-copy="searchLabel">ابحثي عن وصفة</label>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.6"/><path d="m15 15 4 4"/></svg>
-                <input id="homeRecipeSearch" name="search" type="search" placeholder="جرّبي حمص أو فريكة" maxlength="255">
-                <button class="btn btn-primary" type="submit" data-hero-copy="search">بحث</button>
-            </form>
-            <div class="hero-actions">
-                <a class="home-text-link hero-browse" href="pages/recipes.html"><span data-hero-copy="browse">تصفّحي الوصفات</span><svg class="hero-forward" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
-                <a class="home-text-link hero-create" href="pages/ai-generator.html"><span data-hero-copy="create">ابتكري وصفة</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2c.6 4.7 2.3 6.4 7 7-4.7.6-6.4 2.3-7 7-.6-4.7-2.3-6.4-7-7 4.7-.6 6.4-2.3 7-7Z"/></svg></a>
+        <section class="home-hero-editorial" aria-labelledby="homeTitle" data-no-translate>
+            <div class="hero-image-wrap" aria-hidden="true"><img src="assets/editorial/levantine-table.webp" width="1200" height="1200" fetchpriority="high" alt=""></div>
+            <div class="container home-hero-inner">
+                <div class="hero-text">
+                    <p class="eyebrow"><span class="hero-spark" aria-hidden="true"></span><span data-home-copy="eyebrow"></span></p>
+                    <h1 id="homeTitle"><span data-home-copy="titleA"></span> <span class="line2"><em data-home-copy="titleB"></em> <span data-home-copy="titleC"></span></span></h1>
+                    <p class="hero-lede" data-home-copy="lede"></p>
+                    <form class="home-search" role="search" action="pages/recipes.html" method="get"><label class="sr-only" for="homeRecipeSearch" data-home-copy="searchLabel"></label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.6"/><path d="m15 15 4 4"/></svg><input id="homeRecipeSearch" name="search" type="search" maxlength="255"><button class="btn btn-primary" type="submit" data-home-copy="search"></button></form>
+                    <div class="hero-popular"><span data-home-copy="try"></span><a data-search-key="hummus"></a><a data-search-key="bandora"></a><a data-search-key="freekeh"></a><a data-search-key="fattet"></a></div>
+                    <div class="hero-actions"><a class="btn hero-browse" href="pages/recipes.html"><span data-home-copy="browse"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a><a class="btn hero-plan" href="pages/meal-planner.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span data-home-copy="buildPlan"></span></a></div>
+                    <p class="hero-free"><span aria-hidden="true">✓</span> <span data-home-copy="freeBasics"></span></p>
+                </div>
+                <div class="hero-showcase" id="heroShowcase" hidden>
+                    <a class="hero-dish glass-card" id="heroDish" href="pages/recipes.html"><div class="hero-dish-media"><img id="heroDishImage" alt="" hidden><span class="hero-image-badge" data-home-copy="featured"></span></div><div class="hero-dish-info"><small data-home-copy="fromKitchen"></small><h2 id="heroDishTitle"></h2><div class="hero-dish-meta" id="heroDishMeta"></div><span class="hero-dish-link"><span data-home-copy="viewRecipe"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></span></div></a>
+                    <div class="glass-card hero-nutrition" id="heroNutrition" hidden><div class="hero-ring" id="heroRing" aria-hidden="true"><div><strong id="heroKcal"></strong><small data-home-copy="kcal"></small></div></div><div class="hero-nutrition-copy"><strong data-home-copy="perServing"></strong><div id="heroMacroList" class="hero-macro-list"></div><small data-home-copy="estimate"></small></div></div>
+                </div>
+                <div class="hero-bottom"><a class="home-hero-scroll" href="#homeTools"><span class="hero-scroll-icon" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span><span data-home-copy="scrollTitle"></span></a><button class="hero-motion" id="homeMotionToggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="motionIcon" d="M9 5v14M15 5v14"/></svg><span data-home-copy="pause"></span></button></div>
             </div>
-        </div>
-        <figure class="hero-image-wrap">
-            <div class="hero-image">
-                <img id="homeHeroImage" src="assets/editorial/levantine-table.webp" width="1200" height="1200" fetchpriority="high" alt="حمص وخبز وخضار على سفرة شامية">
+        </section>
+        <div class="home-identity-strip" data-no-translate><div class="container home-identity-inner">
+            <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span data-home-copy="stripJordan"></span></span><span><i class="fa-solid fa-bowl-food" aria-hidden="true"></i><span data-home-copy="stripRecipes"></span></span><span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span data-home-copy="stripPlan"></span></span><span><i class="fa-solid fa-droplet" aria-hidden="true"></i><span data-home-copy="stripTrack"></span></span>
+        </div></div>
+        <section class="container home-section home-tools" id="homeTools" aria-labelledby="toolsTitle" data-no-translate>
+            <div class="home-section-heading"><div><p class="section-label" data-home-copy="toolsKicker"></p><h2 id="toolsTitle" data-home-copy="toolsTitle"></h2><p class="home-section-lede" data-home-copy="toolsLede"></p></div><a class="home-text-link" href="pages/healthy-day.html" data-home-copy="goHealthy"></a></div>
+            <div class="home-bento">
+                <article class="home-tool tool-nutrition"><span class="tool-icon"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i></span><h3 data-home-copy="calTitle"></h3><p data-home-copy="calDesc"></p><div class="tool-preview home-macro-demo" id="homeMacroDemo" hidden><div class="tool-preview-head"><strong id="macroRecipeTitle"></strong><span class="tool-tag" data-home-copy="estimate"></span></div><div class="macro-control"><label for="homeServings" data-home-copy="servings"></label><output id="homeServingsValue" for="homeServings"></output></div><input id="homeServings" type="range" min="1" max="4" value="1" step="1"><div id="homeMacroValues" class="home-macro-values" aria-live="polite"></div></div><a class="tool-cta" href="pages/healthy-day.html"><span data-home-copy="logMeal"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></article>
+                <article class="home-tool tool-planner"><span class="tool-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span><h3 data-home-copy="planTitle"></h3><p data-home-copy="planDesc"></p><div class="tool-preview" id="homeWeekPreview" hidden><div class="tool-preview-head"><strong data-home-copy="weekSample"></strong><span class="tool-tag" data-home-copy="example"></span></div><div class="home-week-days" id="homeWeekDays" role="group" aria-label=""></div><a class="week-meal" id="homeWeekMeal" href="pages/recipes.html"><img id="homeWeekImage" alt="" width="68" height="56" hidden><span><small id="homeWeekDay"></small><strong id="homeWeekTitle"></strong><small id="homeWeekInfo"></small></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></div><a class="tool-cta" href="pages/meal-planner.html"><span data-home-copy="openPlanner"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></article>
+                <article class="home-tool tool-pantry"><span class="tool-icon"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></span><h3 data-home-copy="pantryTitle"></h3><p data-home-copy="pantryDesc"></p><div class="tool-preview pantry-preview"><div class="tool-preview-head"><strong data-home-copy="pantryPrompt"></strong></div><div class="pantry-choices" id="homePantryChoices"><button type="button" data-pantry-key="chickpeas"></button><button type="button" data-pantry-key="eggplant"></button><button type="button" data-pantry-key="tahini"></button><button type="button" data-pantry-key="yogurt"></button><button type="button" data-pantry-key="lemon"></button></div><a class="pantry-result" id="homePantryResult" href="pages/recipes.html" aria-live="polite"><span id="homePantryCount" data-home-copy="pantryChoose"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></div><a class="tool-cta" href="pages/ai-generator.html"><span data-home-copy="create"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></article>
             </div>
-            <figcaption class="hero-caption">
-                <span class="hero-caption-rule" aria-hidden="true"></span>
-                <span><strong data-hero-copy="caption">من سفرتنا لسفرتكم</strong><small data-hero-copy="captionNote">حمص بالطحينة، فتّوش وخبز دافي</small></span>
-            </figcaption>
-        </figure>
-        <div class="home-hero-bridge">
-            <a class="home-hero-scroll" href="#homeCuisines">
-                <span class="hero-scroll-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></span>
-                <span><strong data-hero-copy="scrollTitle">شو على السفرة؟</strong><small data-hero-copy="scrollNote">تصفّحي اختياراتنا هون تحت</small></span>
-            </a>
-        </div>
-    </section>
-    <section class="container home-section home-featured" id="homeFeatured" hidden tabindex="-1" aria-labelledby="featuredTitle">
-        <div class="home-section-heading">
-            <div><p class="section-label">From our kitchen to yours</p><h2 id="featuredTitle">From the recipe collection</h2></div>
-            <a class="home-text-link" href="pages/recipes.html">Explore all recipes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
-        <div id="homeRecipeGrid" class="home-recipes"></div>
-        <div id="homeMoreRecipes" class="home-more-recipes" hidden></div>
-    </section>
-
-    <section class="home-cuisines" id="homeCuisines" tabindex="-1" aria-labelledby="cuisineTitle">
-        <div class="container home-section cuisine-layout">
-            <div><p class="section-label">A world of flavor</p><h2 id="cuisineTitle">Explore by cuisine.</h2></div>
-            <div id="homeCuisineGrid" class="home-cuisine-links" aria-live="polite">
-                <p class="recipe-loading">Loading cuisines…</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="container home-section chef-feature" aria-labelledby="chefTitle">
-        <div class="chef-photo">
-            <img src="assets/editorial/kitchen-prep.webp" loading="lazy" width="900" height="1350" alt="Fresh herbs and chickpeas being prepared by hand">
-        </div>
-        <div class="chef-story">
-            <img class="chef-mark" src="assets/brand/social-icon.svg" width="48" height="48" alt="">
-            <p class="section-label">AI Chef</p>
-            <h2 id="chefTitle">Start with what you have.</h2>
-            <p>Tell AI Chef what’s in your kitchen and find recipes you can make with it.</p>
-            <a class="btn chef-action" href="pages/ai-recipe.html">Try the recipe assistant <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        </div>
-    </section>
-
-    <section class="container home-section home-routine" aria-labelledby="routineTitle">
-        <div class="routine-intro">
-            <p class="section-label">Your kitchen</p>
-            <h2 id="routineTitle">Make room for good food.</h2>
-            <a class="home-text-link routine-action" href="pages/healthy-day.html"><span>Open Healthy Day</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-        </div>
-        <ul class="routine-links">
-            <li><a href="pages/meal-planner.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong>Meal Planner</strong><span>Put the week’s meals in one place.</span></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-            <li><a href="pages/nutrition.html"><i class="fa-solid fa-leaf" aria-hidden="true"></i><span><strong>Nutrition advice</strong><span>Find practical ideas for everyday meals.</span></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-            <li><a href="pages/fasting.html"><i class="fa-regular fa-clock" aria-hidden="true"></i><span><strong>Fasting timer</strong><span>Set a schedule and follow your progress.</span></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-        </ul>
-    </section>
+        </section>
+        <section class="container home-section home-featured" id="homeFeatured" hidden tabindex="-1" aria-labelledby="featuredTitle" data-no-translate>
+            <div class="home-section-heading"><div><p class="section-label" data-home-copy="recipeKicker"></p><h2 id="featuredTitle" data-home-copy="recipeHeading"></h2><p class="home-section-lede" data-home-copy="recipeLede"></p></div><a class="home-text-link" href="pages/recipes.html"><span data-home-copy="allRecipes"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></div><div id="homeRecipeGrid" class="home-recipes"></div>
+        </section>
+        <section class="home-cuisines" id="homeCuisines" tabindex="-1" aria-labelledby="cuisineTitle" data-no-translate><div class="container home-section cuisine-layout"><div><p class="section-label" data-home-copy="cuisineKicker"></p><h2 id="cuisineTitle" data-home-copy="cuisineHeading"></h2></div><div id="homeCuisineGrid" class="home-cuisine-links" aria-live="polite"><p data-home-copy="loading"></p></div></div></section>
+        <section class="container home-section home-routine" aria-labelledby="routineTitle" data-no-translate><div class="routine-panel"><div class="routine-intro"><p class="section-label" data-home-copy="routineKicker"></p><h2 id="routineTitle" data-home-copy="routineHeading"></h2><p data-home-copy="routineDesc"></p><a class="btn btn-primary routine-action" href="pages/healthy-day.html"><span data-home-copy="goHealthy"></span><i class="fa-solid fa-arrow-right hero-forward" aria-hidden="true"></i></a></div><div class="routine-features">
+            <a href="pages/healthy-day.html"><i class="fa-solid fa-camera" aria-hidden="true"></i><span><strong data-home-copy="photoTitle"></strong><small data-home-copy="photoDesc"></small></span></a><a href="pages/water.html"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span><strong data-home-copy="waterTitle"></strong><small data-home-copy="waterDesc"></small></span></a><a href="pages/fasting.html"><i class="fa-regular fa-clock" aria-hidden="true"></i><span><strong data-home-copy="fastTitle"></strong><small data-home-copy="fastDesc"></small></span></a><a href="pages/healthy-day.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span><strong data-home-copy="journalTitle"></strong><small data-home-copy="journalDesc"></small></span></a>
+        </div></div></section>
     </main>
 
     <!-- Footer -->
@@ -106,7 +69,7 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="index.html" class="logo"><span class="brand-lockup" data-no-translate><span class="brand-symbol" aria-hidden="true"></span><span class="brand-en" lang="en" dir="ltr">tabkha</span><span class="brand-ar" lang="ar" dir="rtl">طبخة</span></span></a>
-                    <p>Good food brings us together. Discover, cook, and share with the world.</p>
+                    <p data-no-translate data-home-copy="footerAbout"></p>
                 </div>
                 <nav aria-label="Explore">
                     <h2>Explore</h2>
@@ -121,7 +84,7 @@
                     <h2>Your kitchen</h2>
                     <div class="footer-links">
                         <a href="pages/healthy-day.html">Healthy Day</a>
-                        <a href="pages/subscribe.html" data-no-translate>اشتراكات طبخة · Tabkha Plus</a>
+                        <a href="pages/subscribe.html" data-no-translate data-home-copy="plus"></a>
                         <button type="button" data-requires-login="true" data-action="meal-planner">Meal Planner</button>
                         <a href="pages/nutrition.html">Nutrition advice</a>
                         <a href="pages/fasting.html">Fasting timer</a>
@@ -137,16 +100,16 @@
             </div>
             <div class="footer-bottom">
                 <span>© 2026 Tabkha. A recipe platform made for curious cooks.</span>
-                <span class="footer-signoff">Made with care, served with joy.</span>
+                <span class="footer-signoff" data-no-translate data-home-copy="footerSignoff"></span>
             </div>
         </div>
     </footer>
 
     <!-- Fixed JS Paths -->
-    <script src="javascript/lang.js?v=20261228-icon"></script>
-    <script src="javascript/shared.js?v=20261227-logout-icon"></script>
+    <script src="javascript/lang.js?v=20261231-tone"></script>
+    <script src="javascript/shared.js?v=20261231-calendar"></script>
     <script src="javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="javascript/home-hero.js?v=2"></script>
-    <script src="javascript/home-api.js?v=20261228-home"></script>
+    <script src="javascript/home-hero.js?v=20261231-align"></script>
+    <script src="javascript/home-api.js?v=20261231-cinematic-v5"></script>
 </body>
 </html>

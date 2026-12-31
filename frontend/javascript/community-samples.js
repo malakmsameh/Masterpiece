@@ -6,7 +6,7 @@
     const posts=$('communityPosts'), reviews=$('recipeReviewList'), api=window.SahteinApi;
     if(!api||(!posts&&!reviews))return;
     const locale=()=>window.SahteinLang?.getLanguage?.()==='en'?'en':'ar';
-    const t=key=>words[key][locale()==='en'?0:1];
+    const t=key=>window.SahteinLang?.uiCopy?.(...words[key])??words[key][locale()==='en'?0:1];
     const recipeId=new URLSearchParams(location.search).get('id') || '';
     let current=0, lastLocale='', nextPage=null, listBusy=false;
     const withLocale=path=>path+(path.includes('?')?'&':'?')+'locale='+encodeURIComponent(locale());

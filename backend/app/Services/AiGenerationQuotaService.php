@@ -28,20 +28,21 @@ class AiGenerationQuotaService
             'tier' => 'guest', 'limit' => (int) config('ai.generator.guest_daily_limit')];
     }
 
-    public function usage(Request $request): array
+    public function usage(Request $request, string $scope = '', ?int $limit = null): array
     {
         $identity = $this->identity($request);
-        $key = $this->quotaKey($identity);
+        $key = $this->quotaKey($identity, $scope);
+        $identity['limit'] = $limit ?? $identity['limit'];
         $used = (int) (DB::table('ai_generation_quota_counters')->where('quota_key', $key)->where('quota_date', now()->toDateString())->value('reserved_count') ?? 0);
 
         return [...$identity, 'used' => $used, 'remaining' => max(0, $identity['limit'] - $used), 'resets_at' => now()->endOfDay()->toIso8601String()];
     }
 
     /** Reserve all applicable daily quotas atomically before calling the provider. */
-    public function reserve(Request $request): string
+    public function reserve(Request $request, string $scope = '', ?int $limit = null): string
     {
         $identity = $this->identity($request);
-        $quotaKeys = [[$this->quotaKey($identity), $identity['limit'], 'quota']];
+        $quotaKeys = [[$this->quotaKey($identity, $scope), $limit ?? $identity['limit'], 'quota']];
         if (! $identity['user']) $quotaKeys[] = [$this->hashedKey('guest-ip-quota:'.(string) $identity['ip_key']), (int) config('ai.generator.guest_ip_daily_limit'), 'guest_ip'];
         usort($quotaKeys, fn ($a, $b) => strcmp($a[0], $b[0]));
         $date = now()->toDateString();
@@ -64,10 +65,10 @@ class AiGenerationQuotaService
     }
 
     /** Provider failures are tracked but do not consume the account/guest allowance. */
-    public function releaseGenerationAllowance(Request $request): void
+    public function releaseGenerationAllowance(Request $request, string $scope = ''): void
     {
         $identity = $this->identity($request);
-        $keys = [$this->quotaKey($identity)];
+        $keys = [$this->quotaKey($identity, $scope)];
         if (! $identity['user']) $keys[] = $this->hashedKey('guest-ip-quota:'.(string) $identity['ip_key']);
 
         foreach ($keys as $key) {
@@ -113,9 +114,10 @@ class AiGenerationQuotaService
         return $explicitLimits->isEmpty() ? (int) config('ai.generator.premium_daily_limit') : max($explicitLimits->all());
     }
 
-    private function quotaKey(array $identity): string
+    private function quotaKey(array $identity, string $scope = ''): string
     {
-        return $identity['user'] ? $this->hashedKey('user-quota:'.$identity['user']->id) : $this->hashedKey('guest-quota:'.$identity['guest_key']);
+        $prefix = $scope === '' ? '' : $scope.':';
+        return $identity['user'] ? $this->hashedKey($prefix.'user-quota:'.$identity['user']->id) : $this->hashedKey($prefix.'guest-quota:'.$identity['guest_key']);
     }
 
     private function hashedKey(string $value): string

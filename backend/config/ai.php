@@ -6,6 +6,7 @@ return [
     'connect_timeout' => (int) env('AI_CONNECT_TIMEOUT', 5),
     'cost_per_million_input' => in_array(env('GROQ_INPUT_COST_PER_MILLION'), [null, ''], true) ? null : (float) env('GROQ_INPUT_COST_PER_MILLION'),
     'cost_per_million_output' => in_array(env('GROQ_OUTPUT_COST_PER_MILLION'), [null, ''], true) ? null : (float) env('GROQ_OUTPUT_COST_PER_MILLION'),
+    'photo_daily_limit' => max(1, min(50, (int) env('AI_PHOTO_DAILY_LIMIT', 10))),
     'generator' => [
         // Provisional launch defaults; tune from recorded usage and verified provider pricing.
         'guest_daily_limit' => max(1, (int) env('AI_GENERATOR_GUEST_DAILY_LIMIT', 3)),

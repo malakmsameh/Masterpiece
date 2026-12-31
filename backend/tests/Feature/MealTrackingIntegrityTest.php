@@ -13,6 +13,44 @@ class MealTrackingIntegrityTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_manual_calories_keep_unknown_macros_and_allow_editing(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-31T10:00:00Z'));
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $id = $this->postJson('/api/user/food-logs', [
+            'consumed_at' => '2026-12-30T12:00:00', 'timezone' => 'Asia/Amman',
+            'servings' => 1, 'notes' => 'Lunch', 'calories' => 320, 'protein' => null,
+            'carbohydrates' => 0, 'fat' => null,
+        ])->assertCreated()->assertJsonPath('log.protein', null)->assertJsonPath('log.carbohydrates', 0)->json('log.id');
+        $this->getJson('/api/user/food-logs?date=2026-12-30&timezone=Asia%2FAmman')
+            ->assertOk()->assertJsonPath('days.0.calories', 320)->assertJsonPath('days.0.protein', null);
+        $this->patchJson('/api/user/food-logs/'.$id, ['calories' => 350, 'protein' => 15])
+            ->assertOk()->assertJsonPath('log.calories', 350)->assertJsonPath('log.protein', 15);
+        $this->patchJson('/api/user/food-logs/'.$id, ['protein' => -1])->assertUnprocessable();
+    }
+
+    public function test_water_and_fasting_share_the_selected_local_day(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-30T22:10:00Z'));
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $other->waterLogs()->create(['amount_ml' => 999, 'logged_at' => '2026-12-30 22:00:00']);
+        $user->waterLogs()->create(['amount_ml' => 125, 'logged_at' => '2026-12-30 20:59:00']);
+        $user->fastingSessions()->create(['started_at' => '2026-12-30 21:00:00', 'ended_at' => '2026-12-30 22:00:00', 'status' => 'completed']);
+        $this->actingAs($user, 'sanctum');
+        $range = '?from=2026-12-31&to=2026-12-31&timezone=Asia%2FAmman';
+        $this->postJson('/api/user/water-logs', ['amount_ml' => 250, 'timezone' => 'Asia/Amman'])->assertCreated();
+        $this->getJson('/api/user/water-logs'.$range)->assertOk()->assertJsonPath('daily_totals.2026-12-31', 250);
+        $this->putJson('/api/user/water-logs/today', ['amount_ml' => 375, 'timezone' => 'Asia/Amman'])->assertOk();
+        $this->getJson('/api/user/water-logs'.$range)->assertOk()->assertJsonPath('daily_totals.2026-12-31', 375);
+        $this->getJson('/api/user/water-logs?from=2026-12-30&to=2026-12-30&timezone=Asia%2FAmman')
+            ->assertOk()->assertJsonPath('daily_totals.2026-12-30', 125);
+        $this->getJson('/api/user/fasting/sessions'.$range)->assertOk()->assertJsonCount(1, 'sessions');
+        $this->postJson('/api/user/water-logs', ['amount_ml' => 250, 'logged_at' => '2027-01-01', 'timezone' => 'Asia/Amman'])
+            ->assertUnprocessable()->assertJsonValidationErrors('logged_at');
+        $this->getJson('/api/user/water-logs?from=2026-12-01&to=2027-01-02')->assertUnprocessable();
+    }
+
     public function test_manual_grams_are_calculated_and_preserved_as_snapshots(): void
     {
         $ingredient = Ingredient::factory()->create([
@@ -113,6 +151,15 @@ class MealTrackingIntegrityTest extends TestCase
         $this->postJson($base, [
             'consumed_at' => '2026-12-29T00:00:00', 'timezone' => 'Asia/Amman', 'calories' => 0, 'servings' => 1,
         ])->assertUnprocessable()->assertJsonValidationErrors('consumed_at');
+    }
+
+    public function test_new_plan_returns_database_default_active_status_for_the_calendar(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum')->postJson('/api/user/meal-plans', [
+            'title' => 'Calendar test', 'plan_type' => 'weekly',
+            'start_date' => '2026-12-26', 'end_date' => '2026-12-31',
+            'meals' => [['scheduled_date' => '2026-12-26', 'custom_meal_name' => 'Lentils', 'servings' => 1]],
+        ])->assertCreated()->assertJsonPath('meal_plan.status', 'active')->assertJsonCount(1, 'meal_plan.meals');
     }
 
     public function test_date_only_plan_change_validates_the_saved_meals(): void

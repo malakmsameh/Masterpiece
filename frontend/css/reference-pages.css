@@ -44,6 +44,11 @@
     justify-content: flex-start;
 }
 .healthy-day-reference .calorie-card { background: var(--forest); }
+.healthy-day-reference .food-summary .daily-nutrients { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.healthy-day-reference .food-summary .daily-nutrients div { padding: 11px 12px; }
+.healthy-day-reference .food-summary .food-heading h2 { font-size: clamp(1.15rem,2vw,1.5rem); }
+.healthy-day-reference .water-tracker-summary #dashboardWaterAdd { justify-self:start; min-block-size:38px; padding:5px 15px; }
+
 .healthy-day-reference .calorie-card h3 { font-size: clamp(1.25rem, 2vw, 1.6rem); margin-block: 2px 0; }
 .healthy-day-reference .calorie-summary { margin-block: 12px; }
 .healthy-day-reference .calorie-progress { margin: 0 0 8px; gap: 3px; }

@@ -12,6 +12,15 @@
     let calorieTarget = null;
     let loggedCalories = null;
     let loggedMeals = null;
+    let selectedDate = '';
+    let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Amman';
+    let trackerRequest = 0;
+    let trackerRange = [];
+    let trackerData = null;
+    let waterBusy = false;
+    const $ = id => document.getElementById(id);
+    const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: zone });
+
     const t = label => window.SahteinLang?.t(label) || label;
     const ui = (english, arabic) => window.SahteinLang?.isArabic() ? arabic : english;
 
@@ -19,9 +28,10 @@
         const progress = document.getElementById('dailyCalorieProgress');
         const value = document.getElementById('dailyCalorieProgressText');
         if (!progress) return;
+        $('dailyCalorieLabel').textContent = ui('Calories logged', 'السعرات المسجلة');
         if (loggedCalories === null) {
             progress.hidden = true;
-            value.textContent = loggedMeals === 0 ? ui('No meals logged today', 'ما في وجبات مسجّلة اليوم') : ui('Unavailable', 'غير متاح');
+            value.textContent = loggedMeals === 0 ? ui('No meals logged', 'ما في وجبات مسجّلة') : ui('Unavailable', 'غير متاح');
             return;
         }
         const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
@@ -79,6 +89,7 @@
         const elapsed = document.getElementById('dashboardFastingTime');
         const progress = document.getElementById('dashboardFastingProgress');
         const plan = document.getElementById('dashboardFastingPlan');
+        $('dashboardFastingLabel').textContent = ui('Live fasting timer', 'مؤقت الصيام الحالي');
         const token = api.token();
         const showIdle = (message, state = 'false') => {
             activeFastStartedAt = null;
@@ -122,26 +133,72 @@
         }
     }
 
-    async function loadWaterStatus() {
-        const now = new Date();
-        const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        const waterAmount = document.getElementById('dashboardWaterAmount');
-        const isArabic = window.SahteinLang?.isArabic?.() || false;
-        try {
-            const data = await api.request(`/user/water-logs?from=${today}&to=${today}`);
-            const amount = Number(data.daily_totals?.[today] || 0);
-            const goal = Math.max(250, dailyWaterTargetMl);
-            const glasses = amount / 250;
-            if (waterAmount) waterAmount.textContent = isArabic ? (amount >= 1000 ? `${(amount/1000).toFixed(1)} لتر` : `${amount} مل`) : (amount >= 1000 ? `${(amount/1000).toFixed(1)} L` : `${amount} ml`);
-            document.getElementById('dashboardWaterGoal').textContent = isArabic ? `الهدف: ${goal.toLocaleString()} مل` : `of ${goal.toLocaleString()} ml`;
-            document.getElementById('dashboardWaterGlasses').textContent = isArabic ? `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} كوب مسجل` : `${Number.isInteger(glasses) ? glasses : glasses.toFixed(1)} glasses logged`;
-            document.getElementById('dashboardWaterBar').style.width = `${Math.min(100, amount / goal * 100)}%`;
-        } catch (error) {
-            if (waterAmount) waterAmount.textContent = isArabic ? 'غير متاح' : 'Unavailable';
-            document.getElementById('dashboardWaterGlasses').textContent = isArabic ? 'تعذر تحميل كمية الماء المسجلة اليوم.' : 'Could not load today’s water total.';
-        }
-
+    function renderDayTrackers() {
+        if (!selectedDate) return;
+        const date = selectedDate;
+        const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar', {maximumFractionDigits: 2});
+        const {water, fasts} = trackerData || {};
+        const amount = water?.[date];
+        const summary = fasts?.[date];
+        $('dashboardWaterLabel').textContent = ui('Water logged', 'الماء المسجل');
+        $('dashboardWaterAdd').textContent = ui('+ 250 ml', '+ 250 مل');
+        $('dashboardWaterAmount').textContent = amount == null ? '—' : format.format(amount) + ui(' ml', ' مل');
+        $('dashboardWaterGoal').textContent = ui('Goal: ', 'الهدف: ') + format.format(dailyWaterTargetMl) + ui(' ml', ' مل');
+        $('dashboardWaterBar').style.width = Math.min(100, (amount || 0) / dailyWaterTargetMl * 100) + '%';
+        $('dashboardWaterAdd').disabled = !water || waterBusy;
+        $('dashboardWaterGlasses').textContent = !trackerData ? ui('Loading…', 'جاري التحميل…') :
+            !water ? ui('Could not load water.', 'تعذر تحميل سجل الماء.') :
+            amount == null ? ui('No water logged', 'لم يتم تسجيل الماء') :
+            format.format(amount / 250) + ui(' glasses logged', ' كوب مسجل');
+        $('dashboardFastingHistory').textContent = !trackerData ? '' :
+            !fasts ? ui('Could not load fasting history.', 'تعذر تحميل سجل الصيام.') :
+            summary ? ui('Completed fasts started on selected day: ', 'صيام مكتمل بدأ في اليوم المحدد: ') +
+                format.format(summary.hours) + ui(' h', ' ساعة') :
+                ui('No completed fast started on selected day.', 'لا يوجد صيام مكتمل بدأ في اليوم المحدد.');
+        window.dispatchEvent(new CustomEvent('tabkha:day-trackers', {detail:{ range: trackerRange, water, fasts }}));
     }
+
+    async function loadDayTrackers() {
+        if (!selectedDate || !api.token()) return;
+        const request = ++trackerRequest;
+        const [from, to] = trackerRange;
+        trackerData = null;
+        renderDayTrackers();
+        const params = new URLSearchParams({ from, to, timezone: zone });
+        const [water, history] = await Promise.allSettled([
+            api.request('/user/water-logs?' + params),
+            api.request('/user/fasting/sessions?' + params),
+        ]);
+        if (request !== trackerRequest) return;
+        const fasts = history.status === 'fulfilled' ? {} : null;
+        for (const session of history.value?.sessions || []) {
+            const start = fasting.timestamp(session.started_at), end = fasting.timestamp(session.ended_at);
+            if (session.status !== 'completed' || start === null || end === null || end < start) continue;
+            const day = new Date(start).toLocaleDateString('sv-SE', {timeZone:zone});
+            fasts[day] ||= {count:0, hours:0};
+            fasts[day].count++;
+            fasts[day].hours += (end - start) / 3600000;
+        }
+        trackerData = {water: water.status === 'fulfilled' ? water.value.daily_totals || {} : null, fasts};
+        renderDayTrackers();
+    }
+
+    $('dashboardWaterAdd').addEventListener('click', async () => {
+        if (waterBusy || !selectedDate) return;
+        waterBusy = true;
+        $('dashboardWaterAdd').disabled = true;
+        try {
+            const body = { amount_ml: 250, timezone: zone };
+            if (selectedDate !== today()) body.logged_at = selectedDate + 'T12:00:00';
+            await api.request('/user/water-logs', { method: 'POST', body });
+            window.showToast?.(ui('Water logged.', 'تم تسجيل الماء.'));
+        } catch (_) {
+            window.showToast?.(ui('Could not log water. Try again.', 'تعذر تسجيل الماء. حاولي مرة أخرى.'), true);
+        } finally {
+            waterBusy = false;
+            await loadDayTrackers();
+        }
+    });
 
     async function loadRecipes() {
         if (!recipesHost) return;
@@ -164,12 +221,22 @@
         loggedCalories = event.detail?.calories ?? null;
         loggedMeals = event.detail?.count ?? null;
         updateCalorieProgress();
+        const detail = event.detail;
+        if (!detail?.date) return;
+        selectedDate = detail.date;
+        zone = detail.zone || zone;
+        if (detail.range.join(':') !== trackerRange.join(':')) {
+            trackerRange = detail.range;
+            loadDayTrackers();
+        } else {
+            renderDayTrackers();
+        }
     });
 
-    loadTargets().then(loadWaterStatus);
+    loadTargets().then(renderDayTrackers);
     loadFastingStatus();
     setInterval(paintDashboardFastTimer, 1000);
     loadRecipes();
-    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadWaterStatus); loadFastingStatus(); loadRecipes(); });
-    fasting.watch(loadFastingStatus);
+    window.addEventListener('tabkha:language-changed', () => { loadTargets().then(loadDayTrackers); loadFastingStatus(); loadRecipes(); });
+    fasting.watch(() => { loadFastingStatus(); loadDayTrackers(); });
 })();

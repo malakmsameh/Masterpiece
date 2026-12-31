@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>الاشتراكات | Tabkha</title>
     <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/shared.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-align">
     <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/test-billing.css?v=3">
+    <link rel="stylesheet" href="../css/test-billing.css?v=4">
 </head>
 <body class="billing-page">
     <header class="billing-top" data-no-translate>
@@ -15,7 +15,7 @@
         <div><button type="button" class="btn btn-outline" id="billingLang">English</button>
         <a href="meal-planner.html" data-copy="planner">مخطّط الوجبات</a></div>
     </header>
-    
+
 <main class="billing-shell" id="billingPlans" data-no-translate>
     <div class="billing-hero">
         <p class="billing-kicker" data-copy="kicker">اشتراكات طبخة</p>
@@ -31,27 +31,30 @@
                 <div><h2 id="billingFreeHeading" data-copy="free">طبخة المجاني</h2><p class="billing-caption" data-copy="freeDesc">للوصفات والتخطيط بطريقتك</p></div>
             </div>
             <p class="billing-price" data-copy="zero">مجانًا</p>
-            <ul class="billing-features"><li data-copy="manual">تصفّح الوصفات وحفظ المفضلة</li><li data-copy="basic">مخطّط يدوي ومعاينة واحدة بالأسبوع</li><li data-copy="one">اقتراح واحد باليوم</li></ul>
+            <ul class="billing-features"><li data-copy="manual">تصفّح الوصفات وحفظ المفضلة</li><li data-copy="basic">مخطّط يدوي ومعاينة واحدة بالأسبوع</li><li data-copy="one">اقتراح واحد باليوم</li><li data-copy="tracking">التسجيل اليومي والمذكرات</li></ul>
             <a class="btn btn-outline" href="meal-planner.html" data-copy="freeCta">ابدئي مجانًا</a>
         </article>
-        <article class="billing-card billing-featured" aria-labelledby="billingPlusHeading">
+        <article class="billing-card billing-monthly" aria-labelledby="billingMonthlyHeading">
             <div class="billing-card-head">
                 <span class="billing-plan-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
                 </span>
-                <div><h2 id="billingPlusHeading" data-copy="plus">طبخة بلس</h2><p class="billing-caption" data-copy="plusDesc">خيارات أكثر لأسبوعك</p></div>
+                <div><h2 id="billingMonthlyHeading" data-copy="monthly">طبخة بلس</h2><p class="billing-caption" data-copy="plusDesc">خيارات أكثر لأسبوعك</p></div>
             </div>
-            <fieldset class="billing-switch">
-                <legend class="billing-sr" data-copy="cycle">مدة الاشتراك</legend>
-                <label><input type="radio" name="billingCycle" value="monthly" checked><span data-copy="monthToggle">شهري</span></label>
-                <label><input type="radio" name="billingCycle" value="yearly"><span data-copy="yearToggle">سنوي</span></label>
-            </fieldset>
-            <div class="billing-price-group" aria-live="polite">
-                <p class="billing-price" id="plusPrice"></p>
-                <span class="billing-savings" id="billingSavings" hidden></span>
+            <div class="billing-price-group"><p class="billing-price" id="monthlyPrice" aria-live="polite"></p></div>
+            <ul class="billing-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
+            <a class="btn btn-primary" id="billingMonthly" href="checkout.html?plan=monthly" data-copy="monthlyCta"></a>
+        </article>
+        <article class="billing-card billing-featured billing-yearly" aria-labelledby="billingYearlyHeading">
+            <div class="billing-card-head">
+                <span class="billing-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
+                </span>
+                <div><h2 id="billingYearlyHeading" data-copy="yearly">طبخة بلس</h2><p class="billing-caption" data-copy="annualBilling">خيارات أكثر لأسبوعك</p></div>
             </div>
-            <ul class="billing-features"><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li></ul>
-            <a class="btn btn-primary" id="billingChoose" href="checkout.html?plan=monthly" data-copy="choosePlus">اختاري طبخة بلس</a>
+            <div class="billing-price-group"><p class="billing-price" id="yearlyPrice" aria-live="polite"></p><span class="billing-savings" id="billingSavings" hidden></span></div>
+            <ul class="billing-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
+            <a class="btn btn-primary" id="billingYearly" href="checkout.html?plan=yearly" data-copy="yearlyCta"></a>
         </article>
     </div>
     <aside class="billing-notice" aria-label="Stripe test mode"><span class="billing-dot" aria-hidden="true"></span><div><strong data-copy="sandbox">وضع الاختبار</strong><p data-copy="test">الأسعار للعرض التجريبي، وما في خصم حقيقي.</p><p id="billingStatus" class="billing-status" role="status"></p></div></aside>
@@ -61,9 +64,9 @@
     </section>
 </main>
 
-    <script src="../javascript/lang.js?v=20261216-ar2"></script>
-    <script src="../javascript/shared.js?v=20261227-pot"></script>
+    <script src="../javascript/lang.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-calendar"></script>
     <script src="../javascript/auth-guard.js?v=20261227-billing"></script>
-    <script src="../javascript/test-billing.js?v=3"></script>
+    <script src="../javascript/test-billing.js?v=20261231-tone"></script>
 </body>
 </html>

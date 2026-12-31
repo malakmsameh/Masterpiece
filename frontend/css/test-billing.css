@@ -12,7 +12,7 @@
   --bill-on-strong:#16271d; --bill-ochre:#f2c5a7; --bill-faint:#302c24; --bill-shadow:none;
 }
 .billing-page :is([hidden],#recipeAssistantWidget,.sahtein-control-floating) { display:none !important; }
-.billing-page :is(a,button,input):focus-visible,.billing-switch label:has(input:focus-visible) {
+.billing-page :is(a,button,input):focus-visible {
   outline:3px solid var(--bill-ochre); outline-offset:3px;
 }
 .billing-top {
@@ -36,12 +36,13 @@
 .billing-page .btn:disabled { opacity:.6; cursor:not-allowed; }
 .billing-shell { width:min(calc(100% - 32px), 940px); margin:clamp(18px,3.6vw,40px) auto; }
 .billing-shell-narrow { max-width:780px; }
+#billingPlans{width:min(calc(100% - 32px),1120px)}
 .billing-hero { text-align:center; margin:0 auto 18px; max-width:665px; }
 .billing-hero-compact { text-align:start; max-width:none; margin:10px 0 14px; }
 .billing-hero h1 { color:var(--bill-green); font-size:clamp(1.65rem,3.3vw,2.48rem); line-height:1.35; margin:3px 0 5px; font-weight:750; }
 .billing-kicker { color:var(--bill-ochre); font-size:.81rem; font-weight:800; }
 .billing-lead { color:var(--bill-muted); font-size:.93rem; }
-.billing-plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 13px; }
+.billing-plans { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 13px; }
 .billing-card {
   min-width:0; background:var(--bill-surface); border:1px solid var(--bill-border);
   border-radius:18px; padding:clamp(14px,2.3vw,24px); box-shadow:var(--bill-shadow);
@@ -60,16 +61,6 @@
 .billing-price { color:var(--bill-green); font-size:clamp(1.48rem,3vw,2.03rem); font-weight:780; line-height:1.32; min-height:1.32em; font-variant-numeric:tabular-nums; }
 .billing-price small { font-size:.82rem; color:var(--bill-muted); font-weight:650; }
 .billing-savings { border-radius:22px; background:var(--bill-surface); color:var(--bill-green); font-size:.74rem; padding:3px 8px; font-weight:700; }
-.billing-switch {
-  border:1px solid var(--bill-border); display:grid; grid-template-columns:repeat(2,1fr);
-  border-radius:10px; padding:3px; gap:3px; background:var(--bill-surface); min-width:0; width:min(100%,250px);
-}
-.billing-switch label { cursor:pointer; position:relative; border-radius:7px; }
-.billing-switch input,.billing-sr {
-  position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
-}
-.billing-switch label span { display:grid; min-height:39px; place-items:center; font-size:.88rem; font-weight:700; color:var(--bill-muted); border-radius:7px; }
-.billing-switch input:checked + span { color:var(--bill-on-strong); background:var(--bill-strong); }
 .billing-features { display:grid; gap:6px; color:var(--bill-ink); font-size:.86rem; list-style:none; margin:0 0 5px; padding:0; }
 .billing-features li { display:flex; align-items:baseline; gap:7px; }
 .billing-features li::before { content:'✓'; color:var(--bill-green); font-weight:800; flex:none; }
@@ -93,8 +84,12 @@
 .billing-test-card { display:grid; background:var(--bill-faint); border:1px solid var(--bill-border); border-radius:9px; padding:8px 11px; gap:2px; }
 .billing-test-card strong { font-size:.81rem; }
 .billing-card-number { justify-self:start; font-size:clamp(.82rem,3.5vw,1rem); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+@media(max-width:850px){.billing-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.billing-free{grid-column:1/-1}}
 @media(max-width:610px) {
   .billing-plans,.billing-review { grid-template-columns:minmax(0,1fr); gap:10px; }
-  .billing-review { gap:0; }
+  .billing-review { gap:0; } .billing-free{grid-column:auto}
   .billing-hero { margin-bottom:13px; }
 }
+
+.billing-yearly{position:relative;border-width:2px;box-shadow:0 15px 37px #29423618}
+.billing-plans .billing-card{gap:12px}.billing-price-group{min-height:3.2rem;align-content:start}.billing-price bdi{white-space:nowrap}.billing-card-head{min-height:58px}.billing-plans .billing-features{flex:1}.billing-monthly .btn{background:var(--bill-surface);color:var(--bill-green);border-color:var(--bill-green)}

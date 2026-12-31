@@ -1,0 +1,15 @@
+/* Shared account security settings and sign-in fields. */
+.account-security { margin-block: 1rem; padding: 1.25rem; display:grid; gap:.75rem; }
+.account-security h3,.account-security p {margin:0;}
+.account-security > button {justify-self:start;}
+.account-security form {display:grid;gap:.8rem;max-width:34rem;}
+.account-security [hidden], .google-signin [hidden], [data-no-translate][hidden] {display:none!important;}
+.security-key {padding:.9rem; background:var(--cream,#f6f7f0); border-radius:12px; display:grid; gap:.6rem;}
+.security-key code {overflow-wrap:anywhere; user-select:all; font-size:1rem; color:var(--text-dark,#243025);}
+.account-security [data-recovery] {padding:1rem;border:1px solid #b4c4a5;border-radius:12px;}
+.account-security [data-recovery] ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.5rem;padding:0;list-style:none;margin:1rem 0 0;font-family:monospace;}
+.security-actions {display:flex;gap:.5rem;flex-wrap:wrap;}
+.google-signin {margin-top:1rem;padding-top:1rem;border-top:1px solid #e4e6dc;display:grid;gap:.6rem;text-align:center;}
+.google-signin button {justify-self:center;}
+.google-signin form {text-align:start;display:grid;gap:.6rem;}
+.google-signin #googleButton {justify-self:center;max-width:100%;}
