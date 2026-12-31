@@ -175,6 +175,7 @@
         const description = document.getElementById('recipeDescription'); if (description) description.textContent = localeValue(recipe, 'description');
         const tags = document.getElementById('recipeTags');
         if (tags) tags.innerHTML = [...(recipe.meal_types || []), ...(recipe.dietary_preferences || []), ...(recipe.tags || [])].map(item => `<span class="recipe-tag">${esc(lang?.value(item) || item.name)}</span>`).join('');
+        const allergyHost=document.getElementById("recipeAllergyInfo");if(allergyHost)allergyHost.dataset.allergyRecipeId=Number(recipe.id);
         const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
         const facts = document.getElementById('recipeMeta');
         if (facts) facts.innerHTML = `<div><strong>${display(recipe.preparation_time)} min</strong><span>Prep time</span></div><div><strong>${display(recipe.cooking_time)} min</strong><span>Cook time</span></div><div><strong>${totalTime} min</strong><span>Total time</span></div><div><strong>${display(recipe.servings)}</strong><span>Servings</span></div>`;
@@ -350,11 +351,21 @@
         renderNutrition();
     });
 
-    function loadRecipe() {
-        fetch(`${apiBase}/recipes/${encodeURIComponent(id)}?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}`, { headers: { Accept: 'application/json' } })
-            .then(async response => { const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(response.status === 404 ? 'This recipe is not available in the selected language.' : payload.message || 'Could not load recipe.'); return payload.recipe; })
-            .then(render)
-            .catch(error => { host.innerHTML = `<p class="recipe-empty">${esc(error.message)} <a href="recipes.html">Browse published recipes</a></p>`; });
+    let recipeRequest=0;
+    // Loading feedback must not remove the existing detail markup that render() fills.
+    const feedbackHost=document.createElement('div');
+    feedbackHost.className='container recipe-detail-feedback';feedbackHost.hidden=true;host.before(feedbackHost);
+    async function loadRecipe() {
+        const current=++recipeRequest,feedback=window.TabkhaFeedback;
+        host.hidden=true;feedbackHost.hidden=false;feedback.skeleton(feedbackHost,1,'card');
+        try {
+            const payload=await window.SahteinApi.request('/recipes/'+encodeURIComponent(id));
+            if(current!==recipeRequest)return;
+            feedback.ready(feedbackHost);render(payload.recipe);feedbackHost.hidden=true;feedbackHost.replaceChildren();host.hidden=false;
+        } catch(error) {
+            if(current!==recipeRequest)return;
+            feedback.state(feedbackHost,{error, retry:error.status===404?null:loadRecipe,action:error.status===404?'recipes.html':null});
+        }
     }
     loadRecipe();
     window.addEventListener('tabkha:language-changed', loadRecipe);

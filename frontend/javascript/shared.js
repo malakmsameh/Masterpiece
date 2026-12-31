@@ -11,6 +11,58 @@
 (function () {
     'use strict';
 
+    // Shared, accessible feedback for actual pending work; no fake progress or delayed requests.
+    const feedbackCopy = (en, formal, dialect = formal) => {
+        if ((window.SahteinLang?.getLanguage?.() || document.documentElement.lang) !== 'ar') return en;
+        let style = 'formal';
+        try { if(localStorage.getItem('sahtein_user_token')&&!location.pathname.startsWith('/admin'))style=JSON.parse(localStorage.getItem('sahtein_user')||'null')?.arabic_style || 'formal'; } catch (_) {}
+        return window.SahteinLang?.uiCopy?.(en,style==='levantine'?dialect:formal) || (style==='levantine'?dialect:formal);
+    };
+    const feedbackText = {
+        limited:['Too many requests. Wait a moment and try again.','\u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0643\u0628\u064a\u0631. \u0627\u0646\u062a\u0638\u0631 \u0644\u062d\u0638\u0629 \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629.'],
+        loading:['Preparing your content…','جارٍ تجهيز المحتوى…','عم نجهّز المحتوى…'],
+        retry:['Try again','إعادة المحاولة','جرّب مرة ثانية'],
+        empty:['Nothing here yet','لا يوجد محتوى بعد','لسّه ما في شي هون'],
+        network:['The connection was interrupted','انقطع الاتصال بالمطبخ','انقطع الاتصال بالمطبخ'],
+        timeout:['This is taking longer than expected','استغرقت العملية وقتاً أطول من المتوقع','أخذت العملية وقت أطول من المتوقع'],
+        server:['Something went wrong in the kitchen','حدث خلل في المطبخ','صار خلل بسيط بالمطبخ'],
+        forbidden:['This area is reserved','لا تملك صلاحية الوصول','ما عندك صلاحية لهالصفحة'],
+        missing:['We could not find that page','الصفحة غير موجودة','ما لقينا هالصفحة'],
+        other:['We could not load this content','تعذر تحميل المحتوى','ما قدرنا نحمّل المحتوى']
+    };
+    const feedbackLabel = key => feedbackCopy(...(feedbackText[key]||feedbackText.other));
+    const classifyFeedback = error => error?.name==='TimeoutError'||error?.status===408||error?.status===504||error?.failureCode==='timeout'?'timeout':
+        error?.status===429?'limited':error?.status===403?'forbidden':error?.status===404?'missing':error?.status>=500?'server':
+        error?.name==='TypeError'||error?.code==='NETWORK'||navigator.onLine===false?'network':'other';
+    let feedbackPending=0, feedbackTimer, feedbackBar;
+    function beginFeedback(){
+        feedbackPending++;
+        if(feedbackPending===1)feedbackTimer=setTimeout(()=>{
+            if(!feedbackPending)return;
+            if(!feedbackBar){feedbackBar=document.createElement('div');feedbackBar.className='tabkha-request-bar';feedbackBar.setAttribute('role','progressbar');feedbackBar.setAttribute('aria-label',feedbackLabel('loading'));feedbackBar.append(document.createElement('span'));document.body.append(feedbackBar);}
+            feedbackBar.hidden=false;
+        },120);
+        let done=false;
+        return ()=>{if(done)return;done=true;if(--feedbackPending===0){clearTimeout(feedbackTimer);if(feedbackBar)feedbackBar.hidden=true;}};
+    }
+    function skeleton(host, count=3, variant='card'){
+        if(!host)return;
+        host.setAttribute('aria-busy','true');
+        host.replaceChildren(...Array.from({length:count},()=>{const card=document.createElement('div');card.className='tabkha-skeleton tabkha-skeleton-'+variant;card.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)card.append(document.createElement('i'));return card;}));
+        const status=document.createElement('span');status.className='tabkha-sr-only';status.setAttribute('role','status');status.textContent=feedbackLabel('loading');host.append(status);
+    }
+    function feedbackState(host,{error,kind,title,description,retry,action,label}={}){
+        if(!host)return;
+        host.removeAttribute('aria-busy');
+        const type=kind||(error?classifyFeedback(error):'empty'), box=document.createElement('div');box.className='tabkha-feedback-state';box.dataset.kind=type;box.dataset.noTranslate='';box.setAttribute('role',error?'alert':'status');
+        const mark=document.createElement('div');mark.className='tabkha-feedback-mark';mark.setAttribute('aria-hidden','true');mark.textContent=type==='empty'?'♡':type==='network'?'⌁':type==='timeout'?'◷':type==='missing'?'?':'!';
+        const heading=document.createElement('strong');heading.textContent=title||feedbackLabel(type);box.append(mark,heading);
+        if(description){const p=document.createElement('p');p.textContent=description;box.append(p);}
+        if(retry){const btn=document.createElement('button');btn.type='button';btn.className='btn btn-outline';btn.textContent=label||feedbackLabel('retry');btn.onclick=retry;box.append(btn);}
+        else if(action){const a=document.createElement('a');a.className='btn btn-outline';a.href=action;a.textContent=label||feedbackCopy('Browse recipes','تصفح الوصفات','تصفّح الوصفات');box.append(a);}
+        host.replaceChildren(box);
+    }
+    window.TabkhaFeedback=Object.freeze({copy:feedbackCopy,label:feedbackLabel,classify:classifyFeedback,begin:beginFeedback,skeleton,state:feedbackState,ready:host=>host?.removeAttribute('aria-busy')});
     const apiBase = (window.SAHTEIN_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
     // Only published, non-personal reference/catalog responses belong in this cache.
     // Never cache account, nutrition records, AI, auth, reviews, payment or admin data.
@@ -87,15 +139,17 @@
             }
             const load=async()=>{
             let response;
+            const finish=beginFeedback();
             try {
+                if(!config.signal&&(config.method||'GET').toUpperCase()==='GET'&&typeof AbortSignal.timeout==='function')config.signal=AbortSignal.timeout(30000);
                 const includeGuestCookie = /^\/ai-recipes(?:\/|\?|$)/.test(path);
                 response = await fetch(`${this.base}${path}`, Object.assign({}, config, { headers, credentials: includeGuestCookie ? 'include' : (config.credentials || 'same-origin') }));
             } catch (error) {
                 if (error instanceof TypeError) {
-                    throw new Error(`Cannot reach the Tabkha API at ${this.base}. Make sure Laravel is running and this page's local origin is allowed by the backend CORS settings.`);
+                    const network=new Error(feedbackLabel('network'));network.code='NETWORK';throw network;
                 }
                 throw error;
-            }
+            } finally { finish(); }
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) {
                 const validation = payload.errors ? Object.values(payload.errors).flat().join(' ') : '';
@@ -121,7 +175,7 @@
     const currentFile = ((window.TabkhaRoutes?.legacyPath || location.pathname).split('/').pop() || 'index.html').toLowerCase();
     const isAdminScreen = currentFile.startsWith('admin-');
     const isAuthScreen = currentFile === 'login.html' || currentFile === 'admin-login.html';
-    if (!isAdminScreen && !isAuthScreen && currentFile!=='planner-setup.html' && isLoggedIn()) {
+    if (!isAdminScreen && !isAuthScreen && !['planner-setup.html','personalizing.html','feedback-error.html','subscribe.html','checkout.html','cook.html'].includes(currentFile) && isLoggedIn()) {
         const css = document.createElement('link');
         css.rel = 'stylesheet';
         css.href = (/\/pages\//.test((window.TabkhaRoutes?.legacyPath || location.pathname)) ? '../css/recipe-assistant-widget.css' : 'css/recipe-assistant-widget.css') + '?v=20261227-mini-chef';
@@ -169,9 +223,9 @@
         const showAssistantInNavigation = false;
         const links = [
             [home, 'Home'],
-            [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html']],
+            [`${pages}recipes.html`, 'Recipes', ['recipe-detail.html','cook.html']],
             [`${pages}healthy-day.html`, 'Healthy Day', ['water.html', 'fasting.html']],
-            [`${pages}meal-planner.html`, 'Meal Planner'],
+            [`${pages}meal-planner.html`, 'Meal Planner', ['planner-setup.html']],
             [`${pages}community.html`, 'Community'],
             [`${pages}nutrition.html`, 'Nutrition'],
             ...(showAssistantInNavigation ? [[`${pages}ai-recipe.html`, 'AI Chef']] : []),
@@ -324,6 +378,14 @@
                 else actions.append(logout);
             }
             if (!signedIn) oldIcon?.remove();
+            if(actions){
+                let start=actions.querySelector('.home-start-free');
+                if(signedIn)start?.remove();
+                else{
+                    if(!start){start=document.createElement('a');start.className='home-start-free';start.href=window.TabkhaRoutes?.href(pages+'login.html?mode=register')??pages+'login.html?mode=register';start.dataset.noTranslate='';actions.append(start);}
+                    start.textContent=window.SahteinLang?.uiCopy?.('Start free','ابدأ مجاناً')||translated('Start free');
+                }
+            }
             if (navLinks) {
                 addMenuLink('profile', 'Your profile', pages+'profile.html', true);
                 addMenuLink('favorites', 'Saved recipes', pages+'favorites.html', true);

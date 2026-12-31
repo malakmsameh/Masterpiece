@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
-    <link rel="stylesheet" href="../css/favorites.css">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-allergy-tags">
+    <link rel="stylesheet" href="../css/favorites.css?v=20261231-editorial">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/reference-pages.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
+    <link rel="stylesheet" href="../css/reference-pages.css?v=20261231-favorites-profile">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 </head>
 <body class="reference-page favorites-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
@@ -24,18 +24,17 @@
     <section class="container page-header" id="main-content">
         <span class="section-label">The ones you love</span>
         <h1>Your favorites.</h1>
-        <p class="text-muted"><span id="favoritesCount">0</span> saved recipes</p>
+        <p class="text-muted"><bdi id="favoritesCount">—</bdi> <span data-fav-copy="saved"></span> · <span data-fav-copy="hint"></span></p>
     </section>
 
-    <section class="container">
-        <div class="recipe-grid" id="favoritesGrid"></div>
-
-        <!-- Empty state -->
+    <section class="container favorites-collection">
+        <div class="favorites-toolbar" data-no-translate><label class="favorites-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="favoritesSearch" type="search" class="input-field" maxlength="100" aria-label="Search saved recipes"></label><div id="favoritesFilterTabs" class="filter-tabs" role="group" aria-label="Filter saved recipes">
+        <button type="button" class="filter-tab" data-filter="" data-fav-copy="all" aria-pressed="true"></button><button type="button" class="filter-tab" data-filter="breakfast" data-fav-copy="breakfast" aria-pressed="false"></button><button type="button" class="filter-tab" data-filter="lunch" data-fav-copy="lunch" aria-pressed="false"></button><button type="button" class="filter-tab" data-filter="dinner" data-fav-copy="dinner" aria-pressed="false"></button><button type="button" class="filter-tab" data-filter="snack" data-fav-copy="snack" aria-pressed="false"></button><button type="button" class="filter-tab" data-filter="dessert" data-fav-copy="dessert" aria-pressed="false"></button><button type="button" class="filter-tab" data-filter="quick" data-fav-copy="quick" aria-pressed="false"></button></div></div>
+        <div class="recipe-grid" id="favoritesGrid" aria-live="polite"></div><nav id="favoritesPagination" aria-label="Saved recipe pages" hidden></nav>
+        <div id="favoritesNoMatch" class="favorites-no-match" hidden data-no-translate><h3 data-fav-copy="noMatch"></h3><p data-fav-copy="tryFilter"></p><button type="button" id="favoritesClear" class="btn btn-outline" data-fav-copy="clear"></button></div>
         <div id="favoritesEmpty" hidden>
-            <i class="fa-regular fa-heart" aria-hidden="true"></i>
-            <h3 style="margin-bottom: 8px;">No favorites yet.</h3>
-            <p class="text-muted" style="margin-bottom: 20px;">Tap the heart on any recipe to save it here.</p>
-            <a href="recipes.html" class="btn btn-primary">Browse recipes <i class="fa-solid fa-arrow-right"></i></a>
+          <div class="favorites-empty-copy"><div class="favorites-illustration" aria-hidden="true"><svg viewBox="0 0 160 136" fill="none"><ellipse cx="80" cy="78" rx="76" ry="55" fill="#e9deca"/><path d="M19 43l42-15 29 17-41 16z" fill="#bf966a" stroke="#916849" stroke-width="2"/><path d="M19 44v48l31 18V60z" fill="#d7b58b" stroke="#916849" stroke-width="2"/><path d="M50 60l40-15v48l-40 17z" fill="#edcfa8" stroke="#916849" stroke-width="2"/><path d="M65 72c-8-9-18 3 1 14 18-11 9-23-1-14z" fill="#b65d41"/><path d="M91 13c-8-9-20 4 0 16 20-12 8-25 0-16z" fill="#b65d41"/><path d="M82 88c16-9 25-8 35-2 11-4 23-2 31 5l-12 35c-10-6-22-7-32-3-10-9-22-9-33-7z" fill="#fdf7de" stroke="#916849" stroke-width="2"/><path d="M117 87l-13 36m-19-25 20 3m-23 4 19 3m21-8 17 1m-19 7 16 1" stroke="#ad8a63" stroke-width="1.6" stroke-linecap="round"/><path d="M18 121c17-14 25-23 28-40M19 118c-11-8-12-16-12-16 13 1 16 7 12 16m11-9c11 1 18-6 20-11-11-2-18 3-20 11" stroke="#74896a" stroke-width="2" stroke-linecap="round"/></svg></div><div><span class="favorites-heart"><i class="fa-regular fa-heart" aria-hidden="true"></i></span><h3 data-fav-copy="empty"></h3><p data-fav-copy="emptyHint"></p><div class="favorites-empty-actions"><a href="recipes.html" class="btn btn-primary" data-fav-copy="browse"></a><a href="ai-generator.html" class="btn btn-outline" data-fav-copy="generator"></a></div></div></div>
+          <div class="favorites-suggestions"><h3><i class="fa-solid fa-seedling" aria-hidden="true"></i> <span data-fav-copy="discover"></span></h3><div id="favoritesSuggestions" class="favorites-suggestion-grid" aria-live="polite"></div></div>
         </div>
     </section>
 
@@ -93,81 +92,8 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script>
-    (function () {
-        'use strict';
-
-        const $ = function (id) { return document.getElementById(id); };
-
-        function toast(msg, isError) {
-            window.showToast?.(msg, isError);
-        }
-
-        function updateCount() {
-            const cards = document.querySelectorAll('#favoritesGrid .recipe-card');
-            const empty = $('favoritesEmpty');
-            if ($('favoritesCount')) $('favoritesCount').textContent = String(cards.length);
-            if (empty) empty.style.display = cards.length === 0 ? '' : 'none';
-        }
-
-        /* ---------- Toggle favorite → remove card ---------- */
-        function toggleFavorite(card, btn) {
-            if (!card) return;
-
-            // If already removed, ignore
-            if (card.dataset.removed === 'true') return;
-
-            // Fade out then remove
-            card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-            card.style.opacity = '0';
-            card.style.transform = 'scale(0.96)';
-
-            setTimeout(function () {
-                card.parentNode.removeChild(card);
-                updateCount();
-                toast('Removed from favorites.');
-            }, 260);
-        }
-
-        /* ---------- Filter tabs ---------- */
-        function setActiveTab(tab) {
-            document.querySelectorAll('#favoritesFilterTabs .filter-tab').forEach(function (t) {
-                t.classList.toggle('active', t === tab);
-            });
-        }
-
-        function applyFilter(filter) {
-            document.querySelectorAll('#favoritesGrid .recipe-card').forEach(function (card) {
-                const tags = (card.getAttribute('data-tags') || '').toLowerCase();
-                const show = filter === 'all' || tags.indexOf(filter) !== -1;
-                card.style.display = show ? '' : 'none';
-            });
-        }
-
-        document.querySelectorAll('#favoritesFilterTabs .filter-tab').forEach(function (tab) {
-            tab.addEventListener('click', function () {
-                setActiveTab(tab);
-                applyFilter(tab.getAttribute('data-filter') || 'all');
-            });
-        });
-
-        /* ---------- Global click handler ---------- */
-        document.addEventListener('click', function (e) {
-            const favBtn = e.target.closest('[data-action="toggle-favorite"]');
-            if (favBtn) {
-                // Stop the parent <a> from navigating
-                e.preventDefault();
-                e.stopPropagation();
-                const card = favBtn.closest('.recipe-card');
-                toggleFavorite(card, favBtn);
-            }
-        });
-
-        updateCount();
-    })();
-    </script>
-    <script src="../javascript/public-favorites.js"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script><script src="../javascript/allergy-badges.js?v=2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/public-favorites.js?v=20261231-editorial3"></script>
 </body>
 </html>

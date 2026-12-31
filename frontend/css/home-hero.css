@@ -1,14 +1,7 @@
 
 /* Cinematic landing hero. Every visual rule is scoped to the homepage. */
 /* Floating dark glass navigation stays inside the cinematic scene. */
-.home-page header.site-header[data-public-header]{--brand-symbol:url('../assets/brand/symbol-dark.svg');--brand-ink:#fff7e9;--text-main:#fff7e9;--text-muted:#e0d6c8;--accent-green:#f6dcbb;--accent-green-light:#ffffff1a;--border-color:#ffffff32;--bg-white:#14392e;--bg-cream:#ffffff12;background:transparent;border:0;padding:12px clamp(12px,3vw,44px);min-block-size:0;margin-block-end:-80px;position:sticky;top:0}
-.home-page .site-header[data-public-header] .header-inner{background:#102d22e3;border:1px solid #ffffff30;border-radius:42px;box-shadow:0 6px 24px #0b231928;backdrop-filter:blur(17px);max-inline-size:1320px;height:56px;padding-inline:clamp(15px,2.1vw,24px);gap:7px}
-.home-page .site-header .nav-links a{color:#fff7eb;font-weight:650}
-.home-page .site-header .nav-links a.active,.home-page .site-header .nav-links a:hover{color:#f1cd9c;background:#ffffff12}
-.home-page .site-header[data-public-header] .header-actions :is(.icon-btn,.sahtein-theme-toggle){background:#ffffff13;color:#fff6e5;border:1px solid #ffffff22}
-.home-page .site-header .nav-toggle{color:#fff6e5;background:#ffffff12}
-.home-start-free{background:#b9603f;color:white;min-block-size:41px;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;font-size:.81rem;font-weight:750;white-space:nowrap;box-shadow:0 4px 13px #b9603f40}
-.home-start-free:hover{background:#a54f32}
+.home-page header.site-header[data-public-header]{background:transparent;margin-block-end:-80px}
 .home-page .home-hero-editorial{position:relative;isolation:isolate;overflow:hidden;background:#132f25;color:#fff7eb;min-block-size:clamp(570px,100svh,800px);display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:0;padding:0;max-inline-size:none;width:100%}
 .home-page .home-hero-editorial .hero-image-wrap{position:absolute;inset:0;z-index:-2;overflow:hidden;border:0;margin:0;max-inline-size:none;width:100%;border-radius:0}
 .home-hero-editorial .hero-image-wrap img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 55%;transform-origin:center center}
@@ -100,12 +93,6 @@ html[dir="rtl"] .hero-forward{transform:scaleX(-1)}
   .hero-nutrition-copy{gap:3px}.hero-bottom{margin-block-start:0;padding-block-start:7px}
 }
 /* Daylight and evening treatments share the cinematic image and motion. */
-html:not([data-theme="dark"]) .home-page header.site-header[data-public-header]{--brand-symbol:url('../assets/brand/symbol.svg');--brand-ink:#193c30;--text-main:#193c30;--text-muted:#456057;--accent-green:#244d3e;--accent-green-light:#e3e9df;--border-color:#284d3930;--bg-white:#fffaf0;--bg-cream:#f4ecdc}
-html:not([data-theme="dark"]) .home-page .site-header[data-public-header] .header-inner{background:#e6e4ccf0;border-color:#f2e9d5;box-shadow:0 8px 26px #273b2223}
-html:not([data-theme="dark"]) .home-page .site-header .nav-links a{color:#204335}
-html:not([data-theme="dark"]) .home-page .site-header .nav-links a:is(.active,:hover){color:#8b4d32;background:#eadabe9e}
-html:not([data-theme="dark"]) .home-page .site-header[data-public-header] .header-actions :is(.icon-btn,.sahtein-theme-toggle),html:not([data-theme="dark"]) .home-page .site-header .nav-toggle{background:#244d3e0d;color:#244d3e;border-color:#244d3e25}
-html:not([data-theme="dark"]) .home-page .site-header.nav-open .nav-links{background:#fffaf0;border-color:#244d3e25}
 html:not([data-theme="dark"]) .home-hero-editorial::before{background:linear-gradient(90deg,#d6dabaed 0%,#e0d8b9dc 34%,#b8a68470 61%,#fff9ed08 100%),linear-gradient(0deg,#d1c4a6b3 0%,transparent 24%)}
 html[dir="rtl"]:not([data-theme="dark"]) .home-hero-editorial::before{background:linear-gradient(270deg,#d6dabaed 0%,#e0d8b9dc 34%,#b8a68470 61%,#fff9ed08 100%),linear-gradient(0deg,#d1c4a6b3 0%,transparent 24%)}
 html:not([data-theme="dark"]) .home-page .hero-text h1,html:not([data-theme="dark"]) .home-hero-editorial .hero-text h1 .line2{color:#173e30}

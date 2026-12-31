@@ -64,6 +64,11 @@
         const recipes = $('goalRecipes');
         metrics.replaceChildren();
         recipes.replaceChildren();
+        if(response?.allergen_screened){
+            const caution=document.createElement('li');caution.className='weekly-secondary';
+            caution.textContent=window.TabkhaFeedback.copy('Reviewed ingredient lists were filtered; check labels and cross-contact before eating.','تم تصفية قوائم المكونات المراجعة؛ تحقق من الملصقات والتلامس العرضي قبل الأكل.');
+            recipes.append(caution);
+        }
         metrics.hidden = !response;
         $('useMaintenanceEstimate').hidden = !response || response.estimate.tdee < 800 || response.estimate.tdee > 6000;
         if (!response) return;

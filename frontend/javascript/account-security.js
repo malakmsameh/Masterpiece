@@ -48,6 +48,7 @@
     function render() {
         title.textContent = t('Two-factor authentication','التحقق بخطوتين');
         desc.textContent = state?.enabled ? t('Enabled. Sign in with a code from your authenticator app.','مفعّل. استخدمي رمزاً من تطبيق المصادقة عند تسجيل الدخول.') : t('Protect your account with an extra code from an authenticator app.','احمي حسابك برمز إضافي من تطبيق المصادقة.');
+        const badge=document.getElementById('profileSecurityStatus');if(badge){badge.hidden=!state;badge.dataset.enabled=String(!!state?.enabled);badge.textContent=state?.enabled?t('Status: enabled','الحالة: مفعّلة'):t('Status: not configured','الحالة: غير مفعّلة');}
         action.textContent = state?.enabled ? t('Turn off','إيقاف التحقق') : t('Set up','تفعيل التحقق');
         password.label.textContent = t('Current password','كلمة المرور الحالية');
         code.label.textContent = t(step === 'disable' ? 'Authenticator or recovery code' : '6-digit verification code',step === 'disable' ? 'رمز التحقق أو الاسترداد' : 'رمز التحقق المكوّن من ٦ أرقام');

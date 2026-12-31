@@ -5,10 +5,7 @@ const lang=()=>window.SahteinLang?.getLanguage?.()||document.documentElement.lan
 const t=key=>copy[key]?(window.SahteinLang?.uiCopy?.(...copy[key])??copy[key][lang()==='en'?0:1]):key;
 const number=(n,digits=0)=>new Intl.NumberFormat(lang()==='en'?'en':'ar-JO',{maximumFractionDigits:digits}).format(n);
 const href=path=>window.TabkhaRoutes?.href(path)??path, recipeSearch=value=>href('pages/recipes.html?search='+encodeURIComponent(value));
-const actions=document.querySelector('.site-header .header-actions');
-if(actions&&!window.SahteinApi?.token?.()){
- const start=document.createElement('a');start.className='home-start-free';start.href=href('pages/login.html?mode=register');start.dataset.homeCopy='startFree';start.dataset.noTranslate='';actions.append(start);
-}
+
 const motion=document.getElementById('homeMotionToggle'),prefersReduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=prefersReduced.matches;
 function renderMotion(){document.body.dataset.homeMotion=paused?'paused':'running';motion.setAttribute('aria-pressed',String(paused));motion.querySelector('span').textContent=t(paused?'resume':'pause');document.getElementById('motionIcon').setAttribute('d',paused?'M8 5l12 7-12 7Z':'M9 5v14M15 5v14');}

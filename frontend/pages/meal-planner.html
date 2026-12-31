@@ -10,14 +10,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-feedback">
     <link rel="stylesheet" href="../css/meal-planner.css?v=20261227-review">
     <link rel="stylesheet" href="../css/meal-planner-ui.css?v=20261227-visible">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
     <link rel="stylesheet" href="../css/reference-pages.css">
-    <link rel="stylesheet" href="../css/meal-planner-experience.css?v=20261231-calendar">
+    <link rel="stylesheet" href="../css/meal-planner-experience.css?v=20261231-editorial2">
     <link rel="stylesheet" href="../css/weekly-planner.css?v=4">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 </head>
@@ -25,7 +25,7 @@
     <header class="site-header" data-public-header></header>
 
     <section class="container page-header meal-planner-intro"><div><span class="section-label">A little planning goes a long way</span><h1>Your meal planner.</h1><p class="text-muted">Build a plan around your week, then add recipes to each day.</p></div><div class="planner-intro-actions"><a class="btn btn-primary" href="#mealPlanForm"><span data-planner-start data-no-translate>Plan meals</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a>
-        <a class="btn btn-outline" href="recipes.html">Browse recipes</a></div></section>
+        <a class="btn btn-outline" href="recipes.html"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Browse recipes</a></div></section>
     <main class="container meal-planner-shell" id="mealPlannerApp">
         <section class="meal-agenda" aria-labelledby="mealAgendaTitle">
             <div class="meal-agenda-heading">
@@ -102,7 +102,7 @@
                 <label class="meal-plan-field meal-plan-name">Plan name<input class="input-field" name="title" maxlength="150" placeholder="Optional"></label>
                 <label class="meal-plan-field">Starts<input class="input-field" name="start_date" type="date" required></label>
                 <label class="meal-plan-field">Ends<input class="input-field" name="end_date" type="date" required></label>
-                <label class="meal-plan-field">Daily calorie target <span class="field-optional">Optional</span><input class="input-field" name="daily_calorie_target" type="number" min="500" max="10000" placeholder="e.g. 2,000"></label>
+                <label class="meal-plan-field meal-plan-target">Daily calorie target <span class="field-optional">Optional</span><input class="input-field" name="daily_calorie_target" type="number" min="500" max="10000" placeholder="e.g. 2,000"></label>
                 <div class="planned-meal-section"><div class="planned-meal-section-head"><div><h3>Meals in this plan</h3><p>Add at least one recipe to get started.</p></div></div><div id="plannedMealRows"></div><button class="btn btn-outline btn-sm" type="button" id="addPlannedMeal"><i class="fa-solid fa-plus"></i> Add meal</button></div>
                 <p id="mealPlannerMessage" class="meal-planner-message" role="status" data-no-translate></p>
                 <div class="meal-plan-form-footer"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-check"></i> Save meal plan</button></div>
@@ -153,9 +153,9 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261227-handoff"></script>
-    <script src="../javascript/meal-planner-api.js?v=20261231-integration"></script>
-    <script src="../javascript/weekly-planner.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/meal-planner-api.js?v=20261231-editorial"></script>
+    <script src="../javascript/weekly-planner.js?v=20261231-allergen-screen"></script>
 </body>
 </html>

@@ -93,3 +93,11 @@
 
 .billing-yearly{position:relative;border-width:2px;box-shadow:0 15px 37px #29423618}
 .billing-plans .billing-card{gap:12px}.billing-price-group{min-height:3.2rem;align-content:start}.billing-price bdi{white-space:nowrap}.billing-card-head{min-height:58px}.billing-plans .billing-features{flex:1}.billing-monthly .btn{background:var(--bill-surface);color:var(--bill-green);border-color:var(--bill-green)}
+
+.billing-top .billing-language-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;padding:0;background:var(--bill-sage);border:1px solid var(--bill-border);color:var(--bill-green)}
+
+/* Keep both foreground and background paired in all pricing interaction states. */
+#billingPlans .billing-monthly .btn:is(:hover,:focus-visible){background:var(--bill-strong);color:var(--bill-on-strong);border-color:var(--bill-strong)}
+#billingPlans .billing-yearly .btn:is(:hover,:focus-visible){background:#fff4de;color:#214737;border-color:#fff4de}
+#billingPlans .billing-free-summary .btn:is(:hover,:focus-visible){background:var(--bill-sage);color:var(--bill-ink);border-color:var(--bill-green)}
+.billing-page:not(:has(#billingPlans)) .btn-primary:is(:hover,:focus-visible):not(:disabled){background:var(--bill-strong);color:var(--bill-on-strong);border-color:var(--bill-strong)}

@@ -10,30 +10,30 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-feedback">
     <link rel="stylesheet" href="../css/community.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
     <link rel="stylesheet" href="../css/reference-pages.css">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
-    <link rel="stylesheet" href="../css/community-samples.css?v=3">
+    <link rel="stylesheet" href="../css/community-samples.css?v=5">
 </head>
 <body class="reference-page community-reference"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <header class="site-header" data-public-header></header>
 
     <main class="container community-samples" id="main-content" data-no-translate>
         <header class="community-samples-head">
-            <div><p class="section-label" data-cs="community">المجتمع</p><h1 data-cs="headline">على سفرة طبخة</h1></div>
-            <a href="recipes.html" class="btn btn-outline" data-cs="browse">تصفّحي الوصفات</a>
+            <div><p class="section-label" data-cs="community">المجتمع</p><h1 data-cs="headline">على سفرة طبخة</h1><p class="community-intro" data-cs="intro"></p></div>
+            <div class="community-heading-actions"><button class="btn btn-primary" type="button" data-compose-open><i class="fa-regular fa-comment" aria-hidden="true"></i><span data-cs="composeShort"></span></button><a href="recipes.html" class="btn btn-outline" data-cs="browse">تصفّحي الوصفات</a></div>
         </header>
-        <div class="community-control-bar">
+        <div class="community-control-bar"><label class="community-search"><span data-cs="search"></span><input id="communitySearch" type="search" class="input-field" maxlength="100"></label>
             <label><span data-cs="filter">نوع النقاش</span>
                 <select id="communityKind" class="input-field"><option value="" data-cs="all">الكل</option><option value="question" data-cs="question">أسئلة</option><option value="tip" data-cs="tip">نصائح</option><option value="experience" data-cs="experience">تجارب</option></select>
-            </label>
+            </label><label><span data-cs="sort"></span><select id="communitySort" class="input-field"><option value="newest" data-cs="newest"></option><option value="oldest" data-cs="oldest"></option><option value="replies" data-cs="mostReplies"></option></select></label><div class="community-filter-chips" id="communityChips" role="group"><button type="button" data-kind="" data-cs="all"></button><button type="button" data-kind="experience" data-cs="experience"></button><button type="button" data-kind="question" data-cs="question"></button><button type="button" data-kind="tip" data-cs="tip"></button></div>
         </div>
         <details class="community-compose" id="communityCompose">
-            <summary data-cs="compose">ابدئي نقاش عن وصفة</summary>
+            <summary class="community-compose-summary"><span data-cs="compose"></span><span class="community-compose-prompt"><span class="sample-avatar" aria-hidden="true"><i class="fa-regular fa-comment"></i></span><span data-cs="prompt"></span></span></summary>
             <form id="communityPostForm">
                 <div class="community-compose-grid">
                     <label><span data-cs="chooseRecipe">اختاري الوصفة</span><select class="input-field" name="recipe_id" required><option value=""></option></select></label>
@@ -46,7 +46,7 @@
         </details>
         <p class="community-sample-note" id="communityDemoNote" data-cs="demoNote" hidden>المنشورات المعروضة أمثلة تجريبية.</p>
         <div id="communityPosts" class="community-sample-grid" aria-live="polite"><p data-cs="loading">عم نحمّل المحتوى…</p></div>
-        <button type="button" id="communityMore" class="btn btn-outline community-more" data-cs="more" hidden>عرض المزيد</button>
+        <button type="button" id="communityMore" class="btn btn-outline community-more" data-cs="more" hidden>عرض المزيد</button><div class="community-bottom-cta"><span data-cs="bottom"></span><button class="btn btn-primary" type="button" data-compose-open><span data-cs="composeShort"></span></button></div>
     </main>
 
     <footer class="site-footer tabkha-footer">
@@ -90,8 +90,8 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/community-samples.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/community-samples.js?v=20261231-editorial"></script>
 </body>
 </html>

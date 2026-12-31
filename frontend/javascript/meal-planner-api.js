@@ -47,9 +47,9 @@
         const heading = $('mealPlanHeading');
         if (heading) heading.textContent = isEditing
             ? ui('Edit meal plan','تعديل خطة الوجبات')
-            : ui('Create a meal plan','خطة وجبات جديدة');
+            : ui('Create a custom meal plan','خطة وجبات جديدة');
         const start = document.querySelector('[data-planner-start]');
-        if (start) start.textContent = ui('Plan meals','خطّطي وجباتك');
+        if (start) start.textContent = ui('Create new plan','خطّطي وجباتك');
         const label = $('mealAgendaPlanLabel');
         if (label) label.textContent = ui('Plan','الخطة');
         form.elements.title.placeholder = ui('e.g. My weekly meals','مثال: وجبات الأسبوع');
@@ -254,12 +254,14 @@
                 <span class="calendar-day-name">${esc(shortDay.format(day))}</span>
                 <span class="calendar-day-narrow" aria-hidden="true">${esc(narrowDay.format(day))}</span>
                 <time datetime="${date}">${esc(numbers.format(day.getDate()))}</time>
+                ${current?'<span class="calendar-today-badge">'+esc(ui("Today","اليوم"))+'</span>':''}
                 <span class="calendar-count-pill" aria-hidden="true">${count ? esc(numbers.format(count)) : '·'}</span>
             </button></li>`;
         }).join('')}</ol>`;
         const daysWithMeals = visibleDays.filter(date=>(byDay.get(date)?.length || 0)>0);
+        const emptyArt = "<span class=\"planner-empty-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 96 82\" fill=\"none\"><rect x=\"22\" y=\"10\" width=\"50\" height=\"63\" rx=\"8\" fill=\"#efe0bf\" stroke=\"#a47b56\" stroke-width=\"2\" transform=\"rotate(-8 48 40)\"/><rect x=\"28\" y=\"15\" width=\"41\" height=\"56\" rx=\"5\" fill=\"#fffdf2\" stroke=\"#a47b56\" stroke-width=\"1.5\" transform=\"rotate(5 48 40)\"/><path d=\"M35 30l3 3 5-6m-8 15 3 3 5-6m-8 15 3 3 5-6M48 31h13M48 43h13M48 55h13\" stroke=\"#55745a\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M15 69C9 54 14 42 21 34M14 55C4 51 3 42 4 40c8 0 12 7 10 15M16 62c8-1 13-6 13-12-8-1-12 5-13 12M80 71V31m-6-9v12c0 7 12 7 12 0V22m-6 0v18\" stroke=\"#79896b\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></span>";
         const content = !hasSelection
-            ? `<p class="calendar-pick-hint">${esc(ui('Pick a day to see its meals.', 'اختاري يوم من التقويم عشان تشوفي وجباته.'))}</p>`
+            ? `<div class="calendar-empty-state planner-empty-illustrated">${emptyArt}<h3>${esc(ui("Choose a day to plan", "اختر يوماً للتخطيط"))}</h3><p>${esc(ui("Select any date to view its meals or add something new.", "اختر أي تاريخ لعرض وجباته أو إضافة وجبة جديدة."))}</p></div>`
             : daysWithMeals.length ? daysWithMeals.map(date=>{
             const day=localDate(date), meals=byDay.get(date);
             return `<section class="calendar-day-group">
@@ -269,8 +271,8 @@
                 </div>
                 <ul class="calendar-day-list">${meals.map(meal=>`<li>${renderCalendarMeal(meal)}</li>`).join('')}</ul>
             </section>`;
-        }).join('') : `<div class="calendar-empty-state" data-no-translate>
-            <p>${esc(daily ? ui('No meals for this day.','ما في وجبات مخطّطة لهاليوم.') : ui('No meals for this week.','ما في وجبات مخطّطة لهالأسبوع.'))}</p>
+        }).join('') : `<div class="calendar-empty-state planner-empty-illustrated" data-no-translate>
+            ${emptyArt}<h3>${esc(full.format(localDate(calendarDay)))}</h3><p>${esc(daily ? ui('No meals for this day.','ما في وجبات مخطّطة لهاليوم.') : ui('No meals for this week.','ما في وجبات مخطّطة لهالأسبوع.'))}</p>
             <a href="#mealPlanForm" data-plan-from-calendar>${esc(ui('Plan a meal','خطّطي وجبة'))}</a>
         </div>`;
         host.innerHTML = strip + '<div id="mealAgendaSelection" class="calendar-meal-groups" aria-live="polite">'+content+'</div>';
@@ -326,7 +328,7 @@
         const request = ++listRequest;
         const host = $('mealPlansList');
         if (!preferred && !host.querySelector('.meal-plan-card')) {
-            host.textContent = ui('Loading your plans...', 'جاري تحميل خططك...');
+            window.TabkhaFeedback.skeleton(host,2,'row');
         }
         let records = [];
         try {
@@ -341,13 +343,14 @@
         } catch (error) {
             if (request !== listRequest) return;
             if (!preferred) {
-                host.textContent = ui('Could not load your plans.', 'تعذّر تحميل خططك.');
+                window.TabkhaFeedback.state(host,{error,retry:()=>loadPlans()});
                 agendaFailed=true;showAgenda();
                 return;
             }
             showMessage(ui('Plan saved. Other plans could not be refreshed.', 'انحفظت الخطة، بس تعذّر تحديث باقي الخطط.'));
         }
         if (request !== listRequest) return;
+        window.TabkhaFeedback.ready(host);
         const saved = preferred && (records.find(plan => String(plan.id) === String(preferred.id)) || preferred);
         const data = saved ? [saved, ...records.filter(plan => String(plan.id) !== String(saved.id))] : records;
         agendaChoices = data.filter(plan => plan.status === 'active' && localDate(plan.start_date) <= localDate(plan.end_date));
@@ -361,7 +364,7 @@
         updateAgendaPicker();
         showAgenda();
         syncDestination(data);
-        host.innerHTML = data.map(plan => `<article class="meal-plan-card" tabindex="-1"${String(plan.id) === String(preferred?.id) ? ' data-just-saved="true"' : ''}><div class="meal-plan-card-head"><div><span class="meal-plan-status ${esc(plan.status)}">${esc(plan.status === 'active' ? ui('Active', 'نشطة') : ui('Archived', 'مؤرشفة'))}</span>${planTitle(plan) ? `<h3 data-no-translate><bdi>${esc(planTitle(plan))}</bdi></h3>` : ''}<p><i class="fa-regular fa-calendar"></i> ${esc(formatPlanDate(plan.start_date))} – ${esc(formatPlanDate(plan.end_date))}</p></div><div class="meal-plan-card-actions"><button class="btn btn-outline btn-sm notranslate" data-edit="${plan.id}">${window.SahteinLang?.isArabic() ? 'تعديل الخطة' : 'Edit plan'}</button><button class="btn btn-outline btn-sm" data-no-translate data-toggle="${plan.id}" data-status="${plan.status === 'active' ? 'archived' : 'active'}">${plan.status === 'active' ? ui('Archive','أرشفة') : ui('Restore','استعادة')}</button><button class="btn btn-outline btn-sm" data-delete="${plan.id}"><i class="fa-regular fa-trash-can"></i> Delete</button></div></div><div class="meal-plan-card-meals"><strong>${esc(ui('Planned meals:','الوجبات المخططة:'))} <bdi>${(plan.meals || []).length}</bdi></strong><ul class="planned-meal-list">${(plan.meals || []).map(meal => `<li><span class="planned-meal-date">${esc(formatPlanDate(meal.scheduled_date))}</span><span>${esc(meal.meal_type?.name || ui('Meal','وجبة'))}</span><span>${esc(meal.recipe?.title || meal.custom_meal_name || 'Custom meal')} × ${esc(meal.servings)}${meal.portion_nutrition?.calories != null ? ` · ~${esc(meal.portion_nutrition.calories)} ${window.SahteinLang?.isArabic() ? 'سعرة' : 'kcal'}` : ''}</span></li>`).join('') || '<li>No meals added yet.</li>'}</ul></div></article>`).join('') || `<div class="meal-plan-empty"><span><i class="fa-regular fa-calendar"></i></span><h3>${esc(ui('No plans saved yet','\u0644\u0633\u0651\u0627 \u0645\u0627 \u0641\u064a \u062e\u0637\u0637 \u0645\u062d\u0641\u0648\u0638\u0629'))}</h3><p>${esc(ui('Create a plan above and save it to see it here.','\u0627\u0639\u0645\u0644\u064a \u062e\u0637\u0629 \u0641\u0648\u0642 \u0648\u0627\u062d\u0641\u0638\u064a\u0647\u0627 \u0639\u0634\u0627\u0646 \u062a\u0638\u0647\u0631 \u0647\u0648\u0646.'))}</p></div>`;
+        host.innerHTML = data.map(plan => `<article class="meal-plan-card" tabindex="-1"${String(plan.id) === String(preferred?.id) ? ' data-just-saved="true"' : ''}><div class="meal-plan-card-head"><div><span class="meal-plan-status ${esc(plan.status)}">${esc(plan.status === 'active' ? ui('Active', 'نشطة') : ui('Archived', 'مؤرشفة'))}</span>${planTitle(plan) ? `<h3 data-no-translate><bdi>${esc(planTitle(plan))}</bdi></h3>` : ''}<p><i class="fa-regular fa-calendar"></i> ${esc(formatPlanDate(plan.start_date))} – ${esc(formatPlanDate(plan.end_date))}</p></div><div class="meal-plan-card-actions"><button class="btn btn-outline btn-sm notranslate" data-edit="${plan.id}">${window.SahteinLang?.isArabic() ? 'تعديل الخطة' : 'Edit plan'}</button><button class="btn btn-outline btn-sm" data-no-translate data-toggle="${plan.id}" data-status="${plan.status === 'active' ? 'archived' : 'active'}">${plan.status === 'active' ? ui('Archive','أرشفة') : ui('Restore','استعادة')}</button><button class="btn btn-outline btn-sm" data-delete="${plan.id}"><i class="fa-regular fa-trash-can"></i> Delete</button></div></div><div class="meal-plan-card-meals"><strong>${esc(ui('Planned meals:','الوجبات المخططة:'))} <bdi>${(plan.meals || []).length}</bdi></strong><ul class="planned-meal-list">${(plan.meals || []).map(meal => `<li><span class="planned-meal-date">${esc(formatPlanDate(meal.scheduled_date))}</span><span>${esc(meal.meal_type?.name || ui('Meal','وجبة'))}</span><span>${esc(meal.recipe?.title || meal.custom_meal_name || 'Custom meal')} × ${esc(meal.servings)}${meal.portion_nutrition?.calories != null ? ` · ~${esc(meal.portion_nutrition.calories)} ${window.SahteinLang?.isArabic() ? 'سعرة' : 'kcal'}` : ''}</span></li>`).join('') || '<li>No meals added yet.</li>'}</ul></div></article>`).join('') || `<div class="meal-plan-empty"><span class="planner-empty-art" aria-hidden="true"><svg viewBox="0 0 96 82" fill="none"><rect x="22" y="10" width="50" height="63" rx="8" fill="#efe0bf" stroke="#a47b56" stroke-width="2" transform="rotate(-8 48 40)"/><rect x="28" y="15" width="41" height="56" rx="5" fill="#fffdf2" stroke="#a47b56" stroke-width="1.5" transform="rotate(5 48 40)"/><path d="M35 30l3 3 5-6m-8 15 3 3 5-6m-8 15 3 3 5-6M48 31h13M48 43h13M48 55h13" stroke="#55745a" stroke-width="2" stroke-linecap="round"/><path d="M15 69C9 54 14 42 21 34M14 55C4 51 3 42 4 40c8 0 12 7 10 15M16 62c8-1 13-6 13-12-8-1-12 5-13 12M80 71V31m-6-9v12c0 7 12 7 12 0V22m-6 0v18" stroke="#79896b" stroke-width="1.8" stroke-linecap="round"/></svg></span><h3>${esc(ui('No plans saved yet','\u0644\u0633\u0651\u0627 \u0645\u0627 \u0641\u064a \u062e\u0637\u0637 \u0645\u062d\u0641\u0648\u0638\u0629'))}</h3><p>${esc(ui('Create a plan above and save it to see it here.','\u0627\u0639\u0645\u0644\u064a \u062e\u0637\u0629 \u0641\u0648\u0642 \u0648\u0627\u062d\u0641\u0638\u064a\u0647\u0627 \u0639\u0634\u0627\u0646 \u062a\u0638\u0647\u0631 \u0647\u0648\u0646.'))}</p><a class="btn btn-primary" href="#mealPlanForm">${esc(ui("Create a custom plan","إنشاء خطة مخصصة"))}</a></div>`;
         const savedCard = host.querySelector('[data-just-saved]');
         savedCard?.focus?.({preventScroll: true});
         savedCard?.scrollIntoView?.({block:'nearest'});

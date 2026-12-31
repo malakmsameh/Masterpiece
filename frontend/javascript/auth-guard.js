@@ -47,7 +47,7 @@
     const href = value => window.TabkhaRoutes?.href(value) ?? value;
     const signIn = (area, target) => href(area === 'admin' ? 'admin-login.html' : pagesPrefix() + 'login.html')
         + '?return=' + encodeURIComponent(href(target));
-    const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'planner-setup.html', 'checkout.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'water.html']);
+    const USER_PAGES = new Set(['profile.html', 'favorites.html', 'meal-planner.html', 'planner-setup.html', 'personalizing.html', 'checkout.html', 'healthy-day.html', 'fasting.html', 'community.html', 'ai-recipe.html', 'water.html']);
     if (USER_PAGES.has(pageName) && !isLoggedIn()) {
         window.location.replace(signIn('user', pageName + location.search + location.hash));
         return;

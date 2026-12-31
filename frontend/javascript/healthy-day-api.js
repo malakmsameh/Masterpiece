@@ -12,6 +12,7 @@
     let calorieTarget = null;
     let loggedCalories = null;
     let loggedMeals = null;
+    let foodTotalsLoading = true;
     let selectedDate = '';
     let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Amman';
     let trackerRequest = 0;
@@ -31,10 +32,11 @@
         $('dailyCalorieLabel').textContent = ui('Calories logged', 'السعرات المسجلة');
         if (loggedCalories === null) {
             progress.hidden = true;
+            if(foodTotalsLoading){value.textContent=ui('Loading meals…','جارٍ تحميل الوجبات…');return;}
             value.textContent = loggedMeals === 0 ? ui('No meals logged', 'ما في وجبات مسجّلة') : ui('Unavailable', 'غير متاح');
             return;
         }
-        const format = new Intl.NumberFormat(window.SahteinLang?.getLanguage() || 'ar');
+        const format = new Intl.NumberFormat(window.SahteinLang?.isArabic()?'ar-JO':'en-US');
         progress.hidden = !calorieTarget;
         progress.max = calorieTarget || 1;
         progress.value = loggedCalories;
@@ -43,7 +45,7 @@
         const count = document.createElement('bdi');
         count.dir = 'ltr';
         count.textContent = total + target;
-        value.replaceChildren(count, ' ' + t('kcal'));
+        value.replaceChildren(count, ' ' + ui('kcal','سعرة'));
     }
 
     async function loadTargets() {
@@ -64,8 +66,9 @@
             }
             calorieTarget = Number(profile.daily_calorie_target) || null;
             updateCalorieProgress();
-            document.getElementById('wellnessCalories').textContent = profile.daily_calorie_target || 'Not set';
-            document.getElementById('wellnessWater').textContent = profile.daily_water_target || 'Not set';
+            const number=new Intl.NumberFormat(window.SahteinLang?.getLanguage?.()||'ar');
+            document.getElementById('wellnessCalories').textContent = profile.daily_calorie_target ? number.format(profile.daily_calorie_target) : t('Not set');
+            document.getElementById('wellnessWater').textContent = profile.daily_water_target ? number.format(profile.daily_water_target) : t('Not set');
         } catch (error) {
             if (name) name.textContent = 'Profile targets could not be loaded. Sign in again to refresh your account.';
         }
@@ -106,8 +109,13 @@
         }
         if (!status.textContent) status.textContent = ui('Checking fasting status…', 'جارٍ التحقق من حالة الصيام…');
         try {
-            const { schedule, active_session: session } = await fasting.status();
+            const { schedule, active_session: session, eligible } = await fasting.status();
             if (request !== fastingRequest || token !== api.token()) return;
+            if (eligible !== true && !session) {
+                plan.textContent = '';
+                showIdle(ui('Fasting plans are available from age 20.', 'الصيام متاح لمن هم في عمر ٢٠ عاماً فأكثر.'));
+                return;
+            }
             const candidateHours = Number(session?.schedule?.fasting_hours ?? schedule?.fasting_hours);
             const hours = Number.isFinite(candidateHours) && candidateHours > 0 && candidateHours < 24 ? candidateHours : 16;
             fastingGoalSeconds = hours * 3600;
@@ -163,6 +171,7 @@
         const request = ++trackerRequest;
         const [from, to] = trackerRange;
         trackerData = null;
+        for(const id of ['dashboardWaterGlasses','dashboardFastingHistory'])$(id)?.classList.add('tabkha-inline-skeleton');
         renderDayTrackers();
         const params = new URLSearchParams({ from, to, timezone: zone });
         const [water, history] = await Promise.allSettled([
@@ -179,6 +188,7 @@
             fasts[day].count++;
             fasts[day].hours += (end - start) / 3600000;
         }
+        for(const id of ['dashboardWaterGlasses','dashboardFastingHistory'])$(id)?.classList.remove('tabkha-inline-skeleton');
         trackerData = {water: water.status === 'fulfilled' ? water.value.daily_totals || {} : null, fasts};
         renderDayTrackers();
     }
@@ -202,22 +212,25 @@
 
     async function loadRecipes() {
         if (!recipesHost) return;
+        const feedback=window.TabkhaFeedback;feedback.skeleton(recipesHost,3);
         try {
             const response = await api.request('/recipes?page=1');
+            feedback.ready(recipesHost);
             recipesHost.innerHTML = (response.data || []).slice(0, 6).map(recipe => {
                 const siteBase = api.base.replace(/\/api\/?$/, '');
                 const url = recipe.image ? (/^https?:\/\//i.test(recipe.image) ? recipe.image : `${siteBase}${recipe.image.startsWith('/') ? recipe.image : `/${recipe.image}`}`) : '';
                 const image = url ? `<img src="${esc(url)}" alt="${esc(localeValue(recipe, 'title'))}" class="card-img" loading="lazy">` : '';
                 const nutrition = recipe.nutrition_status === 'unverified' || recipe.calories_per_serving == null
                     ? 'Nutrition unverified' : `${recipe.nutrition_status === 'estimated' ? '~' : ''}${Math.round(recipe.calories_per_serving)} kcal`;
-                return `<a class="recipe-card" href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${image ? '' : 'image-missing'}">${image}<div class="card-badges"><span class="card-badge">${esc(nutrition)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Tabkha')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p></div></a>`;
+                return `<a class="recipe-card" data-allergy-recipe-id="${Number(recipe.id)}" href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}"><div class="card-img-wrap ${image ? '' : 'image-missing'}">${image}<div class="card-badges"><span class="card-badge">${esc(nutrition)}</span></div></div><div class="card-body"><span class="card-tag">${esc(localeValue(recipe.category) || 'Tabkha')}</span><h3 class="card-title">${esc(localeValue(recipe, 'title'))}</h3><p class="card-desc">${esc(localeValue(recipe, 'description'))}</p></div></a>`;
             }).join('') || `<p class="recipe-empty">${ui('No published recipes are available yet.', 'ما في وصفات منشورة حاليًا.')}</p>`;
         } catch (error) {
-            recipesHost.textContent = ui('Could not load recipes. Refresh to try again.', 'تعذّر تحميل الوصفات. حدّثي الصفحة وحاولي مرة ثانية.');
+            feedback.state(recipesHost,{error,retry:loadRecipes});
         }
     }
 
     window.addEventListener('tabkha:food-log-total', event => {
+        foodTotalsLoading=Boolean(event.detail?.loading);
         loggedCalories = event.detail?.calories ?? null;
         loggedMeals = event.detail?.count ?? null;
         updateCalorieProgress();

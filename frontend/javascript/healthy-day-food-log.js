@@ -76,6 +76,7 @@
     let ingredients = new Map();
     let recipes = new Map();
     let logs = null;
+    let logsLoading = true;
     let editing = null;
     let mode = 'recipe';
     let opener = openButton;
@@ -187,6 +188,7 @@
         const list = node('dl', '', 'daily-nutrients');
         for (const [key, en, ar] of fields) {
             const cell = node('div');
+            cell.dataset.nutrient=key;
             cell.append(node('dt', t(en, ar)));
             const value = node('dd');
             value.append(node('bdi', measure(values?.[key], key)));
@@ -200,10 +202,11 @@
         const selected = dayTotals.get(selectedDate);
         $('foodSummaryTitle').textContent = t('Nutrition · ', 'التغذية · ') + displayDay(selectedDate, true);
         $('foodLogTotals').replaceChildren(...nutritionList(selected).children);
-        if (selected?.count === 0) {
+        $('foodLogTotals').setAttribute('aria-busy',String(logsLoading));
+        if (logsLoading || selected?.count === 0) {
             for (const value of $('foodLogTotals').querySelectorAll('dd')) value.textContent = '—';
         }
-        window.dispatchEvent(new CustomEvent('tabkha:food-log-total', { detail: { ...selected, date: selectedDate, zone, view: diaryMode, range: range(), today: today(), days: logs === null ? null : [...dayTotals.values()] } }));
+        window.dispatchEvent(new CustomEvent('tabkha:food-log-total', { detail: { ...selected, loading: logsLoading, date: selectedDate, zone, view: diaryMode, range: range(), today: today(), days: logs === null ? null : [...dayTotals.values()] } }));
     }
 
     function title(log) {
@@ -292,6 +295,7 @@
         loadedRange = '';
         dayTotals = new Map();
         logs = null;
+        logsLoading=true;
         renderDiary();
         renderLogs();
         setLogStatus(t('Loading meals…', 'عم نحمّل الوجبات…'));
@@ -303,11 +307,13 @@
             dayTotals = new Map(result.days.map(day => [day.date, day]));
             loadedRange = [from, to].join(':');
             logs = rangeRows.filter(log => log.local_date === selectedDate);
+            logsLoading=false;
             renderDiary();
             renderLogs();
             setLogStatus(notice);
         } catch (error) {
             if (request !== logRequest) return;
+            logsLoading=false;refreshSummary();
             setLogStatus(errorText(error, t('Could not load this date.', 'ما قدرنا نحمّل هالتاريخ.')));
             const retry = button(t('Try again', 'جرّبي مرة ثانية'));
             retry.addEventListener('click', () => loadLogs());

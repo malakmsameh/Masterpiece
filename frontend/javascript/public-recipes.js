@@ -11,6 +11,8 @@
     if (!grid) return;
 
     const state = { page: 1, lastPage: 1 };
+    const feedback=window.TabkhaFeedback, api=window.SahteinApi;
+    let listRequest=0;
     const search = document.getElementById('recipeSearch');
     const initialQuery = new URLSearchParams(window.location.search).get('search');
     if (search && initialQuery) search.value = initialQuery.trim().slice(0, 255);
@@ -69,14 +71,16 @@
 
     function renderRecipes(page) {
         const recipes = page.data || [];
+        feedback.ready(grid);
         grid.innerHTML = recipes.map(recipe => {
             const photo = recipe.image ? `<img src="${esc(imageUrl(recipe.image))}" alt="${esc(recipe.title)}" class="card-img" loading="lazy" onerror="this.closest('.card-img-wrap').classList.add('image-missing');this.remove()">` : '';
             const categoryName = localeValue(recipe.category) || 'Tabkha recipe';
             const title = localeValue(recipe, 'title');
             const description = localeValue(recipe, 'description');
             const totalTime = Number(recipe.preparation_time || 0) + Number(recipe.cooking_time || 0);
-            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="catalog-card-overlay">${renderNutrition(recipe)}<div class="catalog-card-cta"><span>${esc(tr('Go to recipe'))}</span><svg class="catalog-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></div></div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${totalTime}</bdi> ${esc(tr('min'))}</span><span class="catalog-difficulty notranslate">${esc(tr(recipe.difficulty || '—'))}</span></div></div></a>`;
+            return `<a href="recipe-detail.html?id=${encodeURIComponent(recipe.id)}" class="recipe-card" data-allergy-recipe-id="${Number(recipe.id)}"><div class="card-img-wrap ${recipe.image ? '' : 'image-missing'}">${photo}<div class="catalog-card-overlay">${renderNutrition(recipe)}<div class="catalog-card-cta"><span>${esc(tr('Go to recipe'))}</span><svg class="catalog-card-arrow" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></div></div></div><div class="card-body"><span class="card-tag notranslate">${esc(categoryName)}</span><h3 class="card-title notranslate">${esc(title)}</h3><p class="card-desc notranslate">${esc(description)}</p><div class="card-meta"><span><i class="fa-regular fa-clock" aria-hidden="true"></i> <bdi>${totalTime}</bdi> ${esc(tr('min'))}</span><span class="catalog-difficulty notranslate">${esc(tr(recipe.difficulty || '—'))}</span></div></div></a>`;
         }).join('') || `<p class="recipe-empty">${esc(tr('No recipes match your search. Try a different term or clear the filters.'))}</p>`;
+        if(!recipes.length)feedback.state(grid,{title:feedback.copy('No recipes match your search','لا توجد وصفات مطابقة للبحث','ما لقينا وصفات بتطابق بحثك'),description:feedback.copy('Try a different search or clear the filters.','جرّب بحثاً آخر أو امسح عوامل التصفية.','جرّب كلمة تانية أو امسح الفلاتر.'),retry:()=>document.getElementById('clearRecipeFilters')?.click(),label:feedback.copy('Clear filters','مسح عوامل التصفية','امسح الفلاتر')});
         const from = page.from || 0;
         const to = page.to || 0;
         if (meta) meta.innerHTML = `<span><bdi>${page.total || 0}</bdi> ${esc(tr('published recipes'))}</span><span>${esc(tr('Showing'))} <bdi>${from}–${to}</bdi> ${esc(tr('of'))} <bdi>${page.total || 0}</bdi></span>`;
@@ -85,9 +89,7 @@
 
     async function loadLookups() {
         try {
-            const response = await fetch(`${apiBase}/lookups?locale=${encodeURIComponent(window.SahteinLang?.getLanguage?.() || 'ar')}&groups=categories,dietary_preferences,meal_types`, { headers: { Accept: 'application/json' } });
-            if (!response.ok) return;
-            const lookups = await response.json();
+            const lookups=await api.request('/lookups?groups=categories,dietary_preferences,meal_types');
             [[category, lookups.categories, 'All cuisines'], [dietary, lookups.dietary_preferences, 'Any dietary preference'], [meal, lookups.meal_types, 'Any meal type']].forEach(([select, values, label]) => {
                 if (!select) return;
                 select.innerHTML = `<option value="">${esc(tr(label))}</option>` + (values || []).map(item => `<option value="${item.id}">${esc(localeValue(item))}</option>`).join('');
@@ -100,7 +102,7 @@
     }
 
     async function loadRecipes() {
-        grid.innerHTML = `<p class="recipe-loading">${esc(tr('Loading published recipes…'))}</p>`;
+        const current=++listRequest;feedback.skeleton(grid,6);
         const params = new URLSearchParams({ page: String(state.page), locale: window.SahteinLang?.getLanguage?.() || 'ar' });
         if (search?.value.trim()) params.set('search', search.value.trim());
         if (category?.value) params.set('category_id', category.value);
@@ -109,12 +111,12 @@
         if (minCalories?.value) params.set('min_calories', minCalories.value);
         if (maxCalories?.value) params.set('max_calories', maxCalories.value);
         try {
-            const response = await fetch(`${apiBase}/recipes?${params}`, { headers: { Accept: 'application/json' } });
-            const payload = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(payload.message || 'Could not load recipes.');
+            const payload=await api.request('/recipes?'+params);
+            if(current!==listRequest)return;
             renderRecipes(payload);
         } catch (error) {
-            grid.innerHTML = `<p class="recipe-empty">${esc(tr('Recipes could not be loaded from the server. Check that Laravel is running, then refresh.'))} <small>${esc(error.message)}</small></p>`;
+            if(current!==listRequest)return;
+            feedback.state(grid,{error,retry:loadRecipes});
             if (meta) meta.textContent = '';
             document.getElementById('recipePagination')?.replaceChildren();
         }
@@ -130,7 +132,7 @@
     document.getElementById('clearRecipeFilters')?.addEventListener('click', () => { [category, dietary, meal, minCalories, maxCalories, search].forEach(input => { if (input) input.value = ''; }); state.page = 1; loadRecipes(); });
     document.getElementById('recipePagination')?.addEventListener('click', event => { const button = event.target.closest('[data-page]'); if (button && !button.disabled) { state.page = Number(button.dataset.page); loadRecipes(); window.scrollTo({ top: grid.offsetTop - 120, behavior: 'smooth' }); } });
 
-    const reloadLocale = () => { state.page = 1; loadLookups().finally(loadRecipes); };
+    const reloadLocale = () => { state.page = 1; feedback.skeleton(grid,6);loadLookups().finally(loadRecipes); };
     reloadLocale();
     window.addEventListener('tabkha:language-changed', reloadLocale);
 })();

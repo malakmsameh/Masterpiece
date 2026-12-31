@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-feedback">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
-    <link rel="stylesheet" href="../css/nutrition-quick.css?v=1">
+    <link rel="stylesheet" href="../css/nutrition-quick.css?v=2">
 </head>
 <body class="nutrition-quick-page"><a class="skip-to-content" href="#main-content">Skip to content</a>
     <header class="site-header" data-public-header></header>
@@ -26,23 +26,23 @@
                 <p class="nutrition-kicker" data-nq="kicker">التغذية مع طبخة</p>
                 <h1 id="nutritionTitle" data-nq="title">أكلك بتوازن</h1>
                 <p data-nq="intro">أفكار بسيطة لصحن اليوم، من الأكل اللي بتحبّيه.</p>
-                <a class="btn btn-primary" href="recipes.html"><span data-nq="browse">تصفّحي الوصفات</span><span class="nutrition-arrow" aria-hidden="true"></span></a>
+                <div class="nutrition-hero-actions"><a class="btn btn-primary" href="recipes.html"><span data-nq="browse">تصفّحي الوصفات</span><span class="nutrition-arrow" aria-hidden="true"></span></a><a class="btn btn-outline" href="planner-setup.html?return=nutrition.html"><span data-nq="preferences"></span><i class="fa-solid fa-sliders" aria-hidden="true"></i></a></div><p class="nutrition-hero-note"><i class="fa-solid fa-leaf" aria-hidden="true"></i> <span data-nq="guide"></span></p>
             </div>
-            <img src="../assets/editorial/kitchen-prep.webp" width="900" height="1350" alt="" fetchpriority="high">
+            <div class="nutrition-hero-image"><img src="../assets/editorial/levantine-table.webp" width="900" height="1350" alt="" fetchpriority="high"><div class="nutrition-plate-note"><strong data-nq="plateGuide"></strong><span data-nq="plateGuideText"></span></div></div>
         </section>
         <section class="nutrition-habits" aria-labelledby="nutritionHabits">
-            <h2 id="nutritionHabits" data-nq="habits">٣ أفكار لوجبة اليوم</h2>
+            <h2 id="nutritionHabits" data-nq="habits">٣ أفكار لوجبة اليوم</h2><p class="nutrition-section-lede" data-nq="habitsIntro"></p>
             <ul class="nutrition-cards">
                 <li><span class="nutrition-icon"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i></span>
-                    <div><h3 data-nq="plate">نوّعي صحنك</h3><p data-nq="plateText">جرّبي سلطة مع فريكة ودجاج، أو برغل مع عدس وخضرة.</p></div></li>
+                    <div><h3 data-nq="plate">نوّعي صحنك</h3><p data-nq="plateText">جرّبي سلطة مع فريكة ودجاج، أو برغل مع عدس وخضرة.</p><span class="nutrition-chip" data-nq="balanceChip"></span></div></li>
                 <li><span class="nutrition-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
-                    <div><h3 data-nq="fiber">ضيفي ألياف</h3><p data-nq="fiberText">العدس، الحمص، الحبوب الكاملة والخضرة خيارات بتلاقيها بالمطبخ.</p></div></li>
+                    <div><h3 data-nq="fiber">ضيفي ألياف</h3><p data-nq="fiberText">العدس، الحمص، الحبوب الكاملة والخضرة خيارات بتلاقيها بالمطبخ.</p><span class="nutrition-chip" data-nq="fiberChip"></span></div></li>
                 <li><span class="nutrition-icon"><i class="fa-solid fa-droplet" aria-hidden="true"></i></span>
-                    <div><h3 data-nq="water">خلّي المي قريبة</h3><p data-nq="waterText">حطّي كاسة أو قنينة مي جنبك خلال اليوم.</p></div></li>
+                    <div><h3 data-nq="water">خلّي المي قريبة</h3><p data-nq="waterText">حطّي كاسة أو قنينة مي جنبك خلال اليوم.</p><span class="nutrition-chip" data-nq="waterChip"></span></div></li>
             </ul>
         </section>
         <section class="nutrition-next" aria-labelledby="nutritionNext">
-            <h2 id="nutritionNext" data-nq="next">اختاري خطوتك الجاي</h2>
+            <h2 id="nutritionNext" data-nq="next">اختاري خطوتك الجاي</h2><p class="nutrition-section-lede" data-nq="nextIntro"></p>
             <div class="nutrition-next-links">
                 <a href="healthy-day.html"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span><strong data-nq="log">يوم صحي</strong><small data-nq="logText">سجّلي وجباتك والمي</small></span><span class="nutrition-arrow" aria-hidden="true"></span></a>
                 <a href="meal-planner.html"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span><strong data-nq="plan">مخطّط الوجبات</strong><small data-nq="planText">رتّبي وجبات الأسبوع</small></span><span class="nutrition-arrow" aria-hidden="true"></span></a>
@@ -104,8 +104,8 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261227-nutrition-open"></script>
-    <script src="../javascript/nutrition-quick.js?v=1"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/nutrition-quick.js?v=2"></script>
 </body>
 </html>

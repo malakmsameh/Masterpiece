@@ -5,6 +5,11 @@
     const $ = id => document.getElementById(id);
     const say = (message, error) => window.showToast?.(message, error);
     const text = (en, ar) => window.SahteinLang?.uiCopy?.(en,ar) ?? (window.SahteinLang?.isArabic()?ar:en);
+    const words={personal:['Personal details','البيانات الشخصية'],stats:['Quick stats','ملخص أهدافك'],calories:['Calorie goal','هدف السعرات'],weight:['Current weight','الوزن الحالي'],water:['Water goal','هدف المياه'],avatar:['Your avatar','صورتك الرمزية'],avatarHint:['Your initials identify your account.','الحروف الأولى من اسمك تميز حسابك.'],timeZone:['Time zone (device)','المنطقة الزمنية (الجهاز)'],preferences:['Preferences & physical targets','التفضيلات والأهداف الصحية'],diet:['Dietary preferences','التفضيلات الغذائية'],allergies:['Allergies','الحساسيات'],collections:['Quick access & collections','وصول سريع ومجموعاتك'],collectionHint:['Jump straight to your active lists.','انتقل مباشرة إلى قوائمك وأدواتك.']};
+    let lastProfile=null,lastUser=null,lastCounts=null,preferenceData=null,lookupReady=false;
+    const localizeSummary=()=>{document.querySelectorAll('[data-profile-copy]').forEach(n=>{n.dataset.noTranslate='';n.textContent=text(...words[n.dataset.profileCopy]);});if($('profileTimeZone'))$('profileTimeZone').value=Intl.DateTimeFormat().resolvedOptions().timeZone||'—';};
+    const format=(value,en,ar)=>value==null||value===''||!Number.isFinite(Number(value))?text('Not set','غير محدد'):new Intl.NumberFormat(window.SahteinLang?.isArabic()?'ar-JO':'en',{maximumFractionDigits:1}).format(Number(value))+' '+text(en,ar);
+    localizeSummary();
     const goalCaption = () => $('prefDiet').selectedOptions[0]?.textContent;
     function setOptions(id, items, selectedIds) {
         const selected = new Set(selectedIds.map(String));
@@ -13,6 +18,7 @@
     }
 
     function setIdentity(user) {
+        lastUser=user;const joined=$('profileMemberSince');if(joined&&user.created_at){const date=new Date(user.created_at);if(!Number.isNaN(+date))joined.textContent=text('Member since','عضو منذ')+' '+new Intl.DateTimeFormat(window.SahteinLang?.isArabic()?'ar-JO':'en',{month:'short',year:'numeric'}).format(date);}
         const parts = String(user.name || '').trim().split(/\s+/);
         const first = parts.shift() || '';
         const last = parts.join(' ');
@@ -24,7 +30,7 @@
         if ($('profileName')) $('profileName').textContent = user.name || 'Your profile';
         const initials = [first, last].filter(Boolean).map(name => name[0]).join('').toUpperCase() || '?';
         ['avatarPreview','profileAvatar'].forEach(id => { if ($(id)) $(id).textContent = initials; });
-        try { localStorage.setItem('sahtein_user', JSON.stringify(user)); } catch (_) {}
+        try { const {id,name,email,phone,profile_photo,gender,arabic_style}=user;localStorage.setItem('sahtein_user',JSON.stringify({id,name,email,phone,profile_photo,gender,arabic_style})); } catch (_) {}
     }
 
     $('profArabicStyle')?.addEventListener('change',async event=>{
@@ -34,30 +40,38 @@
             say(text('Your writing style was saved.','تم حفظ أسلوب اللغة.'));
         }catch(error){select.value=prior;say(error.message,true);}finally{select.disabled=false;}
     });
-    function setProfile(profile) {
-        profile = profile || {};
-        if ($('prefCaloriesView')) $('prefCaloriesView').textContent = profile.daily_calorie_target ? `${profile.daily_calorie_target} kcal` : 'Not set';
-        if ($('prefCuisineView')) $('prefCuisineView').textContent = profile.activity_level || 'Not set';
-        if ($('prefMeasurementView')) $('prefMeasurementView').textContent = profile.height_cm ? `${profile.height_cm} cm` : 'Not set';
-        if ($('prefServingsView')) $('prefServingsView').textContent = profile.current_weight ? `${profile.current_weight} kg` : 'Not set';
-        if ($('prefFastingView')) $('prefFastingView').textContent = profile.target_weight ? `${profile.target_weight} kg` : 'Not set';
-        if ($('prefWaterView')) $('prefWaterView').textContent = profile.daily_water_target ? `${profile.daily_water_target} ml` : 'Not set';
+    function setProfile(profile,paintFields=true) {
+        lastProfile=profile||{};profile=lastProfile;
+        $('profileMetricCalories').textContent=format(profile.daily_calorie_target,'kcal','سعرة');$('profileMetricWeight').textContent=format(profile.current_weight,'kg','كغ');$('profileMetricWater').textContent=format(profile.daily_water_target,'ml','مل');$('profileMetricTarget').textContent=profile.target_weight!=null?text('Target: ','الهدف: ')+format(profile.target_weight,'kg','كغ'):'';
+        if ($('prefCaloriesView')) $('prefCaloriesView').textContent = format(profile.daily_calorie_target,'kcal','سعرة');
+        const activity={sedentary:['Mostly seated','قليل الحركة'],light:['Lightly active','نشاط خفيف'],moderate:['Moderately active','نشاط متوسط'],active:['Active','نشاط مرتفع'],extreme:['Very active','نشاط مكثف']}[profile.activity_level];
+        if ($('prefCuisineView')){$('prefCuisineView').dataset.noTranslate='';$('prefCuisineView').textContent=activity?text(...activity):text('Not set','غير محدد');}
+        if ($('prefMeasurementView')) $('prefMeasurementView').textContent = format(profile.height_cm,'cm','سم');
+        if ($('prefServingsView')) $('prefServingsView').textContent = format(profile.current_weight,'kg','كغ');
+        if ($('prefFastingView')) $('prefFastingView').textContent = format(profile.target_weight,'kg','كغ');
+        if ($('prefWaterView')) $('prefWaterView').textContent = format(profile.daily_water_target,'ml','مل');
+        if(paintFields){
         if ($('prefCalories')) $('prefCalories').value = profile.daily_calorie_target || '';
         if ($('prefCuisine')) $('prefCuisine').value = profile.activity_level || '';
         if ($('prefDiet')) $('prefDiet').value = profile.fitness_goal || '';
+        }
         $('prefDietView').dataset.goal = profile.fitness_goal || '';
-        $('prefDietView').textContent = profile.fitness_goal ? goalCaption() : text('Not set', 'غير محدد');
+        $('prefDietView').textContent = profile.fitness_goal ? ($('prefDiet').querySelector('option[value="'+profile.fitness_goal+'"]')?.textContent||goalCaption()) : text('Not set', 'غير محدد');
+        if(paintFields){
         if ($('prefMeasurement')) $('prefMeasurement').value = profile.height_cm || '';
         if ($('prefServings')) $('prefServings').value = profile.current_weight || '';
         if ($('prefFasting')) $('prefFasting').value = profile.target_weight || '';
         if ($('prefWaterTarget')) $('prefWaterTarget').value = profile.daily_water_target || '';
+        }
     }
 
     function renderSavedCount(payload) {
         const count = document.querySelector('.profile-stats');
         if (!count) return;
-        const saved = payload.total || 0;
-        count.innerHTML = `<div><strong>${saved}</strong><span>saved recipes</span></div><div><strong>${payload.plans || 0}</strong><span>meal plans</span></div>`;
+        lastCounts=payload;
+        const nf=new Intl.NumberFormat(window.SahteinLang?.isArabic()?'ar-JO':'en');
+        count.innerHTML=`<div><i class="fa-regular fa-heart" aria-hidden="true"></i><strong>${payload.total==null?'—':nf.format(payload.total)}</strong><span>${text('saved recipes','وصفات محفوظة')}</span></div><div><i class="fa-regular fa-calendar" aria-hidden="true"></i><strong>${payload.plans==null?'—':nf.format(payload.plans)}</strong><span>${text('meal plans','خطط وجبات')}</span></div>`;
+        count.dataset.noTranslate='';
     }
 
     async function load() {
@@ -91,11 +105,16 @@
         const dislikes = value(dislikesResult);
         const lookups = value(lookupsResult);
         const preferences = value(preferencesResult);
-        renderSavedCount({...favorites, plans:plans.total||0});
+        renderSavedCount({total:favorites.total,plans:plans.total});
+        preferenceData=preferencesResult.status==='fulfilled'?preferences:null;lookupReady=lookupsResult.status==='fulfilled'&&dislikesResult.status==='fulfilled'&&preferencesResult.status==='fulfilled';
+        function displayPrefs(id,rows){$(id).textContent=rows?.length?rows.map(r=>r.name).join(' · '):text('None selected','لا يوجد اختيار');}
+        if(preferenceData){displayPrefs('profileDietView',preferences.dietary_preferences);displayPrefs('profileAllergyView',preferences.allergies);}
+        ['dislikedIngredients','userAllergies','userDietaryPreferences'].forEach(id=>$(id).disabled=!lookupReady);
         setOptions('dislikedIngredients', lookups.ingredients || [], (dislikes.ingredients || []).map(item => item.id));
         setOptions('userAllergies', lookups.allergies || [], (preferences.allergies || []).map(item => item.id));
         setOptions('userDietaryPreferences', lookups.dietary_preferences || [], (preferences.dietary_preferences || []).map(item => item.id));
     }
+    window.addEventListener('tabkha:language-ready',()=>{localizeSummary();if(lastProfile)setProfile(lastProfile,false);if(lastCounts)renderSavedCount(lastCounts);});
     window.addEventListener('tabkha:language-changed', async event => {
         const language = event.detail.language;
         try {
@@ -103,6 +122,8 @@
             if (window.SahteinLang.getLanguage() !== language) return;
             for (const [id, key] of [['dislikedIngredients', 'ingredients'], ['userAllergies', 'allergies'], ['userDietaryPreferences', 'dietary_preferences']]) {
                 setOptions(id, lookups[key], [...$(id).selectedOptions].map(option => option.value));
+            }
+            for(const [select,display] of [['userAllergies','profileAllergyView'],['userDietaryPreferences','profileDietView']]){$(display).textContent=[...$(select).selectedOptions].map(o=>o.textContent).join(' · ')||text('None selected','لا يوجد اختيار');
             }
         } catch (_) {
             // Keep currently selected values if localized lookup data cannot be loaded.
@@ -121,10 +142,6 @@
                 email: $('profEmail').value.trim(),
                 phone: $('profPhone').value.trim() || null
             }});
-            const dislikedIds=[...($('dislikedIngredients')?.selectedOptions||[])].map(option=>Number(option.value));
-            await api.request('/user/disliked-ingredients',{method:'PUT',body:{ingredient_ids:dislikedIds}});
-            const allergyIds=[...($('userAllergies')?.selectedOptions||[])].map(option=>Number(option.value));
-            await api.request('/user/preferences',{method:'PUT',body:{allergies:allergyIds.map(id=>({id,severity:'moderate'})),dietary_preference_ids:[...($('userDietaryPreferences')?.selectedOptions||[])].map(option=>Number(option.value))}});
             setIdentity(result.user);
             say('Profile saved to your account.');
         } catch (error) { say(error.message, true); }
@@ -199,6 +216,14 @@
         try {
             const result = await api.request('/user', { method: 'PATCH', body: values });
             setProfile(result.user.profile);
+            if(lookupReady){
+                const ids=id=>[...$(id).selectedOptions].map(o=>Number(o.value));
+                const same=(a,b)=>[...a].sort((x,y)=>x-y).join(',')===[...b].sort((x,y)=>x-y).join(',');
+                const update={};if(!same(ids('userAllergies'),(preferenceData.allergies||[]).map(a=>a.id)))update.allergies=ids('userAllergies').map(id=>({id}));if(!same(ids('userDietaryPreferences'),(preferenceData.dietary_preferences||[]).map(a=>a.id)))update.dietary_preference_ids=ids('userDietaryPreferences');
+                if(Object.keys(update).length){preferenceData=await api.request('/user/preferences',{method:'PUT',body:update});}
+                await api.request('/user/disliked-ingredients',{method:'PUT',body:{ingredient_ids:ids('dislikedIngredients')}});
+                for(const [key,id] of [['allergies','profileAllergyView'],['dietary_preferences','profileDietView']])$(id).textContent=(preferenceData[key]||[]).map(a=>a.name).join(' · ')||text('None selected','لا يوجد اختيار');
+            }
             closeModal(preferencesModal);
             say('Your profile goals were saved.');
         } catch (error) {

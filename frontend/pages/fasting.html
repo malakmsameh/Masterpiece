@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-feedback">
     <link rel="stylesheet" href="../css/fasting.css">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
     <link rel="preload" href="../assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 </head>
 <body><a class="skip-to-content" href="#main-content">Skip to content</a>
@@ -158,8 +158,8 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
     <script src="../javascript/fasting-sync.js?v=20261227-1"></script>
     <script>
     (function () {
@@ -172,6 +172,7 @@
         let log = {};
         let pending = false;
         let loaded = false;
+        let fastingEligible = false;
         let refreshId = 0;
         let loadedToken = '';
 
@@ -229,6 +230,13 @@
                 if (sub) sub.textContent = plan + ' hours fasting · ' + (24 - plan) + ' hours eating window.';
             }
 
+            if ($('openFastingSettings')) $('openFastingSettings').disabled = !fastingEligible;
+            if (!fastingEligible) {
+                const message = window.SahteinLang?.isArabic?.() ? 'الصيام متاح لمن هم في عمر ٢٠ عاماً فأكثر.' : 'Fasting plans are available from age 20.';
+                for (const id of ['fastingPlanLabel','fastingTarget','fastingTitle']) if ($(id)) $(id).textContent = id === 'fastingTarget' ? message : '—';
+                const sub = $('fastingTitle')?.parentElement.querySelector('p');
+                if (sub) sub.textContent = message;
+            }
             let elapsed = 0;
 
             if (state && state.start) {
@@ -240,7 +248,7 @@
             } else {
                 if ($('fastingState')) $('fastingState').textContent = 'Not started';
                 if ($('fastingStartLabel')) $('fastingStartLabel').textContent = '—';
-                if ($('startFastBtn')) $('startFastBtn').disabled = pending || !loaded || !api.token();
+                if ($('startFastBtn')) $('startFastBtn').disabled = pending || !loaded || !api.token() || !fastingEligible;
                 if ($('endFastBtn'))   $('endFastBtn').disabled   = true;
             }
 
@@ -327,7 +335,7 @@
 
         async function startFast() {
             const token = api.token();
-            if (!loaded || pending || !token || getState()) return;
+            if (!loaded || pending || !token || getState() || !fastingEligible) return;
             pending = true;
             render();
             try {
@@ -394,6 +402,7 @@
         }
 
         function openPlanModal() {
+            if (!fastingEligible) return;
             selectedPlan = getPlan();
             if ($('customFastHours')) $('customFastHours').value = '';
             renderPlanChips();
@@ -447,6 +456,7 @@
             if (token !== loadedToken) {
                 activeSession = null;
                 savedPlanHours = 16;
+                fastingEligible = false;
                 log = {};
                 loaded = false;
                 render();
@@ -454,9 +464,10 @@
             if (!token) return;
             const isCurrent = () => !pending && request === refreshId && token === api.token();
             try {
-                const {schedule, active_session: session} = await fasting.status();
+                const {schedule, active_session: session, eligible} = await fasting.status();
                 if (!isCurrent()) return;
                 activeSession = session;
+                fastingEligible = eligible === true;
                 loadedToken = token;
                 loaded = true;
                 const hours = Number(schedule?.fasting_hours);

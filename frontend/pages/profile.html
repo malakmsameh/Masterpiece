@@ -10,12 +10,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Linked CSS Files -->
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
-    <link rel="stylesheet" href="../css/profile.css?v=20261227-goals">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-feedback">
+    <link rel="stylesheet" href="../css/profile.css?v=20261231-editorial">
     <link rel="stylesheet" href="../css/phase5-polish.css?v=20261220-1">
     <link rel="icon" type="image/svg+xml" href="../assets/brand/favicon.svg">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/reference-pages.css">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
+    <link rel="stylesheet" href="../css/reference-pages.css?v=20261231-favorites-profile">
     <link rel="stylesheet" href="../css/footer.css?v=20261227-1">
 <link rel="stylesheet" href="../css/account-security.css?v=20261231-security">
 </head>
@@ -29,12 +29,24 @@
     </section>
 
     <section class="container">
+        <div class="profile-overview">            <!-- Identity card -->
+            <div class="profile-card">
+                <div class="profile-identity-row"><div class="profile-avatar" id="profileAvatar">…</div><div><span class="section-label">Welcome back</span>
+                    <h3 id="profileName" class="notranslate">Loading profile…</h3>
+                    <p id="profileMemberSince" class="text-muted text-sm" data-no-translate></p></div>
+                </div>
+                <div class="profile-stats">
+                    <div><strong>—</strong><span>saved recipes</span></div>
+                    <div><strong>—</strong><span>meal plans</span></div>
+                </div>
+            </div>
+
+<div class="profile-quick-stats"><h3 data-profile-copy="stats"></h3><div class="profile-metric-grid"><div class="profile-metric"><span data-profile-copy="calories"></span><strong id="profileMetricCalories" data-no-translate>—</strong><span class="profile-metric-line" aria-hidden="true"></span></div><div class="profile-metric"><span data-profile-copy="weight"></span><strong id="profileMetricWeight" data-no-translate>—</strong><span class="profile-metric-line" aria-hidden="true"></span><small id="profileMetricTarget" data-no-translate></small></div><div class="profile-metric"><span data-profile-copy="water"></span><strong id="profileMetricWater" data-no-translate>—</strong><span class="profile-metric-line" aria-hidden="true"></span></div></div></div></div>
         <!-- Edit profile card -->
         <div class="edit-profile-card">
             <div class="edit-profile-header">
                 <div>
-                    <span class="section-label">Your details</span>
-                    <h3>Edit profile</h3>
+                    <h3 data-profile-copy="personal"></h3>
                 </div>
                 <div class="edit-profile-actions">
                     <button type="button" class="btn btn-outline btn-sm" id="changePasswordBtn">
@@ -49,7 +61,7 @@
             <div class="edit-profile-body">
                 <div class="avatar-column">
                     <div id="avatarPreview" class="avatar-preview">…</div>
-                    <p class="text-muted text-sm" style="margin-top: 8px; text-align: center;">Profile photo upload is not connected yet.</p>
+                    <div><strong data-profile-copy="avatar"></strong><p class="text-muted text-sm" data-profile-copy="avatarHint"></p></div>
                 </div>
 
                 <div class="fields-column">
@@ -75,13 +87,13 @@
                                    inputmode="tel" autocomplete="tel" maxlength="25">
                         </div>
                     </div>
-                    <div class="input-group"><label for="profArabicStyle">Arabic writing style</label><select id="profArabicStyle" class="input-field"><option value="formal">Modern Standard Arabic</option><option value="levantine">Jordanian / Levantine Arabic</option></select></div>
+                    <div class="form-row"><div class="input-group"><label for="profArabicStyle">Arabic writing style</label><select id="profArabicStyle" class="input-field"><option value="formal">Modern Standard Arabic</option><option value="levantine">Jordanian / Levantine Arabic</option></select></div><div class="input-group"><label for="profileTimeZone" data-profile-copy="timeZone"></label><input id="profileTimeZone" class="input-field" readonly data-no-translate></div></div>
                 </div>
             </div>
         </div>
 
         <section class="account-security edit-profile-card" id="accountSecurity" data-no-translate>
-            <h3>Two-factor authentication</h3><p class="text-muted"></p>
+            <div class="profile-security-heading"><span class="profile-security-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span><div><h3>Two-factor authentication</h3><p class="text-muted"></p><span id="profileSecurityStatus" class="profile-security-status" hidden></span></div></div>
             <button type="button" class="btn btn-outline" disabled>Set up</button>
             <form hidden><div class="security-actions"><button type="submit" class="btn btn-primary">Continue</button><button type="button" class="btn btn-outline">Cancel</button></div></form>
             <p role="status" aria-live="polite"></p><div data-recovery hidden></div>
@@ -137,9 +149,9 @@
                     <label for="prefCuisine">Activity level</label>
                     <select id="prefCuisine" class="input-field">
                         <option value="">—</option>
-                        <option value="light">Light</option>
+                        <option value="sedentary">Mostly seated</option><option value="light">Light</option>
                         <option value="moderate">Moderate</option>
-                        <option value="active">Active</option>
+                        <option value="extreme">Extremely active</option><option value="active">Active</option>
                     </select>
                 </div>
                 <div class="input-group">
@@ -193,26 +205,11 @@
         </div>
 
         <div class="profile-grid">
-            <!-- Identity card -->
-            <div class="profile-card">
-                <div>
-                    <div class="profile-avatar" id="profileAvatar">…</div>
-                    <span class="section-label" style="color: rgba(255,255,255,0.7);">Welcome back</span>
-                    <h3 id="profileName" class="notranslate">Loading profile…</h3>
-                    <p class="text-sm" style="opacity: 0.8;">Good food. Good company. Good for you.</p>
-                </div>
-                <div class="profile-stats">
-                    <div><strong>—</strong><span>saved recipes</span></div>
-                    <div><strong>—</strong><span>meal plans</span></div>
-                </div>
-            </div>
-
             <!-- Preferences -->
             <div class="preferences-card">
                 <div class="flex-between mb-4">
                     <div>
-                        <span class="section-label">All about you</span>
-                        <h3>Your preferences</h3>
+                        <h3 data-profile-copy="preferences"></h3>
                     </div>
                     <button type="button" class="btn btn-outline btn-sm"
                             data-action="edit-preferences">
@@ -225,13 +222,13 @@
                 <div class="pref-item"><span>Height</span> <span id="prefMeasurementView">—</span></div>
                 <div class="pref-item"><span>Current weight</span> <span id="prefServingsView">—</span></div>
                 <div class="pref-item"><span>Target weight</span> <span id="prefFastingView">—</span></div>
-                <div class="pref-item"><span>Daily water target</span> <span id="prefWaterView">—</span></div>
+                <div class="pref-item"><span>Daily water target</span> <span id="prefWaterView">—</span></div><div class="pref-item"><span data-profile-copy="diet"></span><span id="profileDietView" data-no-translate>—</span></div><div class="pref-item"><span data-profile-copy="allergies"></span><span id="profileAllergyView" data-no-translate>—</span></div>
             </div>
 
             <!-- Quick access -->
             <div class="quick-access-card">
                 <span class="section-label">Your collections</span>
-                <h3>Quick access</h3>
+                <h3 data-profile-copy="collections"></h3><p class="text-muted text-sm" data-profile-copy="collectionHint"></p>
                 <button type="button" class="quick-link" data-action="favorites">
                     <span><i class="fa-regular fa-heart"></i> Saved recipes</span>
                     <span><i class="fa-solid fa-arrow-right"></i></span>
@@ -301,12 +298,12 @@
     </footer>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261215-2"></script>
-    <script src="../javascript/profile-api.js?v=20261231-tone"></script>
-    <script src="../javascript/nutrition-goals.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/profile-api.js?v=20261231-editorial3"></script>
+    <script src="../javascript/nutrition-goals.js?v=20261231-allergen-screen"></script>
 
     <script src="../javascript/auth-presentation.js"></script>
-<script src="../javascript/account-security.js?v=20261231-tone"></script>
+<script src="../javascript/account-security.js?v=20261231-profile"></script>
 </body>
 </html>

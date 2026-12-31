@@ -217,13 +217,11 @@
         const row = body.insertRow();
         const cell = row.insertCell();
         cell.colSpan = body.closest('table').querySelectorAll('thead th').length || 1;
-        cell.textContent = 'Loading records…';
+        window.TabkhaFeedback.skeleton(cell,1,'row');
     });
     document.querySelectorAll('.category-grid').forEach(grid => {
         if (!grid.children.length) {
-            const loading = document.createElement('p');
-            loading.textContent = 'Loading records…';
-            grid.append(loading);
+            window.TabkhaFeedback.skeleton(grid,3);
         }
     });
     document.querySelectorAll('.sidebar-toggle').forEach(button => button.addEventListener('click', () => {

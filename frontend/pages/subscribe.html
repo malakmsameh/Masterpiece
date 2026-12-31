@@ -1,29 +1,61 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>الاشتراكات | Tabkha</title>
     <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/shared.css?v=20261231-age-calendar">
-    <link rel="stylesheet" href="../css/tabkha.css?v=20261227-clean-scroll">
-    <link rel="stylesheet" href="../css/test-billing.css?v=4">
+    <link rel="stylesheet" href="../css/shared.css?v=20261231-allergy-tags">
+    <link rel="stylesheet" href="../css/tabkha.css?v=20261231-unified-nav3">
+    <link rel="stylesheet" href="../css/test-billing.css?v=20261231-hover-contrast"><link rel="stylesheet" href="../css/personalization.css?v=3">
 </head>
 <body class="billing-page">
-    <header class="billing-top" data-no-translate>
-        <a href="../index.html" aria-label="طبخة · Tabkha"><img src="../assets/brand/symbol.svg" width="35" height="35" alt=""> <span data-copy="brand">طبخة</span></a>
-        <div><button type="button" class="btn btn-outline" id="billingLang">English</button>
-        <a href="meal-planner.html" data-copy="planner">مخطّط الوجبات</a></div>
-    </header>
+    <header class="site-header" data-public-header></header>
 
 <main class="billing-shell" id="billingPlans" data-no-translate>
-    <div class="billing-hero">
+    <section id="personalizedLoading" class="plan-loading" hidden aria-labelledby="planLoadingTitle">
+        <div class="plan-loading-art"><img src="../assets/brand/pot-motion.svg" alt=""><span class="plan-loading-dot"></span><span class="plan-loading-dot second"></span><div class="plan-loading-caption" id="planLoadingCaption"></div></div>
+        <div class="plan-loading-body"><p class="billing-kicker" id="planLoadingKicker"></p><h1 id="planLoadingTitle"></h1><p id="planLoadingIntro"></p>
+        <div class="plan-progress-head"><span id="planLoadingStatus" role="status" aria-live="polite"></span><bdi id="planProgressValue">0%</bdi></div>
+        <progress id="planProgress" max="7" value="0" aria-labelledby="planLoadingTitle"></progress>
+        <ol id="planLoadingStages" class="plan-loading-stages"></ol><div id="planLoadingError"></div>
+        <button type="button" class="btn btn-outline" id="planLoadingFree"></button></div>
+    </section><div id="personalizedContent">
+    <section id="personalizedOffer" hidden><div class="personalized-overview"><div class="personalized-calorie" id="personalizedCalorie" hidden><small id="personalizedCalorieLabel"></small><strong id="personalizedCalorieAmount"></strong><span id="personalizedCalorieUnit"></span></div><div class="personalized-offer-copy"><span class="personalized-badge" id="personalizedBadge"></span><h2 id="personalizedTitle"></h2><p id="personalizedIntro"></p><div class="personalized-metrics" id="personalizedMetrics"></div></div></div><div id="personalizedEligibilityNotice" class="personalized-eligibility" hidden></div><div class="personalized-recipes-title"><h3 id="personalizedMealsLabel"></h3><span id="personalizedMealsHint"></span></div><div class="personalized-meals" id="personalizedMeals"></div></section><div class="billing-hero billing-choose">
         <p class="billing-kicker" data-copy="kicker">اشتراكات طبخة</p>
         <h1 data-copy="title">طبخ البيت، بترتيب أسهل</h1>
         <p class="billing-lead" data-copy="intro">قارني بين المجاني وطبخة بلس. اختاري شهري أو سنوي إذا بدك مساحة أكبر للتخطيط.</p>
     </div>
     <div class="billing-plans">
-        <article class="billing-card billing-free" aria-labelledby="billingFreeHeading">
+        <article class="billing-card billing-monthly" aria-labelledby="billingMonthlyHeading">
+            <div class="billing-card-head">
+                <span class="billing-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
+                </span>
+                <div><h2 id="billingMonthlyHeading" data-copy="monthly">طبخة بلس</h2><p class="billing-caption" data-copy="plusDesc">خيارات أكثر لأسبوعك</p></div>
+            </div>
+            <div class="billing-price-group"><p class="billing-price" id="monthlyPrice" aria-live="polite"></p></div><p class="billing-cycle-note" data-copy="monthlyNote"></p>
+            <ul class="billing-features billing-plus-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
+            <a class="btn btn-primary" id="billingMonthly" href="checkout.html?plan=monthly" data-copy="monthlyCta"></a>
+        </article>
+        <article class="billing-card billing-featured billing-yearly" aria-labelledby="billingYearlyHeading"><span class="billing-ribbon" data-copy="bestValue" hidden></span>
+            <div class="billing-card-head">
+                <span class="billing-plan-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
+                </span>
+                <div><h2 id="billingYearlyHeading" data-copy="yearly">طبخة بلس</h2><p class="billing-caption" data-copy="annualBilling">خيارات أكثر لأسبوعك</p></div>
+            </div>
+            <div class="billing-price-group"><p class="billing-price" id="yearlyPrice" aria-live="polite"></p><span class="billing-savings" id="billingSavings" hidden></span></div><p class="billing-cycle-note" id="billingAnnualEquivalent" hidden></p><p class="billing-annual-comparison" id="billingAnnualComparison" hidden></p>
+            <ul class="billing-features billing-plus-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
+            <a class="btn btn-primary" id="billingYearly" href="checkout.html?plan=yearly" data-copy="yearlyCta"></a>
+        </article>
+    </div>
+
+            <article class="billing-card billing-free billing-free-summary" aria-labelledby="billingFreeHeading">
             <div class="billing-card-head">
                 <span class="billing-plan-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6.5c2.5-.5 4.5 0 7 2 2.5-2 4.5-2.5 7-2v11c-2.5-.5-4.5 0-7 2-2.5-2-4.5-2.5-7-2zM12 8.5v11"/></svg>
@@ -32,41 +64,23 @@
             </div>
             <p class="billing-price" data-copy="zero">مجانًا</p>
             <ul class="billing-features"><li data-copy="manual">تصفّح الوصفات وحفظ المفضلة</li><li data-copy="basic">مخطّط يدوي ومعاينة واحدة بالأسبوع</li><li data-copy="one">اقتراح واحد باليوم</li><li data-copy="tracking">التسجيل اليومي والمذكرات</li></ul>
-            <a class="btn btn-outline" href="meal-planner.html" data-copy="freeCta">ابدئي مجانًا</a>
-        </article>
-        <article class="billing-card billing-monthly" aria-labelledby="billingMonthlyHeading">
-            <div class="billing-card-head">
-                <span class="billing-plan-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
-                </span>
-                <div><h2 id="billingMonthlyHeading" data-copy="monthly">طبخة بلس</h2><p class="billing-caption" data-copy="plusDesc">خيارات أكثر لأسبوعك</p></div>
-            </div>
-            <div class="billing-price-group"><p class="billing-price" id="monthlyPrice" aria-live="polite"></p></div>
-            <ul class="billing-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
-            <a class="btn btn-primary" id="billingMonthly" href="checkout.html?plan=monthly" data-copy="monthlyCta"></a>
-        </article>
-        <article class="billing-card billing-featured billing-yearly" aria-labelledby="billingYearlyHeading">
-            <div class="billing-card-head">
-                <span class="billing-plan-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14v12H5zM5 11h14M8 5v5m8-5v5m-7 5h2m2 0h2m-6 3h2"/></svg>
-                </span>
-                <div><h2 id="billingYearlyHeading" data-copy="yearly">طبخة بلس</h2><p class="billing-caption" data-copy="annualBilling">خيارات أكثر لأسبوعك</p></div>
-            </div>
-            <div class="billing-price-group"><p class="billing-price" id="yearlyPrice" aria-live="polite"></p><span class="billing-savings" id="billingSavings" hidden></span></div>
-            <ul class="billing-features"><li data-copy="fullWeek"></li><li data-copy="five">حتى ٥ معاينات بالأسبوع</li><li data-copy="three">حتى ٣ اقتراحات باليوم</li><li data-copy="swaps">تبديل الوجبات وقائمة المشتريات</li><li data-copy="photo">تسجيل الوجبات بالصور</li></ul>
-            <a class="btn btn-primary" id="billingYearly" href="checkout.html?plan=yearly" data-copy="yearlyCta"></a>
-        </article>
-    </div>
-    <aside class="billing-notice" aria-label="Stripe test mode"><span class="billing-dot" aria-hidden="true"></span><div><strong data-copy="sandbox">وضع الاختبار</strong><p data-copy="test">الأسعار للعرض التجريبي، وما في خصم حقيقي.</p><p id="billingStatus" class="billing-status" role="status"></p></div></aside>
+            
+        <div class="personalized-free" id="personalizedFree"><a href="meal-planner.html" class="btn btn-outline" id="personalizedFreeBtn" data-copy="continueFree">Continue for free</a></div></article>
+    <section id="personalizedBenefits" class="personalized-benefits"><h2 id="personalizedBenefitsTitle" data-copy="benefitsTitle"></h2><div id="personalizedBenefitCards">
+ <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v15H5zM5 10h14M8 3v5m8-5v5M9 15l2 2 4-4"/></svg></span><div><strong data-copy="benefitWeek"></strong><p data-copy="benefitWeekDesc"></p></div></div>
+ <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M4 16l2 3a8 8 0 0 0 13-4"/></svg></span><div><strong data-copy="benefitRefresh"></strong><p data-copy="benefitRefreshDesc"></p></div></div>
+ <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM8 8l1 1 2-2m2 1h3M8 13l1 1 2-2m2 1h3M8 18h8"/></svg></span><div><strong data-copy="benefitShop"></strong><p data-copy="benefitShopDesc"></p></div></div>
+ <div><span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h4l2-3h4l2 3h4v13H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg></span><div><strong data-copy="benefitPhoto"></strong><p data-copy="benefitPhotoDesc"></p></div></div>
+ </div></section><aside class="billing-notice" aria-label="Stripe test mode"><span class="billing-dot" aria-hidden="true"></span><div><strong data-copy="sandbox">وضع الاختبار</strong><p data-copy="test">الأسعار للعرض التجريبي، وما في خصم حقيقي.</p><p id="billingStatus" class="billing-status" role="status"></p></div></aside>
     <section class="billing-manage" id="billingManage" hidden>
         <p data-copy="already">عندك اشتراك Stripe تجريبي لهذا الحساب.</p>
         <button type="button" class="btn btn-outline" id="billingPortal" data-copy="manage">إدارة الاشتراك</button>
     </section>
-</main>
+</div></main>
 
     <script src="../javascript/lang.js?v=20261231-cache"></script>
-    <script src="../javascript/shared.js?v=20261231-age-calendar"></script>
-    <script src="../javascript/auth-guard.js?v=20261227-billing"></script>
-    <script src="../javascript/test-billing.js?v=20261231-tone"></script>
+    <script src="../javascript/shared.js?v=20261231-unified-nav2"></script><script src="../javascript/allergy-badges.js?v=2"></script>
+    <script src="../javascript/auth-guard.js?v=20261231-funnel"></script>
+    <script src="../javascript/test-billing.js?v=20261231-shared-nav2"></script><script src="../javascript/personalized-offer.js?v=20261231-allergy-tags"></script>
 </body>
 </html>

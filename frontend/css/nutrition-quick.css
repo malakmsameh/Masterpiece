@@ -59,3 +59,38 @@ html[dir="rtl"] .nutrition-arrow { transform:rotate(-45deg); }
     .nutrition-next-links a { min-height:51px; }
 }
 @media(max-width:365px) { .nutrition-more dl { grid-template-columns:minmax(0,1fr); } }
+
+
+/* Nutrition editorial layout matching Tabkha's warm, readable dashboard. */
+.nutrition-quick{inline-size:min(calc(100% - 32px),1200px);margin:22px auto 38px}
+.nutrition-quick h1,.nutrition-quick h2{font-family:var(--font-serif);font-weight:700}
+.nutrition-short-hero{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--bg-white);border-radius:16px;box-shadow:0 10px 25px #293a2812}
+.nutrition-short-copy{padding:clamp(18px,4vw,50px)}
+.nutrition-kicker{display:inline-block;background:var(--accent-orange-light);padding:4px 10px;border-radius:20px;margin-block-end:12px}
+.nutrition-short-hero h1{font-size:clamp(2rem,4.5vw,3.5rem);margin-block:4px 12px}
+.nutrition-hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px}
+.nutrition-hero-actions .btn{font-size:.84rem}
+.nutrition-hero-note{display:flex;align-items:center;gap:6px;font-size:.78rem!important;margin:0!important}
+.nutrition-hero-image{position:relative;min-width:0;min-height:300px;overflow:hidden}
+.nutrition-short-hero .nutrition-hero-image img{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;object-position:center;object-fit:cover}
+.nutrition-plate-note{position:absolute;inset:auto 12px 12px auto;display:grid;gap:4px;max-width:185px;padding:11px 12px;border-radius:12px;background:#fffaf0ed;color:#234b3d;font-size:.76rem;box-shadow:0 4px 18px #16271d22}
+[dir=rtl] .nutrition-plate-note{inset:auto auto 12px 12px}
+.nutrition-habits,.nutrition-next{margin-block-start:clamp(24px,4vw,42px)}
+.nutrition-quick h2{font-size:clamp(1.45rem,2.7vw,2rem);margin-block-end:5px}
+.nutrition-section-lede{color:var(--text-muted);font-size:.9rem;margin-block-end:13px}
+.nutrition-cards,.nutrition-next-links{gap:12px}
+.nutrition-cards li,.nutrition-next-links a{padding:15px;gap:12px;border-radius:13px}
+.nutrition-icon,.nutrition-next-links i{width:43px;height:43px;border-radius:12px;font-size:1.15rem}
+.nutrition-cards li:nth-child(3) .nutrition-icon{background:#dceaf0;color:#235769}
+.nutrition-cards h3,.nutrition-next-links strong{font-size:1rem;color:var(--text-main)}
+.nutrition-cards p,.nutrition-next-links small{font-size:.87rem;line-height:1.6}
+.nutrition-chip{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:20px;background:var(--accent-green-light);color:var(--accent-green);font-size:.71rem;font-weight:650}
+.nutrition-cards li:nth-child(2) .nutrition-chip{background:var(--accent-orange-light);color:var(--accent-orange)}
+.nutrition-next-links a{position:relative;display:grid;justify-items:start;min-height:133px;box-shadow:var(--shadow-sm);padding-inline-end:28px;transition:transform .2s,background .2s}
+.nutrition-next-links a:hover{transform:translateY(-2px)}
+.nutrition-next-links .nutrition-arrow{position:absolute;inset-inline-end:15px;top:52%}
+.nutrition-more{background:var(--bg-white);padding:10px 15px;margin-block:24px 12px;border-radius:12px}
+.nutrition-more summary{font-size:.91rem}
+.nutrition-footnote{border:1px solid var(--border-color);background:var(--bg-white);border-radius:10px;padding:10px 13px}
+@media(max-width:720px){.nutrition-quick{margin-block-start:13px}.nutrition-short-hero{grid-template-columns:1fr}.nutrition-hero-image{min-height:200px}.nutrition-cards,.nutrition-next-links{grid-template-columns:1fr;gap:8px}.nutrition-next-links a{min-height:0;display:flex;align-items:center}.nutrition-short-copy{padding:20px}.nutrition-hero-actions .btn{flex:1}.nutrition-more dl{grid-template-columns:1fr}}
+

@@ -8,6 +8,18 @@
     const api = window.SahteinApi;
     const storageKey = 'sahtein_ai_ingredient_handoff';
     let quota = null;
+    const quickCopy={allowance:['Daily recipe generations','حصتك اليومية من الوصفات'],suggestions:['Need inspiration?','تحتاج إلى فكرة؟'],soup:['Comforting soup','شوربة دافئة'],breakfast:['15-minute breakfast','فطور في ١٥ دقيقة'],mezze:['Fresh mezze','مقبلات طازجة'],vegetarian:['Vegetarian','نباتي'],vegan:['Vegan','نباتي صرف'],dairyFree:['Dairy-free','خالٍ من الألبان'],glutenFree:['Gluten-free','خالٍ من الغلوتين'],highProtein:['High protein','غني بالبروتين'],ideas:['Popular Levantine ideas','أفكار شامية مميزة'],lunch:['A quick weekday lunch with chickpeas and eggplant','غداء سريع بالحمص والباذنجان'],jordan:['Traditional Jordanian breakfast in under 20 minutes','فطور أردني تقليدي في أقل من ٢٠ دقيقة'],dinner:['A high-protein Levantine dinner without meat','عشاء شامي غني بالبروتين دون لحوم'],apply:['+ Apply prompt','+ استخدام الفكرة'],reset:['Reset fields','إعادة ضبط الحقول']};
+    const qc=key=>window.SahteinLang?.uiCopy?.(...quickCopy[key])??quickCopy[key][window.SahteinLang?.isArabic()?1:0];
+    function localizeQuick(){const ar=window.SahteinLang?.isArabic?.();document.getElementById("generatorQuotaBar")?.setAttribute("aria-label",ar?"الوصفات المتبقية اليوم":"Generations remaining today");form.querySelector("[data-serving-step=\"-1\"]")?.setAttribute("aria-label",ar?"تقليل عدد الحصص":"Decrease servings");form.querySelector("[data-serving-step=\"1\"]")?.setAttribute("aria-label",ar?"زيادة عدد الحصص":"Increase servings");document.querySelectorAll('[data-gen-copy]').forEach(n=>{n.dataset.noTranslate='';n.textContent=qc(n.dataset.genCopy);});}
+    localizeQuick();window.addEventListener('tabkha:language-ready',localizeQuick);
+    form.addEventListener('click',event=>{
+        const button=event.target.closest('button');if(!button)return;
+        if(button.dataset.genPrompt){const mode=form.querySelector('[name="generatorMode"][value="describe"]');mode.checked=true;setMode('describe');const description=document.getElementById('generatorDescription');description.value=qc(button.dataset.genPrompt);description.focus();}
+        if(button.dataset.genDiet){const input=document.getElementById('generatorDietary'),value=qc(button.dataset.genDiet);let terms=input.value.split(/[,،]/).map(s=>s.trim()).filter(Boolean);terms=terms.includes(value)?terms.filter(t=>t!==value):[...terms,value];input.value=terms.join(', ').slice(0,500);button.setAttribute('aria-pressed',String(terms.includes(value)));}
+        if(button.dataset.servingStep){const input=document.getElementById('generatorServings');input.value=Math.max(1,Math.min(30,(Number(input.value)||2)+Number(button.dataset.servingStep)));}
+        if(button.id==='generatorReset'){form.reset();list.replaceChildren();setMode('describe');form.querySelectorAll('[data-gen-diet]').forEach(b=>b.setAttribute('aria-pressed','false'));}
+    });
+
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -54,6 +66,7 @@
 
     function updateQuota(data) {
         quota = data;
+        const bar=document.getElementById("generatorQuotaBar");if(bar){bar.max=Math.max(1,Number(data.limit)||1);bar.value=Math.max(0,Number(data.remaining)||0);}
         const host = document.getElementById('generatorQuota');
         const register = document.getElementById('generatorRegisterLink');
         host.replaceChildren(document.createTextNode('Generations remaining today: '));
